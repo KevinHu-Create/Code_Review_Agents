@@ -164,6 +164,7 @@ class ReviewPlanNode:
             max_retries=self.args.max_review_retries,
             max_failed_tasks=self.args.max_failed_review_tasks,
             retry_base_seconds=self.args.review_retry_base_seconds,
+            attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
         )
         candidates = [envelope["result"] for envelope in fanout["successes"]]
         candidates.extend(_fallback_pr_candidates(changes, fanout))
@@ -271,6 +272,7 @@ class MetadataTriageNode:
             max_retries=self.args.max_review_retries,
             max_failed_tasks=self.args.max_failed_review_tasks,
             retry_base_seconds=self.args.review_retry_base_seconds,
+            attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
         )
         lightweight_reviews = [envelope["result"] for envelope in fanout["successes"]]
         ranked_chunk_summaries = _rank_chunk_lightweight_reviews(lightweight_reviews, chunks_by_id)
@@ -524,6 +526,7 @@ class UserLLMReviewNode:
             max_retries=self.args.max_review_retries,
             max_failed_tasks=self.args.max_failed_review_tasks,
             retry_base_seconds=self.args.review_retry_base_seconds,
+            attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
         )
         pr_reviews = [envelope["result"] for envelope in pr_fanout["successes"]]
         failed_pr_reviews = _public_failures(pr_fanout)
@@ -602,6 +605,7 @@ class UserLLMReviewBatchNode:
             max_retries=self.args.max_review_retries,
             max_failed_tasks=self.args.max_failed_review_tasks,
             retry_base_seconds=self.args.review_retry_base_seconds,
+            attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
         )
         results = [envelope["result"] for envelope in fanout["successes"]]
         outputs = [output for result in results for output in result.get("outputs", [])]
@@ -700,9 +704,16 @@ def _fanout_summary(fanout: dict[str, Any]) -> dict[str, Any]:
         "status": fanout.get("status"),
         "success_count": fanout.get("success_count"),
         "failed_count": fanout.get("failed_count"),
+        "aborted_count": fanout.get("aborted_count"),
         "total_count": fanout.get("total_count"),
+        "attempt_count": fanout.get("attempt_count"),
+        "retry_count": fanout.get("retry_count"),
+        "timed_out_attempt_count": fanout.get("timed_out_attempt_count"),
+        "abandoned_attempt_count": fanout.get("abandoned_attempt_count"),
+        "late_discarded_attempt_count": fanout.get("late_discarded_attempt_count"),
         "max_failed_tasks": fanout.get("max_failed_tasks"),
         "threshold_exceeded": fanout.get("threshold_exceeded"),
+        "controller": fanout.get("controller") or {},
     }
 
 

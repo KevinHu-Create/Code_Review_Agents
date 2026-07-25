@@ -47,6 +47,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-review-retries", type=int, default=2, help="Maximum retry count for one threaded review task after the initial attempt")
     parser.add_argument("--max-failed-review-tasks", type=int, default=2, help="Maximum failed threaded tasks tolerated before marking coverage threshold exceeded")
     parser.add_argument("--review-retry-base-seconds", type=float, default=2.0, help="Base seconds for exponential retry backoff in threaded review tasks")
+    parser.add_argument("--review-attempt-timeout-seconds", type=float, default=120.0, help="Controller deadline for one submitted review attempt. Use 0 to disable.")
     parser.add_argument("--include-readme-context", action="store_true", default=True, help="Include bounded README and repo tree context in review triage")
     parser.add_argument("--no-readme-context", action="store_false", dest="include_readme_context", help="Disable README/repo-tree context")
     parser.add_argument("--max-readme-chars", type=int, default=4000, help="Maximum README characters included in repo context")

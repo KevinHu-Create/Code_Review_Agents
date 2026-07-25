@@ -62,9 +62,10 @@ review_policy.py
   changes marked as approve.
 
 thread_pool.py
-  Bounded thread-pool fan-out helper. Owns submit/as_completed orchestration,
-  retry, error classification, failed-task envelopes, and failure-threshold
-  summaries used by user, PR, and chunk scoring layers.
+  Bounded thread-pool fan-out helper. Owns submit/wait orchestration,
+  controller-level retry, error classification, failed-task envelopes,
+  early abort, and failure-threshold summaries used by user, PR, and chunk
+  scoring layers.
 
 workflow_utils.py
   Pure helpers for query params, month windows, summaries, bot detection,
@@ -128,17 +129,25 @@ UserLLMReviewBatchNode
 
 UserLLMReviewNode
   -> PR lightweight scoring fan-out
-  -> selected PR review fan-out
+  -> candidate PR review fan-out
 
 MetadataTriageNode
   -> chunk lightweight scoring fan-out inside one PR
 ```
 
-Every threaded task returns a success or failed envelope. Failed envelopes
-include task id, attempts, metadata, error type, retryability, and status code
-when available. Fan-in stages pass successful results forward and preserve
-failed tasks as coverage gaps in JSON and markdown.
+Each `Future` represents one attempt, not a whole retry loop. The main thread
+keeps `pending`, `running`, `retry_wait`, and final task states, then schedules
+retry/backoff when a failed attempt is retryable. Controller deadlines create
+synthetic `controller_timeout` attempt envelopes when a submitted attempt does
+not return in time. Retried attempts race with timed-out attempts; the first
+valid success finalizes the task, and later/abandoned attempts are excluded from
+business artifacts. If final failures exceed the configured threshold, pending
+and retry-wait tasks are aborted, running attempts are abandoned, and the
+controller does not wait for late results. Final envelopes include task id,
+attempts, metadata, error type, retryability, and status code when available.
+Fan-in stages pass successful results forward and preserve failed or aborted
+tasks as coverage gaps in JSON and markdown.
 
-Full `ChunkReviewNode` calls are still serial inside each PR. That keeps cost
-and rate-limit risk lower while the lightweight chunk scoring layer identifies
-which chunks should receive full patch loading.
+Full `ChunkReviewNode` calls are still serial inside each PR. The lightweight
+chunk scoring layer orders chunks by priority, while generated chunks are
+reviewed unless chunk-size caps already excluded oversized inputs.

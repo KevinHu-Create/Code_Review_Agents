@@ -114,6 +114,7 @@ PYTHONPATH=src python -m github_ai_review.main \
   --chunk-score-workers 4 \
   --max-review-retries 2 \
   --max-failed-review-tasks 2 \
+  --review-attempt-timeout-seconds 120 \
   --max-chunk-chars 8000 \
   --max-file-chunks 8 \
   --output-dir reports
@@ -185,7 +186,7 @@ one large PR
 
 Every LLM node has an agent prompt under `src/github_ai_review/prompts/` and a strict JSON schema in `review_schemas.py`. The JSON export preserves intermediate evidence under `review_plan` and `pr_reviews`, including ranked PR summaries, file summaries, ranked chunk summaries, chunk review outputs, and PR-level reports.
 
-Threaded fan-out uses retry and failure envelopes. Each task is retried up to `--max-review-retries`; failed tasks are written to JSON and markdown coverage details. Successful tasks still fan in when failures are within `--max-failed-review-tasks`.
+Threaded fan-out uses a controller-level retry scheduler. Each `Future` runs one attempt; the main thread receives attempt envelopes, schedules retry/backoff up to `--max-review-retries`, and marks final failed tasks in JSON and markdown coverage details. `--review-attempt-timeout-seconds` creates controller timeout envelopes when an attempt does not return. Retried attempts race with timed-out attempts, and the first valid success finalizes the task; later or abandoned attempts are ignored for business artifacts. Successful tasks still fan in when failures are within `--max-failed-review-tasks`; once final failures exceed that limit, pending/retry-wait tasks are aborted and running attempts are abandoned without waiting.
 
 Recommendation consistency is enforced after LLM generation by `review_policy.py`. For example, `high` risk cannot be exported as `approve`, high-severity findings require `request_changes`, and the final user-window recommendation cannot be less strict than any PR-level recommendation.
 

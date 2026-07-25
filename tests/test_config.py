@@ -41,6 +41,7 @@ def test_parse_args_uses_github_token_from_env(monkeypatch) -> None:
     assert args.chunk_score_workers == 4
     assert args.max_review_retries == 2
     assert args.max_failed_review_tasks == 2
+    assert args.review_attempt_timeout_seconds == 120.0
     assert args.include_readme_context is True
     assert args.repo == DEFAULT_REPO
     assert sanitized_args(args)["github_token"] == "***"
