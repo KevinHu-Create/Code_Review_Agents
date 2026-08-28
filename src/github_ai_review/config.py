@@ -37,13 +37,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=os.getenv("OPENAI_MODEL", DEFAULT_REVIEW_MODEL),
         help=f"OpenAI model for review nodes. Defaults to OPENAI_MODEL or {DEFAULT_REVIEW_MODEL}.",
     )
-    parser.add_argument("--max-review-prs", type=int, default=2, help="Deprecated. Use --limit to bound fetched PR candidates.")
-    parser.add_argument("--max-review-chunks", type=int, default=10, help="Deprecated. Normal generated chunks are fully reviewed; use chunk-size limits for hard budget caps.")
-    parser.add_argument("--min-pr-review-score", type=float, default=0.55, help="Deprecated priority-score reference only. PRs are not filtered by this value.")
-    parser.add_argument("--min-review-score", type=float, default=0.55, help="Deprecated priority-score reference only. Chunks are not filtered by this value.")
+    parser.add_argument(
+        "--openai-input-cost-per-1m",
+        type=float,
+        default=float(os.getenv("OPENAI_INPUT_COST_PER_1M", "0")),
+        help="Optional input-token price per 1M tokens for cost estimation. Defaults to OPENAI_INPUT_COST_PER_1M or 0.",
+    )
+    parser.add_argument(
+        "--openai-output-cost-per-1m",
+        type=float,
+        default=float(os.getenv("OPENAI_OUTPUT_COST_PER_1M", "0")),
+        help="Optional output-token price per 1M tokens for cost estimation. Defaults to OPENAI_OUTPUT_COST_PER_1M or 0.",
+    )
     parser.add_argument("--user-review-workers", type=int, default=2, help="Maximum concurrent user review tasks when --review --all-users is enabled")
     parser.add_argument("--pr-review-workers", type=int, default=2, help="Maximum concurrent PR review tasks inside one user review")
-    parser.add_argument("--chunk-score-workers", type=int, default=4, help="Maximum concurrent chunk lightweight scoring tasks inside one PR")
     parser.add_argument("--max-review-retries", type=int, default=2, help="Maximum retry count for one threaded review task after the initial attempt")
     parser.add_argument("--max-failed-review-tasks", type=int, default=2, help="Maximum failed threaded tasks tolerated before marking coverage threshold exceeded")
     parser.add_argument("--review-retry-base-seconds", type=float, default=2.0, help="Base seconds for exponential retry backoff in threaded review tasks")

@@ -33,12 +33,10 @@ def test_parse_args_uses_github_token_from_env(monkeypatch) -> None:
     assert args.github_token == "abc123"
     assert args.openai_api_key == "sk-test"
     assert args.review_model == "gpt-4o"
-    assert args.max_review_chunks == 10
-    assert args.min_pr_review_score == 0.55
-    assert args.min_review_score == 0.55
+    assert args.openai_input_cost_per_1m == 0
+    assert args.openai_output_cost_per_1m == 0
     assert args.user_review_workers == 2
     assert args.pr_review_workers == 2
-    assert args.chunk_score_workers == 4
     assert args.max_review_retries == 2
     assert args.max_failed_review_tasks == 2
     assert args.review_attempt_timeout_seconds == 120.0

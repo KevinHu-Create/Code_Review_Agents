@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import base64
 import logging
+from contextlib import nullcontext
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, ContextManager
 
 import requests
 
 from github_ai_review.models import LineInfo, PullRequestFile
+from github_ai_review.tracing import ReviewRunTrace
 
 LOGGER = logging.getLogger(__name__)
 GITHUB_API_URL = "https://api.github.com"
@@ -26,12 +28,14 @@ class GitHubChangeService:
         session: requests.Session | None = None,
         api_url: str = GITHUB_API_URL,
         large_change_threshold: int = LARGE_CHANGE_THRESHOLD,
+        trace: ReviewRunTrace | None = None,
     ) -> None:
         self.repo = repo
         self.api_url = api_url.rstrip("/")
         self.token = token
         self.session = session or requests.Session()
         self.large_change_threshold = large_change_threshold
+        self.trace = trace
         self.session.headers.update(
             {
                 "Accept": "application/vnd.github+json",
@@ -49,11 +53,16 @@ class GitHubChangeService:
             token=self.token,
             api_url=self.api_url,
             large_change_threshold=self.large_change_threshold,
+            trace=self.trace,
         )
 
+    def set_trace(self, trace: ReviewRunTrace | None) -> None:
+        self.trace = trace
+
     def test_connection(self) -> bool:
-        response = self.session.get(f"{self.api_url}/repos/{self.repo}", timeout=30)
-        response.raise_for_status()
+        with self._github_span("test_connection", {"repo": self.repo}):
+            response = self.session.get(f"{self.api_url}/repos/{self.repo}", timeout=30)
+            response.raise_for_status()
         LOGGER.info("GitHub REST connection check succeeded for %s", self.repo)
         return True
 
@@ -85,11 +94,12 @@ class GitHubChangeService:
         """Search pull requests and return normalized lightweight metadata only."""
         query = self.build_search_query(query_params)
         LOGGER.info("Searching GitHub PRs: %s", query)
-        raw_items = self._search_pull_requests(query, limit)
-        changes = [self._normalize_pr(item) for item in raw_items]
-        if query_params.get("status") and query_params.get("status") != "all":
-            for change in changes:
-                change["status"] = query_params["status"]
+        with self._github_span("search_changes", {"query": query, "limit": limit}):
+            raw_items = self._search_pull_requests(query, limit)
+            changes = [self._normalize_pr(item) for item in raw_items]
+            if query_params.get("status") and query_params.get("status") != "all":
+                for change in changes:
+                    change["status"] = query_params["status"]
         LOGGER.info("Search returned %s normalized PRs", len(changes))
         return changes
 
@@ -116,27 +126,29 @@ class GitHubChangeService:
 
     def get_pull_request(self, pr_number: int) -> dict[str, Any]:
         """Fetch one pull request and normalize it to the common change schema."""
-        response = self.session.get(f"{self.api_url}/repos/{self.repo}/pulls/{pr_number}", timeout=60)
-        response.raise_for_status()
-        return self._normalize_pr(response.json())
+        with self._github_span("get_pull_request", {"pr_number": pr_number}):
+            response = self.session.get(f"{self.api_url}/repos/{self.repo}/pulls/{pr_number}", timeout=60)
+            response.raise_for_status()
+            return self._normalize_pr(response.json())
 
     def get_change_files(self, pr_number: int) -> list[dict[str, Any]]:
         """Fetch normalized file-level data for one pull request."""
-        files: list[dict[str, Any]] = []
-        page = 1
-        while True:
-            response = self.session.get(
-                f"{self.api_url}/repos/{self.repo}/pulls/{pr_number}/files",
-                params={"per_page": 100, "page": page},
-                timeout=60,
-            )
-            response.raise_for_status()
-            page_items = response.json()
-            files.extend(self._normalize_file(item).to_dict() for item in page_items)
-            if len(page_items) < 100:
-                break
-            page += 1
-        return files
+        with self._github_span("get_change_files", {"pr_number": pr_number}):
+            files: list[dict[str, Any]] = []
+            page = 1
+            while True:
+                response = self.session.get(
+                    f"{self.api_url}/repos/{self.repo}/pulls/{pr_number}/files",
+                    params={"per_page": 100, "page": page},
+                    timeout=60,
+                )
+                response.raise_for_status()
+                page_items = response.json()
+                files.extend(self._normalize_file(item).to_dict() for item in page_items)
+                if len(page_items) < 100:
+                    break
+                page += 1
+            return files
 
     def get_change_lines(self, pr_number: int) -> dict[str, int]:
         files = self.get_change_files(pr_number)
@@ -185,41 +197,48 @@ class GitHubChangeService:
 
     def get_readme(self, max_chars: int = 4000) -> str:
         """Fetch a bounded README excerpt through GitHub REST."""
-        response = self.session.get(f"{self.api_url}/repos/{self.repo}/readme", timeout=60)
-        response.raise_for_status()
-        payload = response.json()
-        content = payload.get("content") or ""
-        if payload.get("encoding") == "base64":
-            text = base64.b64decode(content).decode("utf-8", errors="replace")
-        else:
-            text = str(content)
-        return text[: max(max_chars, 0)]
+        with self._github_span("get_readme", {"max_chars": max_chars}):
+            response = self.session.get(f"{self.api_url}/repos/{self.repo}/readme", timeout=60)
+            response.raise_for_status()
+            payload = response.json()
+            content = payload.get("content") or ""
+            if payload.get("encoding") == "base64":
+                text = base64.b64decode(content).decode("utf-8", errors="replace")
+            else:
+                text = str(content)
+            return text[: max(max_chars, 0)]
 
     def get_repository_tree(self, max_entries: int = 80) -> list[dict[str, Any]]:
         """Fetch a bounded recursive repository tree from the default branch."""
-        repo_response = self.session.get(f"{self.api_url}/repos/{self.repo}", timeout=60)
-        repo_response.raise_for_status()
-        default_branch = repo_response.json().get("default_branch", "master")
+        with self._github_span("get_repository_tree", {"max_entries": max_entries}):
+            repo_response = self.session.get(f"{self.api_url}/repos/{self.repo}", timeout=60)
+            repo_response.raise_for_status()
+            default_branch = repo_response.json().get("default_branch", "master")
 
-        branch_response = self.session.get(f"{self.api_url}/repos/{self.repo}/branches/{default_branch}", timeout=60)
-        branch_response.raise_for_status()
-        tree_sha = branch_response.json()["commit"]["commit"]["tree"]["sha"]
+            branch_response = self.session.get(f"{self.api_url}/repos/{self.repo}/branches/{default_branch}", timeout=60)
+            branch_response.raise_for_status()
+            tree_sha = branch_response.json()["commit"]["commit"]["tree"]["sha"]
 
-        tree_response = self.session.get(
-            f"{self.api_url}/repos/{self.repo}/git/trees/{tree_sha}",
-            params={"recursive": "1"},
-            timeout=60,
-        )
-        tree_response.raise_for_status()
-        tree = tree_response.json().get("tree", [])
-        return [
-            {
-                "path": item.get("path"),
-                "type": item.get("type"),
-                "size": item.get("size"),
-            }
-            for item in tree[:max_entries]
-        ]
+            tree_response = self.session.get(
+                f"{self.api_url}/repos/{self.repo}/git/trees/{tree_sha}",
+                params={"recursive": "1"},
+                timeout=60,
+            )
+            tree_response.raise_for_status()
+            tree = tree_response.json().get("tree", [])
+            return [
+                {
+                    "path": item.get("path"),
+                    "type": item.get("type"),
+                    "size": item.get("size"),
+                }
+                for item in tree[:max_entries]
+            ]
+
+    def _github_span(self, name: str, metadata: dict[str, Any] | None = None) -> ContextManager[None]:
+        if not self.trace:
+            return nullcontext()
+        return self.trace.span(category="github", name=name, metadata=metadata)
 
     def _normalize_pr(self, raw: dict[str, Any]) -> dict[str, Any]:
         user = raw.get("user") or {}

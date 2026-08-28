@@ -15,10 +15,8 @@ from github_ai_review.github_service import GitHubChangeService
 from github_ai_review.openai_client import OpenAIReviewClient
 from github_ai_review.prompts import (
     AGGREGATE_INSTRUCTIONS,
-    CHUNK_LIGHTWEIGHT_REVIEW_INSTRUCTIONS,
     CHUNK_REVIEW_INSTRUCTIONS,
     PR_AGGREGATE_INSTRUCTIONS,
-    PR_LIGHTWEIGHT_REVIEW_INSTRUCTIONS,
 )
 from github_ai_review.repo_context import build_repo_context
 from github_ai_review.review_policy import (
@@ -28,13 +26,13 @@ from github_ai_review.review_policy import (
 )
 from github_ai_review.review_rendering import render_user_review_markdown
 from github_ai_review.review_schemas import (
-    CHUNK_LIGHTWEIGHT_REVIEW_SCHEMA,
     CHUNK_REVIEW_SCHEMA,
-    PR_LIGHTWEIGHT_REVIEW_SCHEMA,
     PR_REVIEW_SCHEMA,
     USER_REPORT_SCHEMA,
 )
+from github_ai_review.state import empty_review_state, exportable_state, merge_state
 from github_ai_review.thread_pool import ThreadPoolTask, run_thread_pool_tasks
+from github_ai_review.tracing import ReviewRunTrace
 from github_ai_review.workflow_utils import (
     build_query_params,
     detail_output_path,
@@ -134,12 +132,10 @@ class ContributionAnalysisNode:
 
 @dataclass
 class ReviewPlanNode:
-    """Search PR candidates and rank them for one user/time-window review."""
+    """Search PR candidates and build deterministic priority summaries."""
 
     service: GitHubChangeService
     args: argparse.Namespace
-    llm_client: OpenAIReviewClient
-    repo_context: dict[str, Any]
 
     def run(self) -> dict[str, Any]:
         if not self.args.owner:
@@ -153,13 +149,13 @@ class ReviewPlanNode:
         fanout = run_thread_pool_tasks(
             tasks=[
                 ThreadPoolTask(
-                    task_id=f"pr-{change['number']}:lightweight",
+                    task_id=f"pr-{change['number']}:planning",
                     fn=lambda change=change: self._build_candidate(change),
                     metadata={"pr_number": change.get("number"), "title": change.get("title")},
                 )
                 for change in changes
             ],
-            task_group="pr_lightweight",
+            task_group="pr_planning",
             max_workers=self.args.pr_review_workers,
             max_retries=self.args.max_review_retries,
             max_failed_tasks=self.args.max_failed_review_tasks,
@@ -175,9 +171,11 @@ class ReviewPlanNode:
             "ranked_candidates": ranked_candidates,
             "selected_candidates": selected_candidates,
             "selection_policy": {
-                "priority_score_reference": self.args.min_pr_review_score,
+                "priority_score_reference": "deprecated_no_filtering",
+                "scoring_method": "deterministic_pr_metadata",
+                "llm_scoring": False,
                 "candidate_limit": self.args.limit,
-                "selection": "review_all_candidates_score_priority",
+                "selection": "review_all_candidates_deterministic_priority",
                 "thread_pool": _fanout_summary(fanout),
             },
             "failed_candidates": _public_failures(fanout),
@@ -195,52 +193,20 @@ class ReviewPlanNode:
         service = _clone_service(self.service)
         files = service.get_change_files(pr_number)
         file_summary = [_file_summary(item) for item in files]
-        lightweight_review = PRLightweightReviewNode(self.llm_client, self.args).run(
-            change=change,
-            repo_context=self.repo_context,
-            file_summary=file_summary,
-        )
+        priority_summary = _deterministic_pr_priority_summary(change, file_summary)
         return {
             "change": change,
             "pull_request": _pr_metadata(change),
             "files": files,
             "file_summary": file_summary,
-            "lightweight_review": lightweight_review,
+            "pull_request_priority": priority_summary,
         }
 
 
 @dataclass
-class PRLightweightReviewNode:
-    """Score one PR candidate before loading full patch chunks."""
-
-    llm_client: OpenAIReviewClient
-    args: argparse.Namespace
-
-    def run(
-        self,
-        change: dict[str, Any],
-        repo_context: dict[str, Any],
-        file_summary: list[dict[str, Any]],
-    ) -> dict[str, Any]:
-        return self.llm_client.complete_json(
-            name="pr_lightweight_review",
-            schema=PR_LIGHTWEIGHT_REVIEW_SCHEMA,
-            instructions=PR_LIGHTWEIGHT_REVIEW_INSTRUCTIONS,
-            payload={
-                "pull_request": _pr_metadata(change),
-                "repository_context": repo_context,
-                "file_summary": file_summary,
-                "priority_score_reference": self.args.min_pr_review_score,
-            },
-            max_output_tokens=1200,
-        )
-
-
-@dataclass
 class MetadataTriageNode:
-    """Score chunks for one PR and order generated chunks for full review."""
+    """Build deterministic chunk priority summaries for one PR."""
 
-    llm_client: OpenAIReviewClient
     args: argparse.Namespace
 
     def run(
@@ -252,73 +218,22 @@ class MetadataTriageNode:
         chunks_by_id: dict[str, dict[str, Any]],
         chunk_warnings: list[str],
     ) -> dict[str, Any]:
-        fanout = run_thread_pool_tasks(
-            tasks=[
-                ThreadPoolTask(
-                    task_id=str(item.get("chunk_id") or ""),
-                    fn=lambda item=item: ChunkLightweightReviewNode(self.llm_client, self.args).run(
-                        change=change,
-                        repo_context=repo_context,
-                        file_summary=file_summary,
-                        chunk_summary=item,
-                        chunk_warnings=chunk_warnings,
-                    ),
-                    metadata={"chunk_id": item.get("chunk_id"), "file": item.get("file")},
-                )
-                for item in chunk_summary
-            ],
-            task_group="chunk_lightweight",
-            max_workers=self.args.chunk_score_workers,
-            max_retries=self.args.max_review_retries,
-            max_failed_tasks=self.args.max_failed_review_tasks,
-            retry_base_seconds=self.args.review_retry_base_seconds,
-            attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
-        )
-        lightweight_reviews = [envelope["result"] for envelope in fanout["successes"]]
-        ranked_chunk_summaries = _rank_chunk_lightweight_reviews(lightweight_reviews, chunks_by_id)
+        ranked_chunk_summaries = _rank_chunk_summaries_deterministically(chunk_summary, chunks_by_id)
         selected_ids = _select_all_reviewable_chunk_ids(ranked_chunk_summaries, chunks_by_id)
         return {
             "ranked_chunk_summaries": ranked_chunk_summaries,
             "final_selected_chunk_ids": selected_ids,
             "selection_policy": {
-                "priority_score_reference": self.args.min_review_score,
-                "selection": "review_all_chunks_score_priority",
-                "thread_pool": _fanout_summary(fanout),
+                "priority_score_reference": "deprecated_no_filtering",
+                "scoring_method": "deterministic_chunk_metadata",
+                "llm_scoring": False,
+                "generated_chunk_count": len(chunk_summary),
+                "selected_chunk_count": len(selected_ids),
+                "selection": "review_all_generated_chunks_deterministic_priority",
             },
-            "failed_chunk_scores": _public_failures(fanout),
+            "failed_chunk_scores": [],
             "chunk_warnings": chunk_warnings,
         }
-
-
-@dataclass
-class ChunkLightweightReviewNode:
-    """Score one patch chunk before loading its full patch into review."""
-
-    llm_client: OpenAIReviewClient
-    args: argparse.Namespace
-
-    def run(
-        self,
-        change: dict[str, Any],
-        repo_context: dict[str, Any],
-        file_summary: list[dict[str, Any]],
-        chunk_summary: dict[str, Any],
-        chunk_warnings: list[str],
-    ) -> dict[str, Any]:
-        return self.llm_client.complete_json(
-            name="chunk_lightweight_review",
-            schema=CHUNK_LIGHTWEIGHT_REVIEW_SCHEMA,
-            instructions=CHUNK_LIGHTWEIGHT_REVIEW_INSTRUCTIONS,
-            payload={
-                "pull_request": _pr_metadata(change),
-                "repository_context": repo_context,
-                "file_summary": file_summary,
-                "chunk_summary": chunk_summary,
-                "chunk_warnings": chunk_warnings,
-                "priority_score_reference": self.args.min_review_score,
-            },
-            max_output_tokens=1000,
-        )
 
 
 @dataclass
@@ -412,7 +327,7 @@ class PRReviewNode:
         chunk_summary = [_chunk_summary(item) for item in chunks]
         chunks_by_id = {str(item["chunk_id"]): item for item in chunks}
 
-        triage_result = MetadataTriageNode(self.llm_client, self.args).run(
+        triage_result = MetadataTriageNode(self.args).run(
             change=change,
             repo_context=repo_context,
             file_summary=file_summary,
@@ -442,7 +357,7 @@ class PRReviewNode:
         )
         return {
             "pull_request": _pr_metadata(change),
-            "pull_request_priority": candidate.get("lightweight_review"),
+            "pull_request_priority": candidate.get("pull_request_priority"),
             "file_summary": file_summary,
             "chunk_warnings": chunk_warnings,
             "triage_result": triage_result,
@@ -502,44 +417,110 @@ class UserLLMReviewNode:
     service: GitHubChangeService
     args: argparse.Namespace
     llm_client: OpenAIReviewClient
+    trace: ReviewRunTrace | None = None
 
     def run(self) -> dict[str, Any]:
-        repo_context = build_repo_context(
-            self.service,
-            include_readme=self.args.include_readme_context,
-            max_readme_chars=self.args.max_readme_chars,
+        initial_query_params = build_query_params(self.args, owner=self.args.owner, period=_period_from_args(self.args))
+        trace = self.trace or _new_review_trace(
+            args=self.args,
+            mode="single_user_review",
+            owner=self.args.owner,
+            query_params=initial_query_params,
         )
-        plan = ReviewPlanNode(self.service, self.args, self.llm_client, repo_context).run()
+        _attach_trace(self.service, trace)
+        _attach_trace(self.llm_client, trace)
+        state = merge_state(
+            empty_review_state(),
+            {
+                "input": {
+                    "mode": "single_user_review",
+                    "repo": self.args.repo,
+                    "owner": self.args.owner,
+                    "status": self.args.status,
+                    "after": self.args.after,
+                    "before": self.args.before,
+                    "month": self.args.month,
+                    "limit": self.args.limit,
+                    "run_id": trace.run_id,
+                }
+            },
+        )
+        with trace.span(category="node", name="build_repo_context", metadata={"repo": self.args.repo}):
+            repo_context = build_repo_context(
+                self.service,
+                include_readme=self.args.include_readme_context,
+                max_readme_chars=self.args.max_readme_chars,
+            )
+        state = merge_state(state, {"context": {"repository": repo_context}})
+        with trace.span(category="node", name="review_plan", metadata={"owner": self.args.owner}):
+            plan = ReviewPlanNode(self.service, self.args).run()
         query_params = plan["query_params"]
-
-        pr_fanout = run_thread_pool_tasks(
-            tasks=[
-                ThreadPoolTask(
-                    task_id=f"pr-{candidate['pull_request']['number']}:review",
-                    fn=lambda candidate=candidate: PRReviewNode(_clone_service(self.service), self.args, self.llm_client).run(candidate, repo_context),
-                    metadata={"pr_number": candidate["pull_request"].get("number"), "title": candidate["pull_request"].get("title")},
-                )
-                for candidate in plan["selected_candidates"]
-            ],
-            task_group="pr_review",
-            max_workers=self.args.pr_review_workers,
-            max_retries=self.args.max_review_retries,
-            max_failed_tasks=self.args.max_failed_review_tasks,
-            retry_base_seconds=self.args.review_retry_base_seconds,
-            attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+        trace.update_metadata({"query_params": query_params})
+        public_plan = _public_review_plan(plan)
+        state = merge_state(
+            state,
+            {
+                "input": {
+                    "query_params": query_params,
+                    "after": query_params.get("after"),
+                    "before": query_params.get("before"),
+                    "run_id": trace.run_id,
+                },
+                "plan": {"review_plan": public_plan},
+                "execution": {
+                    "pr_planning_thread_pool": plan.get("selection_policy", {}).get("thread_pool", {}),
+                    "failed_pr_planning": plan.get("failed_candidates", []),
+                },
+            },
         )
+
+        with trace.span(category="node", name="pr_review_fanout", metadata={"candidate_count": len(plan["selected_candidates"])}):
+            pr_fanout = run_thread_pool_tasks(
+                tasks=[
+                    ThreadPoolTask(
+                        task_id=f"pr-{candidate['pull_request']['number']}:review",
+                        fn=lambda candidate=candidate: PRReviewNode(
+                            _clone_service(self.service),
+                            self.args,
+                            self.llm_client,
+                        ).run(candidate, repo_context),
+                        metadata={
+                            "pr_number": candidate["pull_request"].get("number"),
+                            "title": candidate["pull_request"].get("title"),
+                        },
+                    )
+                    for candidate in plan["selected_candidates"]
+                ],
+                task_group="pr_review",
+                max_workers=self.args.pr_review_workers,
+                max_retries=self.args.max_review_retries,
+                max_failed_tasks=self.args.max_failed_review_tasks,
+                retry_base_seconds=self.args.review_retry_base_seconds,
+                attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+            )
         pr_reviews = [envelope["result"] for envelope in pr_fanout["successes"]]
         failed_pr_reviews = _public_failures(pr_fanout)
-        ranked_pull_request_summaries = [candidate["lightweight_review"] for candidate in plan["ranked_candidates"]]
+        ranked_pull_request_summaries = [candidate["pull_request_priority"] for candidate in plan["ranked_candidates"]]
+        state = merge_state(
+            state,
+            {
+                "artifacts": {"pr_reviews": pr_reviews},
+                "execution": {
+                    "failed_pr_reviews": failed_pr_reviews,
+                    "pr_review_thread_pool": _fanout_summary(pr_fanout),
+                },
+            },
+        )
         if pr_reviews:
-            report = UserWindowAggregationNode(self.llm_client, self.args).run(
-                query_params,
-                repo_context,
-                pr_reviews,
-                ranked_pull_request_summaries,
-                failed_pr_reviews,
-                pr_fanout,
-            )
+            with trace.span(category="node", name="user_window_aggregation", metadata={"reviewed_prs": len(pr_reviews)}):
+                report = UserWindowAggregationNode(self.llm_client, self.args).run(
+                    query_params,
+                    repo_context,
+                    pr_reviews,
+                    ranked_pull_request_summaries,
+                    failed_pr_reviews,
+                    pr_fanout,
+                )
         else:
             report = _fallback_user_report(
                 repo=self.args.repo,
@@ -548,6 +529,7 @@ class UserLLMReviewNode:
                 failures=failed_pr_reviews,
                 coverage=_coverage_summary(pr_fanout),
             )
+        state = merge_state(state, {"report": {"final": report}})
 
         metadata = {
             "repo": self.args.repo,
@@ -555,21 +537,40 @@ class UserLLMReviewNode:
             "after": query_params.get("after"),
             "before": query_params.get("before"),
         }
-        output_base = _review_output_base(Path(self.args.output_dir), self.args.repo, self.args.owner, query_params.get("after"), query_params.get("before"))
-        markdown_path = export_markdown(render_user_review_markdown(report, metadata), output_base.with_suffix(".md"))
-        json_path = export_json(
-            {
-                "metadata": metadata,
-                "repository_context": repo_context,
-                "review_plan": _public_review_plan(plan),
-                "report": report,
-                "pr_reviews": pr_reviews,
-                "failed_pr_reviews": failed_pr_reviews,
-                "pr_review_thread_pool": _fanout_summary(pr_fanout),
-            },
-            output_base.with_suffix(".json"),
+        state = merge_state(state, {"input": {"metadata": metadata}})
+        output_base = _review_output_base(
+            Path(self.args.output_dir),
+            self.args.repo,
+            self.args.owner,
+            query_params.get("after"),
+            query_params.get("before"),
         )
-        return {"metadata": metadata, "report": report, "outputs": [markdown_path, json_path]}
+        markdown_path = export_markdown(render_user_review_markdown(report, metadata), output_base.with_suffix(".md"))
+        json_output_path = output_base.with_suffix(".json")
+        trace_output_path = output_base.with_name(f"{output_base.name}_run_trace.json")
+        metrics = _build_user_review_metrics(state, trace)
+        trace_payload = trace.finish(status=_trace_status(metrics), metrics=metrics)
+        state = merge_state(
+            state,
+            {
+                "execution": {
+                    "run_trace": {
+                        "run_id": trace.run_id,
+                        "status": trace_payload["status"],
+                        "metrics": metrics,
+                        "aggregate": trace_payload["aggregate"],
+                    }
+                },
+                "outputs": {
+                    "markdown": str(markdown_path),
+                    "json": str(json_output_path),
+                    "trace": str(trace_output_path),
+                }
+            },
+        )
+        json_path = export_json(_review_state_export_payload(state), json_output_path)
+        trace_path = export_json(trace_payload, trace_output_path)
+        return {"metadata": metadata, "report": report, "outputs": [markdown_path, json_path, trace_path], "state": state}
 
 
 @dataclass
@@ -579,42 +580,80 @@ class UserLLMReviewBatchNode:
     service: GitHubChangeService
     args: argparse.Namespace
     llm_client: OpenAIReviewClient
+    trace: ReviewRunTrace | None = None
 
     def run(self) -> dict[str, Any]:
         period = _period_from_args(self.args)
         query_params = build_query_params(self.args, owner=None, period=period)
-        users = self.service.discover_users(query_params, limit=self.args.limit)
+        trace = self.trace or _new_review_trace(
+            args=self.args,
+            mode="multi_user_review",
+            owner="all_users",
+            query_params=query_params,
+        )
+        _attach_trace(self.service, trace)
+        state = merge_state(
+            empty_review_state(),
+            {
+                "input": {
+                    "mode": "multi_user_review",
+                    "repo": self.args.repo,
+                    "owner": "all_users",
+                    "status": self.args.status,
+                    "query_params": query_params,
+                    "after": query_params.get("after"),
+                    "before": query_params.get("before"),
+                    "limit": self.args.limit,
+                    "run_id": trace.run_id,
+                }
+            },
+        )
+        with trace.span(category="node", name="discover_users", metadata={"repo": self.args.repo}):
+            users = self.service.discover_users(query_params, limit=self.args.limit)
         if not self.args.include_bots:
             users = [user for user in users if not is_bot_user(user)]
+        state = merge_state(state, {"plan": {"discovered_users": users}})
 
-        fanout = run_thread_pool_tasks(
-            tasks=[
-                ThreadPoolTask(
-                    task_id=f"user-{user}",
-                    fn=lambda user=user: UserLLMReviewNode(
-                        _clone_service(self.service),
-                        _args_for_owner(self.args, user),
-                        self.llm_client,
-                    ).run(),
-                    metadata={"owner": user},
-                )
-                for user in users
-            ],
-            task_group="user_review",
-            max_workers=self.args.user_review_workers,
-            max_retries=self.args.max_review_retries,
-            max_failed_tasks=self.args.max_failed_review_tasks,
-            retry_base_seconds=self.args.review_retry_base_seconds,
-            attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
-        )
+        with trace.span(category="node", name="user_review_fanout", metadata={"user_count": len(users)}):
+            fanout = run_thread_pool_tasks(
+                tasks=[
+                    ThreadPoolTask(
+                        task_id=f"user-{user}",
+                        fn=lambda user=user: UserLLMReviewNode(
+                            _clone_service(self.service),
+                            _args_for_owner(self.args, user),
+                            _clone_llm_client(self.llm_client, None),
+                        ).run(),
+                        metadata={"owner": user},
+                    )
+                    for user in users
+                ],
+                task_group="user_review",
+                max_workers=self.args.user_review_workers,
+                max_retries=self.args.max_review_retries,
+                max_failed_tasks=self.args.max_failed_review_tasks,
+                retry_base_seconds=self.args.review_retry_base_seconds,
+                attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+            )
         results = [envelope["result"] for envelope in fanout["successes"]]
         outputs = [output for result in results for output in result.get("outputs", [])]
+        state = merge_state(
+            state,
+            {
+                "artifacts": {"user_results": _public_user_results(results)},
+                "execution": {
+                    "user_review_thread_pool": _fanout_summary(fanout),
+                    "failed_user_reviews": _public_failures(fanout),
+                },
+            },
+        )
         batch_metadata = {
             "repo": self.args.repo,
             "owner": "all_users",
             "after": query_params.get("after"),
             "before": query_params.get("before"),
         }
+        state = merge_state(state, {"input": {"metadata": batch_metadata}})
         batch_base = _review_output_base(
             Path(self.args.output_dir),
             self.args.repo,
@@ -622,24 +661,242 @@ class UserLLMReviewBatchNode:
             query_params.get("after"),
             query_params.get("before"),
         )
+        batch_output_path = batch_base.with_name(f"{batch_base.name}_batch.json")
+        trace_output_path = batch_base.with_name(f"{batch_base.name}_batch_run_trace.json")
+        batch_metrics = _build_batch_review_metrics(results, fanout, trace)
+        trace_payload = trace.finish(status=_trace_status(batch_metrics), metrics=batch_metrics)
+        state = merge_state(
+            state,
+            {
+                "execution": {
+                    "run_trace": {
+                        "run_id": trace.run_id,
+                        "status": trace_payload["status"],
+                        "metrics": batch_metrics,
+                        "aggregate": trace_payload["aggregate"],
+                    }
+                },
+                "outputs": {
+                    "review_files": [str(output) for output in outputs],
+                    "batch_json": str(batch_output_path),
+                    "trace": str(trace_output_path),
+                }
+            },
+        )
+        batch_state = exportable_state(state)
         batch_path = export_json(
             {
+                "state": batch_state,
+                "input": batch_state["input"],
+                "plan": batch_state["plan"],
+                "artifacts": batch_state["artifacts"],
+                "execution": batch_state["execution"],
+                "outputs": batch_state["outputs"],
                 "metadata": batch_metadata,
                 "user_review_thread_pool": _fanout_summary(fanout),
                 "failed_user_reviews": _public_failures(fanout),
                 "successful_users": [result.get("metadata", {}).get("owner") for result in results],
                 "output_files": [str(output) for output in outputs],
             },
-            batch_base.with_name(f"{batch_base.name}_batch.json"),
+            batch_output_path,
         )
+        trace_path = export_json(trace_payload, trace_output_path)
         outputs.append(batch_path)
+        outputs.append(trace_path)
         return {
             "outputs": outputs,
             "reports": [result.get("report") for result in results],
             "results": results,
             "failed_user_reviews": _public_failures(fanout),
             "user_review_thread_pool": _fanout_summary(fanout),
+            "state": state,
         }
+
+
+def _review_state_export_payload(state: dict[str, Any]) -> dict[str, Any]:
+    public_state = exportable_state(state)
+    return {
+        "state": public_state,
+        "input": public_state["input"],
+        "context": public_state["context"],
+        "plan": public_state["plan"],
+        "artifacts": public_state["artifacts"],
+        "execution": public_state["execution"],
+        "report_namespace": public_state["report"],
+        "outputs": public_state["outputs"],
+        "metadata": public_state["input"].get("metadata", {}),
+        "repository_context": public_state["context"].get("repository", {}),
+        "review_plan": public_state["plan"].get("review_plan", {}),
+        "report": public_state["report"].get("final", {}),
+        "pr_reviews": public_state["artifacts"].get("pr_reviews", []),
+        "failed_pr_reviews": public_state["execution"].get("failed_pr_reviews", []),
+        "pr_review_thread_pool": public_state["execution"].get("pr_review_thread_pool", {}),
+    }
+
+
+def _public_user_results(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "metadata": result.get("metadata") or {},
+            "report": result.get("report") or {},
+            "outputs": [str(output) for output in result.get("outputs", [])],
+        }
+        for result in results
+    ]
+
+
+def _new_review_trace(
+    *,
+    args: argparse.Namespace,
+    mode: str,
+    owner: str | None,
+    query_params: dict[str, Any],
+) -> ReviewRunTrace:
+    after = query_params.get("after") or "latest"
+    before = query_params.get("before") or "open"
+    owner_part = owner or "all_users"
+    run_id = f"github_{safe_repo(args.repo)}_{owner_part}_{after}_to_{before}_{mode}"
+    return ReviewRunTrace(
+        run_id=run_id,
+        metadata={
+            "mode": mode,
+            "repo": args.repo,
+            "owner": owner_part,
+            "after": query_params.get("after"),
+            "before": query_params.get("before"),
+            "status": args.status,
+            "model": getattr(args, "review_model", None),
+        },
+        input_cost_per_1m=getattr(args, "openai_input_cost_per_1m", 0.0),
+        output_cost_per_1m=getattr(args, "openai_output_cost_per_1m", 0.0),
+    )
+
+
+def _attach_trace(target: object, trace: ReviewRunTrace | None) -> None:
+    setter = getattr(target, "set_trace", None)
+    if callable(setter):
+        setter(trace)
+
+
+def _clone_llm_client(llm_client: OpenAIReviewClient, trace: ReviewRunTrace | None) -> OpenAIReviewClient:
+    clone = getattr(llm_client, "clone_with_trace", None)
+    if callable(clone):
+        return clone(trace)
+    return llm_client
+
+
+def _build_user_review_metrics(state: dict[str, Any], trace: ReviewRunTrace) -> dict[str, Any]:
+    public_state = exportable_state(state)
+    review_plan = public_state["plan"].get("review_plan") or {}
+    execution = public_state["execution"]
+    pr_reviews = public_state["artifacts"].get("pr_reviews") or []
+    failed_pr_reviews = execution.get("failed_pr_reviews") or []
+    trace_aggregate = trace.aggregate()
+
+    total_prs = int(review_plan.get("candidate_count") or 0)
+    reviewed_prs = len(pr_reviews)
+    failed_prs = len(failed_pr_reviews)
+    reviewed_chunks = sum(len(item.get("chunk_reviews") or []) for item in pr_reviews)
+    planned_chunks = sum(
+        int(((item.get("triage_result") or {}).get("selection_policy") or {}).get("selected_chunk_count") or 0)
+        for item in pr_reviews
+    )
+    chunk_warnings = [warning for item in pr_reviews for warning in item.get("chunk_warnings", [])]
+    omission_warning_count = sum(1 for warning in chunk_warnings if "omitted" in str(warning).lower())
+    selected_not_reviewed_chunks = max(planned_chunks - reviewed_chunks, 0)
+
+    retry_count = _fanout_metric_sum(execution, "retry_count")
+    timeout_count = _fanout_metric_sum(execution, "timed_out_attempt_count")
+    total_latency_ms = trace.to_dict()["total_latency_ms"]
+    success_rate = round(reviewed_prs / total_prs, 4) if total_prs else 0.0
+    coverage_status = "complete"
+    if failed_prs or selected_not_reviewed_chunks or omission_warning_count:
+        coverage_status = "partial" if reviewed_prs else "failed"
+
+    return {
+        "total_prs": total_prs,
+        "reviewed_prs": reviewed_prs,
+        "failed_prs": failed_prs,
+        "planned_chunks": planned_chunks,
+        "reviewed_chunks": reviewed_chunks,
+        "omitted_chunks": selected_not_reviewed_chunks,
+        "chunk_omission_warning_count": omission_warning_count,
+        "total_latency_ms": total_latency_ms,
+        "llm_latency_ms": trace_aggregate["llm_latency_ms"],
+        "github_latency_ms": trace_aggregate["github_latency_ms"],
+        "total_tokens": trace_aggregate["total_tokens"],
+        "input_tokens": trace_aggregate["input_tokens"],
+        "output_tokens": trace_aggregate["output_tokens"],
+        "estimated_cost_usd": trace_aggregate["estimated_cost_usd"],
+        "retry_count": retry_count,
+        "timeout_count": timeout_count,
+        "success_rate": success_rate,
+        "coverage_status": coverage_status,
+        "llm_call_count": trace_aggregate["llm_call_count"],
+        "github_call_count": trace_aggregate["github_call_count"],
+    }
+
+
+def _build_batch_review_metrics(
+    results: list[dict[str, Any]],
+    fanout: dict[str, Any],
+    trace: ReviewRunTrace,
+) -> dict[str, Any]:
+    trace_aggregate = trace.aggregate()
+    child_metrics = [
+        ((result.get("state") or {}).get("execution") or {}).get("run_trace", {}).get("metrics") or {}
+        for result in results
+    ]
+    total_prs = sum(int(metrics.get("total_prs") or 0) for metrics in child_metrics)
+    reviewed_prs = sum(int(metrics.get("reviewed_prs") or 0) for metrics in child_metrics)
+    failed_prs = sum(int(metrics.get("failed_prs") or 0) for metrics in child_metrics)
+    reviewed_chunks = sum(int(metrics.get("reviewed_chunks") or 0) for metrics in child_metrics)
+    omitted_chunks = sum(int(metrics.get("omitted_chunks") or 0) for metrics in child_metrics)
+    child_tokens = sum(int(metrics.get("total_tokens") or 0) for metrics in child_metrics)
+    child_cost = sum(float(metrics.get("estimated_cost_usd") or 0.0) for metrics in child_metrics)
+    child_llm_latency = sum(int(metrics.get("llm_latency_ms") or 0) for metrics in child_metrics)
+    child_github_latency = sum(int(metrics.get("github_latency_ms") or 0) for metrics in child_metrics)
+    success_rate = round(reviewed_prs / total_prs, 4) if total_prs else 0.0
+    failed_users = int(fanout.get("failed_count") or 0)
+
+    return {
+        "total_users": int(fanout.get("total_count") or 0),
+        "reviewed_users": int(fanout.get("success_count") or 0),
+        "failed_users": failed_users,
+        "total_prs": total_prs,
+        "reviewed_prs": reviewed_prs,
+        "failed_prs": failed_prs,
+        "reviewed_chunks": reviewed_chunks,
+        "omitted_chunks": omitted_chunks,
+        "total_latency_ms": trace.to_dict()["total_latency_ms"],
+        "llm_latency_ms": trace_aggregate["llm_latency_ms"] + child_llm_latency,
+        "github_latency_ms": trace_aggregate["github_latency_ms"] + child_github_latency,
+        "total_tokens": trace_aggregate["total_tokens"] + child_tokens,
+        "estimated_cost_usd": round(trace_aggregate["estimated_cost_usd"] + child_cost, 8),
+        "retry_count": int(fanout.get("retry_count") or 0) + sum(int(metrics.get("retry_count") or 0) for metrics in child_metrics),
+        "timeout_count": int(fanout.get("timed_out_attempt_count") or 0) + sum(int(metrics.get("timeout_count") or 0) for metrics in child_metrics),
+        "success_rate": success_rate,
+        "coverage_status": "failed" if failed_users and not results else "partial" if failed_users else "complete",
+        "llm_call_count": trace_aggregate["llm_call_count"] + sum(int(metrics.get("llm_call_count") or 0) for metrics in child_metrics),
+        "github_call_count": trace_aggregate["github_call_count"] + sum(int(metrics.get("github_call_count") or 0) for metrics in child_metrics),
+    }
+
+
+def _fanout_metric_sum(execution: dict[str, Any], metric: str) -> int:
+    total = 0
+    for value in execution.values():
+        if isinstance(value, dict) and "task_group" in value:
+            total += int(value.get(metric) or 0)
+    return total
+
+
+def _trace_status(metrics: dict[str, Any]) -> str:
+    coverage_status = metrics.get("coverage_status")
+    if coverage_status == "failed":
+        return "failed"
+    if coverage_status == "partial":
+        return "partial_success"
+    return "success"
 
 
 def _minimum_recommendation_from_chunk_reviews(chunk_reviews: list[dict[str, Any]]) -> str | None:
@@ -771,20 +1028,227 @@ def _fallback_user_report(
     }
 
 
+def _deterministic_pr_priority_summary(change: dict[str, Any], file_summary: list[dict[str, Any]]) -> dict[str, Any]:
+    total_files = len(file_summary)
+    additions = sum(int(item.get("additions") or 0) for item in file_summary)
+    deletions = sum(int(item.get("deletions") or 0) for item in file_summary)
+    total_changes = sum(int(item.get("changes") or 0) for item in file_summary)
+    if total_changes == 0:
+        total_changes = additions + deletions
+
+    source_count = _classified_count(file_summary, "is_source")
+    test_count = _classified_count(file_summary, "is_test")
+    docs_count = _classified_count(file_summary, "is_docs")
+    config_count = _classified_count(file_summary, "is_config")
+    docs_only = total_files > 0 and docs_count == total_files
+
+    score = 0.08
+    score += min(total_changes / 1000, 0.30)
+    score += min(total_files / 30, 0.15)
+    if source_count:
+        score += 0.25
+    if test_count:
+        score += 0.07
+    if config_count:
+        score += 0.08
+    if _change_text_has_risk_terms(change):
+        score += 0.10
+    if docs_only:
+        score = min(score, 0.30)
+
+    score = round(min(1.0, max(0.05, score)), 2)
+    risk_level = _risk_level_from_priority(score, total_changes=total_changes, source_count=source_count)
+    key_files = [
+        str(item.get("filename") or "")
+        for item in sorted(file_summary, key=lambda item: int(item.get("changes") or 0), reverse=True)[:8]
+        if item.get("filename")
+    ]
+    description_excerpt = _truncate_line(" ".join(str(change.get("description") or "").split()), 360)
+    title = str(change.get("title") or change.get("subject") or "")
+    summary = (
+        f"{title or 'Untitled PR'} touches {total_files} file(s), "
+        f"{total_changes} changed line(s), with {source_count} source, "
+        f"{test_count} test, {docs_count} docs, and {config_count} config file(s)."
+    )
+    return {
+        "pr_number": change.get("number"),
+        "summary": summary,
+        "score": score,
+        "risk_level": risk_level,
+        "reason": _priority_reason(source_count, test_count, docs_count, config_count, total_changes, docs_only),
+        "key_files": key_files,
+        "recommended_focus": _pr_focus_areas(source_count, test_count, docs_count, config_count, key_files),
+        "description_excerpt": description_excerpt,
+        "change_stats": {
+            "files": total_files,
+            "additions": additions,
+            "deletions": deletions,
+            "changes": total_changes,
+            "source_files": source_count,
+            "test_files": test_count,
+            "docs_files": docs_count,
+            "config_files": config_count,
+        },
+        "scoring_method": "deterministic_pr_metadata",
+    }
+
+
+def _deterministic_chunk_priority_summary(summary: dict[str, Any], chunk: dict[str, Any]) -> dict[str, Any]:
+    path_flags = summary.get("path_classification") or {}
+    chars = int(summary.get("chars") or 0)
+    added_count = int(summary.get("added_line_count") or 0)
+    deleted_count = int(summary.get("deleted_line_count") or 0)
+    is_oversized = bool(summary.get("is_oversized"))
+
+    score = 0.08
+    score += min(chars / 18_000, 0.22)
+    score += min((added_count + deleted_count) / 250, 0.18)
+    if path_flags.get("is_source"):
+        score += 0.28
+    if path_flags.get("is_test"):
+        score += 0.08
+    if path_flags.get("is_config"):
+        score += 0.08
+    if is_oversized:
+        score += 0.10
+    if _chunk_has_risk_terms(summary):
+        score += 0.10
+    if path_flags.get("is_docs") and not path_flags.get("is_source"):
+        score = min(score, 0.35)
+
+    score = round(min(1.0, max(0.05, score)), 2)
+    risk_level = "high" if score >= 0.70 else "medium" if score >= 0.35 else "low"
+    file_path = str(summary.get("file") or chunk.get("file") or "")
+    chunk_id = str(summary.get("chunk_id") or chunk.get("chunk_id") or "")
+    hunk = summary.get("hunk_header") or "no hunk header"
+    return {
+        "chunk_id": chunk_id,
+        "summary": f"{file_path} {summary.get('chunk_type') or 'chunk'} around {hunk}.",
+        "score": score,
+        "risk_level": risk_level,
+        "reason": _chunk_priority_reason(summary, path_flags, is_oversized),
+        "focus_areas": _chunk_focus_areas(file_path, path_flags, summary),
+        "scoring_method": "deterministic_chunk_metadata",
+    }
+
+
+def _classified_count(file_summary: list[dict[str, Any]], key: str) -> int:
+    return sum(1 for item in file_summary if (item.get("path_classification") or {}).get(key))
+
+
+def _change_text_has_risk_terms(change: dict[str, Any]) -> bool:
+    text = f"{change.get('title') or ''} {change.get('description') or ''}".lower()
+    terms = ("security", "auth", "permission", "unsafe", "url", "parser", "cache", "retry", "timeout", "race")
+    return any(term in text for term in terms)
+
+
+def _chunk_has_risk_terms(summary: dict[str, Any]) -> bool:
+    text = " ".join(
+        [
+            str(summary.get("hunk_header") or ""),
+            " ".join(str(item) for item in summary.get("added_line_samples") or []),
+            " ".join(str(item) for item in summary.get("deleted_line_samples") or []),
+        ]
+    ).lower()
+    terms = ("security", "auth", "permission", "unsafe", "url", "parser", "cache", "retry", "timeout", "race")
+    return any(term in text for term in terms)
+
+
+def _risk_level_from_priority(score: float, *, total_changes: int, source_count: int) -> str:
+    if score >= 0.75 or total_changes >= 800 or source_count >= 8:
+        return "high"
+    if score >= 0.40 or source_count > 0:
+        return "medium"
+    return "low"
+
+
+def _priority_reason(
+    source_count: int,
+    test_count: int,
+    docs_count: int,
+    config_count: int,
+    total_changes: int,
+    docs_only: bool,
+) -> str:
+    if docs_only:
+        return "Documentation-only change; reviewed with lower deterministic priority but not filtered out."
+    signals = []
+    if source_count:
+        signals.append(f"{source_count} source file(s)")
+    if test_count:
+        signals.append(f"{test_count} test file(s)")
+    if config_count:
+        signals.append(f"{config_count} config file(s)")
+    if docs_count:
+        signals.append(f"{docs_count} docs file(s)")
+    signals.append(f"{total_changes} changed line(s)")
+    return "Priority is based on " + ", ".join(signals) + "."
+
+
+def _pr_focus_areas(source_count: int, test_count: int, docs_count: int, config_count: int, key_files: list[str]) -> list[str]:
+    focus: list[str] = []
+    if source_count:
+        focus.append("Review source behavior and public API impact.")
+    if test_count:
+        focus.append("Check whether tests assert the changed behavior.")
+    elif source_count:
+        focus.append("Look for missing regression coverage.")
+    if config_count:
+        focus.append("Check config/runtime compatibility.")
+    if docs_count and not source_count:
+        focus.append("Validate docs accuracy against current behavior.")
+    if key_files:
+        focus.append("Prioritize high-change files: " + ", ".join(key_files[:3]))
+    return focus or ["Review changed files for correctness and test coverage."]
+
+
+def _chunk_priority_reason(summary: dict[str, Any], path_flags: dict[str, Any], is_oversized: bool) -> str:
+    reasons: list[str] = []
+    if path_flags.get("is_source"):
+        reasons.append("source code")
+    if path_flags.get("is_test"):
+        reasons.append("test code")
+    if path_flags.get("is_config"):
+        reasons.append("configuration")
+    if path_flags.get("is_docs") and not reasons:
+        reasons.append("documentation")
+    if is_oversized:
+        reasons.append("oversized hunk/subchunk")
+    reasons.append(f"{summary.get('chars') or 0} chars")
+    return "Priority is based on " + ", ".join(reasons) + "."
+
+
+def _chunk_focus_areas(file_path: str, path_flags: dict[str, Any], summary: dict[str, Any]) -> list[str]:
+    focus: list[str] = []
+    if path_flags.get("is_source"):
+        focus.append("Behavioral correctness")
+    if path_flags.get("is_test"):
+        focus.append("Regression coverage")
+    if path_flags.get("is_config"):
+        focus.append("Configuration/runtime impact")
+    if path_flags.get("is_docs") and not focus:
+        focus.append("Documentation accuracy")
+    if summary.get("hunk_header"):
+        focus.append(f"Hunk context: {summary['hunk_header']}")
+    if file_path:
+        focus.append(f"Changed file: {file_path}")
+    return focus or ["Patch correctness"]
+
+
 def _rank_pr_candidates(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ranked = sorted(
         candidates,
         key=lambda item: (
-            -float(item.get("lightweight_review", {}).get("score") or 0),
+            -float(item.get("pull_request_priority", {}).get("score") or 0),
             int(item.get("pull_request", {}).get("number") or 0),
         ),
     )
     output: list[dict[str, Any]] = []
     for rank, candidate in enumerate(ranked, start=1):
         item = dict(candidate)
-        lightweight_review = dict(candidate.get("lightweight_review") or {})
-        lightweight_review["rank"] = rank
-        item["lightweight_review"] = lightweight_review
+        priority_summary = dict(candidate.get("pull_request_priority") or {})
+        priority_summary["rank"] = rank
+        item["pull_request_priority"] = priority_summary
         output.append(item)
     return output
 
@@ -807,32 +1271,37 @@ def _fallback_pr_candidates(changes: list[dict[str, Any]], fanout: dict[str, Any
             {
                 "change": change,
                 "pull_request": _pr_metadata(change),
-                "lightweight_review": _fallback_pr_lightweight_review(change, failure),
+                "pull_request_priority": _fallback_pr_priority_summary(change, failure),
             }
         )
     return candidates
 
 
-def _fallback_pr_lightweight_review(change: dict[str, Any], failure: dict[str, Any]) -> dict[str, Any]:
+def _fallback_pr_priority_summary(change: dict[str, Any], failure: dict[str, Any]) -> dict[str, Any]:
     error = failure.get("error") or {}
     error_type = error.get("type") or "unknown"
     return {
         "pr_number": change.get("number"),
-        "summary": "Lightweight priority scoring failed; this PR remains included for full review.",
+        "summary": "Deterministic PR planning failed; this PR remains included for full review.",
         "score": 0.0,
         "risk_level": "unknown",
-        "reason": f"Priority signal unavailable because pr_lightweight failed with error_type={error_type}.",
+        "reason": f"Priority signal unavailable because pr_planning failed with error_type={error_type}.",
         "key_files": [],
         "recommended_focus": ["Run full PR review; priority score is unavailable."],
+        "scoring_method": "fallback_after_pr_planning_failure",
         "priority_unavailable": True,
     }
 
 
-def _rank_chunk_lightweight_reviews(
-    lightweight_reviews: list[dict[str, Any]],
+def _rank_chunk_summaries_deterministically(
+    chunk_summaries: list[dict[str, Any]],
     chunks_by_id: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    valid_reviews = [item for item in lightweight_reviews if str(item.get("chunk_id") or "") in chunks_by_id]
+    valid_reviews = [
+        _deterministic_chunk_priority_summary(item, chunks_by_id[str(item.get("chunk_id") or "")])
+        for item in chunk_summaries
+        if str(item.get("chunk_id") or "") in chunks_by_id
+    ]
     ranked = sorted(
         valid_reviews,
         key=lambda item: (
@@ -879,7 +1348,7 @@ def _public_review_plan(plan: dict[str, Any]) -> dict[str, Any]:
         "selection_policy": plan.get("selection_policy"),
         "candidate_count": len(plan.get("ranked_candidates", [])),
         "selected_count": len(plan.get("selected_candidates", [])),
-        "ranked_pull_request_summaries": [candidate.get("lightweight_review") for candidate in plan.get("ranked_candidates", [])],
+        "ranked_pull_request_summaries": [candidate.get("pull_request_priority") for candidate in plan.get("ranked_candidates", [])],
         "selected_pull_requests": [candidate.get("pull_request") for candidate in plan.get("selected_candidates", [])],
         "failed_candidates": plan.get("failed_candidates", []),
     }
@@ -928,20 +1397,32 @@ def _diff_signal(patch: str) -> dict[str, Any]:
     added: list[str] = []
     deleted: list[str] = []
     context: list[str] = []
+    added_count = 0
+    deleted_count = 0
+    context_count = 0
     for line in patch.splitlines():
         if line.startswith("@@ ") and not header:
             header = _truncate_line(line)
             continue
         if line.startswith("+++") or line.startswith("---"):
             continue
-        if line.startswith("+") and len(added) < 6:
-            added.append(_truncate_line(line))
-        elif line.startswith("-") and len(deleted) < 4:
-            deleted.append(_truncate_line(line))
-        elif line and not line.startswith(("+", "-")) and len(context) < 3:
-            context.append(_truncate_line(line))
+        if line.startswith("+"):
+            added_count += 1
+            if len(added) < 6:
+                added.append(_truncate_line(line))
+        elif line.startswith("-"):
+            deleted_count += 1
+            if len(deleted) < 4:
+                deleted.append(_truncate_line(line))
+        elif line and not line.startswith(("+", "-")):
+            context_count += 1
+            if len(context) < 3:
+                context.append(_truncate_line(line))
     return {
         "hunk_header": header,
+        "added_line_count": added_count,
+        "deleted_line_count": deleted_count,
+        "context_line_count": context_count,
         "added_line_samples": added,
         "deleted_line_samples": deleted,
         "context_line_samples": context,

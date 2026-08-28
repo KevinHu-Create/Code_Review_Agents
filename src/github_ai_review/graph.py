@@ -31,7 +31,12 @@ class GitHubAIReviewGraph:
     def run(self) -> GraphResult:
         """Run the selected graph branch."""
         if self.args.review:
-            llm_client = OpenAIReviewClient(api_key=self.args.openai_api_key, model=self.args.review_model)
+            llm_client = OpenAIReviewClient(
+                api_key=self.args.openai_api_key,
+                model=self.args.review_model,
+                input_cost_per_1m=getattr(self.args, "openai_input_cost_per_1m", 0.0),
+                output_cost_per_1m=getattr(self.args, "openai_output_cost_per_1m", 0.0),
+            )
             if self.args.all_users:
                 result = UserLLMReviewBatchNode(self.service, self.args, llm_client).run()
                 return GraphResult(mode="multi_user_llm_review", outputs=result["outputs"], summaries=result["reports"])

@@ -45,25 +45,6 @@ class FakeService:
 
 class FakeLLM:
     def complete_json(self, *, name, schema, instructions, payload, max_output_tokens):  # type: ignore[no-untyped-def]
-        if name == "pr_lightweight_review":
-            return {
-                "pr_number": 1,
-                "summary": "Parser edge-case PR.",
-                "score": 0.91,
-                "risk_level": "medium",
-                "reason": "Core parser file changed.",
-                "key_files": ["src/parser.py"],
-                "recommended_focus": ["Parser behavior"],
-            }
-        if name == "chunk_lightweight_review":
-            return {
-                "chunk_id": payload["chunk_summary"]["chunk_id"],
-                "summary": "Parser hunk changes behavior.",
-                "score": 0.91,
-                "risk_level": "medium",
-                "reason": "Core parser change",
-                "focus_areas": ["Parser edge case"],
-            }
         if name == "chunk_review":
             return {
                 "chunk_id": "pr-1:src_parser.py:hunk-1",
@@ -115,13 +96,8 @@ def test_user_llm_review_node_writes_markdown_and_json(tmp_path) -> None:
         limit=10,
         output_dir=str(tmp_path),
         all_users=False,
-        max_review_prs=1,
-        max_review_chunks=2,
-        min_pr_review_score=0.55,
-        min_review_score=0.55,
         user_review_workers=2,
         pr_review_workers=2,
-        chunk_score_workers=2,
         max_review_retries=0,
         max_failed_review_tasks=2,
         review_retry_base_seconds=0,
@@ -135,18 +111,32 @@ def test_user_llm_review_node_writes_markdown_and_json(tmp_path) -> None:
     result = UserLLMReviewNode(FakeService(), args, FakeLLM()).run()  # type: ignore[arg-type]
 
     assert result["metadata"]["owner"] == "alice"
-    assert len(result["outputs"]) == 2
+    assert result["state"]["input"]["owner"] == "alice"
+    assert result["state"]["report"]["final"]["risk_level"] == "medium"
+    assert len(result["outputs"]) == 3
     assert result["outputs"][0].exists()
     assert "Alice made a small parser fix" in result["outputs"][0].read_text(encoding="utf-8")
     assert result["outputs"][1].exists()
+    assert result["outputs"][2].exists()
     output_json = json.loads(result["outputs"][1].read_text(encoding="utf-8"))
-    assert output_json["review_plan"]["selection_policy"]["selection"] == "review_all_candidates_score_priority"
+    assert output_json["review_plan"]["selection_policy"]["selection"] == "review_all_candidates_deterministic_priority"
+    assert output_json["review_plan"]["selection_policy"]["llm_scoring"] is False
     assert output_json["review_plan"]["ranked_pull_request_summaries"][0]["rank"] == 1
+    assert output_json["review_plan"]["ranked_pull_request_summaries"][0]["scoring_method"] == "deterministic_pr_metadata"
     assert output_json["review_plan"]["selected_count"] == output_json["review_plan"]["candidate_count"]
+    assert output_json["state"]["plan"]["review_plan"] == output_json["review_plan"]
     assert output_json["pr_reviews"][0]["pr_report"]["risk_level"] == "high"
     assert output_json["pr_reviews"][0]["pr_report"]["recommendation"] == "needs_human_review"
-    assert output_json["pr_reviews"][0]["triage_result"]["selection_policy"]["selection"] == "review_all_chunks_score_priority"
+    assert output_json["pr_reviews"][0]["triage_result"]["selection_policy"]["selection"] == "review_all_generated_chunks_deterministic_priority"
+    assert output_json["pr_reviews"][0]["triage_result"]["selection_policy"]["llm_scoring"] is False
     assert output_json["pr_reviews"][0]["triage_result"]["ranked_chunk_summaries"][0]["rank"] == 1
+    trace_json = json.loads(result["outputs"][2].read_text(encoding="utf-8"))
+    assert trace_json["metrics"]["total_prs"] == 1
+    assert trace_json["metrics"]["reviewed_prs"] == 1
+    assert trace_json["metrics"]["failed_prs"] == 0
+    assert trace_json["metrics"]["reviewed_chunks"] == 1
+    assert trace_json["metrics"]["success_rate"] == 1.0
+    assert output_json["state"]["execution"]["run_trace"]["metrics"]["total_prs"] == 1
 
 
 def test_user_llm_review_node_overwrites_deterministic_outputs(tmp_path) -> None:
@@ -161,13 +151,8 @@ def test_user_llm_review_node_overwrites_deterministic_outputs(tmp_path) -> None
         limit=10,
         output_dir=str(tmp_path),
         all_users=False,
-        max_review_prs=1,
-        max_review_chunks=2,
-        min_pr_review_score=0.55,
-        min_review_score=0.55,
         user_review_workers=2,
         pr_review_workers=2,
-        chunk_score_workers=2,
         max_review_retries=0,
         max_failed_review_tasks=2,
         review_retry_base_seconds=0,
@@ -187,7 +172,7 @@ def test_user_llm_review_node_overwrites_deterministic_outputs(tmp_path) -> None
 
     review_files = sorted((tmp_path / "reviews").glob("*"))
     assert review_files == sorted(second["outputs"])
-    assert len(review_files) == 2
+    assert len(review_files) == 3
     assert not list((tmp_path / "reviews").glob("*.tmp"))
     assert "stale content" not in second["outputs"][0].read_text(encoding="utf-8")
 
@@ -205,13 +190,8 @@ def test_user_llm_review_batch_node_filters_bots_and_writes_batch_json(tmp_path)
         output_dir=str(tmp_path),
         all_users=True,
         include_bots=False,
-        max_review_prs=1,
-        max_review_chunks=2,
-        min_pr_review_score=0.55,
-        min_review_score=0.55,
         user_review_workers=2,
         pr_review_workers=2,
-        chunk_score_workers=2,
         max_review_retries=0,
         max_failed_review_tasks=2,
         review_retry_base_seconds=0,
