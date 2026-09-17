@@ -9,9 +9,19 @@ from collections import deque
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from heapq import heappop, heappush
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
+
+from github_ai_review.side_effects import RetryableSideEffectError
 
 LOGGER = logging.getLogger(__name__)
+
+
+class TaskFailedError(RuntimeError):
+    """A controller exhausted this task's budget; preserve its retryability."""
+
+    def __init__(self, error: dict[str, Any]) -> None:
+        super().__init__(str(error.get("message") or error.get("type") or "Task failed"))
+        self.error = dict(error)
 
 
 @dataclass(frozen=True)
@@ -43,8 +53,15 @@ def run_thread_pool_tasks(
     max_failed_tasks: int,
     retry_base_seconds: float,
     attempt_timeout_seconds: float | None = None,
+    recovered_envelopes: Mapping[str, Mapping[str, Any]] | None = None,
+    envelope_sink: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Run tasks with bounded fan-out and controller-level retry scheduling."""
+    """Run tasks with bounded fan-out and controller-level retry scheduling.
+
+    Previously checkpointed success envelopes are accepted before submission.
+    Newly finalized envelopes are sent to ``envelope_sink`` synchronously by
+    this controller thread; worker threads never write orchestration state.
+    """
     if not tasks:
         return _result(task_group=task_group, envelopes=[], max_failed_tasks=max_failed_tasks, attempts=[], controller={})
 
@@ -64,13 +81,48 @@ def run_thread_pool_tasks(
         }
         for index, task in enumerate(tasks)
     }
-    pending = deque(range(len(tasks)))
+    recovered_by_id = dict(recovered_envelopes or {})
+    for index, task in enumerate(tasks):
+        recovered = recovered_by_id.get(task.task_id)
+        if not recovered or recovered.get("status") != "success":
+            continue
+        envelope = dict(recovered)
+        envelope.update(
+            {
+                "task_group": task_group,
+                "task_id": task.task_id,
+                "status": "success",
+                "metadata": dict(task.metadata),
+                "error": None,
+                "recovered": True,
+            }
+        )
+        envelope.setdefault("attempts", 0)
+        envelopes.append(envelope)
+        states[index].update(
+            {
+                "status": "success",
+                "finalized": True,
+                "accepted_attempt": "checkpoint",
+            }
+        )
+
+    pending = deque(index for index, state in states.items() if not state["finalized"])
     retry_queue: list[tuple[float, int, int]] = []
     running: dict[Future[dict[str, Any]], RunningAttempt] = {}
     retry_sequence = 0
     aborted = False
     abort_reason: str | None = None
     detached_running = False
+    emitted_envelope_count = len(envelopes)
+
+    def flush_envelopes() -> None:
+        nonlocal emitted_envelope_count
+        if envelope_sink is not None:
+            for envelope in envelopes[emitted_envelope_count:]:
+                envelope_sink(envelope)
+        emitted_envelope_count = len(envelopes)
+
     executor = ThreadPoolExecutor(max_workers=worker_count, thread_name_prefix=task_group)
     try:
         while pending or retry_queue or running:
@@ -88,6 +140,7 @@ def run_thread_pool_tasks(
                 max_failed_tasks=max_failed_tasks,
                 retry_base_seconds=retry_base_seconds,
             )
+            flush_envelopes()
             detached_running = detached_running or detached
             if _failure_count(envelopes) > max_failed_tasks and not aborted:
                 aborted = True
@@ -105,6 +158,7 @@ def run_thread_pool_tasks(
                     )
                     or detached_running
                 )
+                flush_envelopes()
                 break
 
             while retry_queue and retry_queue[0][0] <= now and not aborted:
@@ -185,6 +239,7 @@ def run_thread_pool_tasks(
                         attempts_started=int(state["attempts"]),
                         envelopes=envelopes,
                     )
+                    flush_envelopes()
                     detached_running = (
                         _abandon_task_attempts(
                             states=states,
@@ -224,6 +279,7 @@ def run_thread_pool_tasks(
                     error=error,
                     envelopes=envelopes,
                 )
+                flush_envelopes()
                 detached_running = (
                     _abandon_task_attempts(
                         states=states,
@@ -236,7 +292,7 @@ def run_thread_pool_tasks(
                     or detached_running
                 )
                 LOGGER.warning(
-                    "%s task failed permanently: %s attempts=%s error_type=%s retryable=%s",
+                    "%s task stopped after retry budget or non-retryable error: %s attempts=%s error_type=%s retryable=%s",
                     task_group,
                     task.task_id,
                     state["attempts"],
@@ -266,6 +322,7 @@ def run_thread_pool_tasks(
                         )
                         or detached_running
                     )
+                    flush_envelopes()
                     break
     finally:
         executor.shutdown(wait=not detached_running, cancel_futures=True)
@@ -284,6 +341,7 @@ def run_thread_pool_tasks(
             "early_abort": aborted,
             "abort_reason": abort_reason,
             "detached_running_attempts": detached_running,
+            "recovered_successes": sum(1 for item in envelopes if item.get("recovered")),
         },
     )
     LOGGER.info(
@@ -333,7 +391,11 @@ def _result(
     successes = [item for item in envelopes if item.get("status") == "success"]
     failures = [item for item in envelopes if item.get("status") == "failed"]
     aborted = [item for item in failures if (item.get("error") or {}).get("type") == "aborted"]
-    retry_count = sum(max(0, int(item.get("attempts") or 0) - 1) for item in envelopes)
+    retry_count = sum(
+        max(0, int(item.get("attempts") or 0) - 1)
+        for item in envelopes
+        if not item.get("recovered")
+    )
     timed_out = [item for item in attempts if item.get("status") == "timed_out"]
     abandoned = [item for item in attempts if item.get("status") == "abandoned"]
     discarded = [item for item in attempts if item.get("status") == "late_discarded"]
@@ -691,6 +753,16 @@ def _public_attempt(attempt: dict[str, Any]) -> dict[str, Any]:
 
 
 def _classify_error(exc: Exception, retryable: bool | None = None) -> dict[str, Any]:
+    if isinstance(exc, TaskFailedError):
+        error = dict(exc.error)
+        if retryable is not None:
+            error["retryable"] = retryable
+        return error
+    if isinstance(exc, RetryableSideEffectError):
+        error = exc.envelope_error()
+        if retryable is not None:
+            error["retryable"] = retryable
+        return error
     status_code = _status_code(exc)
     error_type = _error_type(exc, status_code)
     if retryable is None:

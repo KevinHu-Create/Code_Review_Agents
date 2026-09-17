@@ -210,3 +210,41 @@ def test_controller_threshold_abort_abandons_running_attempts() -> None:
     assert result["threshold_exceeded"] is True
     assert result["controller"]["early_abort"] is True
     assert result["controller"]["detached_running_attempts"] is True
+
+
+def test_controller_restores_success_and_only_runs_missing_tasks() -> None:
+    executed: list[str] = []
+    persisted: list[str] = []
+
+    result = run_thread_pool_tasks(
+        tasks=[
+            ThreadPoolTask(task_id="done", fn=lambda: executed.append("done"), metadata={"input_digest": "a"}),
+            ThreadPoolTask(task_id="missing", fn=lambda: executed.append("missing") or "new", metadata={"input_digest": "b"}),
+        ],
+        task_group="unit",
+        max_workers=1,
+        max_retries=0,
+        max_failed_tasks=1,
+        retry_base_seconds=0,
+        recovered_envelopes={
+            "done": {
+                "task_group": "unit",
+                "task_id": "done",
+                "status": "success",
+                "attempts": 1,
+                "metadata": {"input_digest": "a"},
+                "result": "old",
+                "error": None,
+            }
+        },
+        envelope_sink=lambda envelope: persisted.append(envelope["task_id"]),
+    )
+
+    assert executed == ["missing"]
+    assert persisted == ["missing"]
+    assert result["success_count"] == 2
+    assert result["controller"]["recovered_successes"] == 1
+    assert {item["task_id"]: item["result"] for item in result["successes"]} == {
+        "done": "old",
+        "missing": "new",
+    }

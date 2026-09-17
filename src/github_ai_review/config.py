@@ -51,10 +51,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--user-review-workers", type=int, default=2, help="Maximum concurrent user review tasks when --review --all-users is enabled")
     parser.add_argument("--pr-review-workers", type=int, default=2, help="Maximum concurrent PR review tasks inside one user review")
+    parser.add_argument("--chunk-review-workers", type=int, default=1, help="Maximum concurrent chunk reviews inside one PR; defaults to serial execution")
     parser.add_argument("--max-review-retries", type=int, default=2, help="Maximum retry count for one threaded review task after the initial attempt")
     parser.add_argument("--max-failed-review-tasks", type=int, default=2, help="Maximum failed threaded tasks tolerated before marking coverage threshold exceeded")
     parser.add_argument("--review-retry-base-seconds", type=float, default=2.0, help="Base seconds for exponential retry backoff in threaded review tasks")
     parser.add_argument("--review-attempt-timeout-seconds", type=float, default=120.0, help="Controller deadline for one submitted review attempt. Use 0 to disable.")
+    parser.add_argument(
+        "--checkpoint-database-url",
+        default=os.getenv("CHECKPOINT_DATABASE_URL"),
+        help="PostgreSQL connection string. Defaults to CHECKPOINT_DATABASE_URL; required for persistent review.",
+    )
+    parser.add_argument("--checkpoint-schema", default=os.getenv("CHECKPOINT_SCHEMA", "github_ai_review"), help="PostgreSQL schema for checkpoint and side-effect tables")
+    parser.add_argument("--checkpoint-pool-size", type=int, default=8, help="Maximum PostgreSQL connections per user review")
+    parser.add_argument("--thread-id", help="Stable recovery thread id. Defaults to the repo/owner/window identity.")
+    parser.add_argument("--no-checkpoint", action="store_false", dest="checkpoint_enabled", default=True, help="Disable checkpoint and side-effect persistence")
+    parser.add_argument("--no-resume", action="store_false", dest="resume", default=True, help="Write checkpoints but ignore results from earlier runs")
     parser.add_argument("--include-readme-context", action="store_true", default=True, help="Include bounded README and repo tree context in review triage")
     parser.add_argument("--no-readme-context", action="store_false", dest="include_readme_context", help="Disable README/repo-tree context")
     parser.add_argument("--max-readme-chars", type=int, default=4000, help="Maximum README characters included in repo context")
@@ -71,7 +82,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def sanitized_args(args: argparse.Namespace) -> dict[str, object]:
-    hidden = {"github_token", "openai_api_key"}
+    hidden = {"github_token", "openai_api_key", "checkpoint_database_url"}
     return {key: ("***" if key in hidden and value else value) for key, value in vars(args).items()}
 
 

@@ -4,6 +4,21 @@ This project does not assume a large hand-labeled enterprise review dataset.
 Evaluation starts with observable workflow quality, then gradually adds stronger
 review-quality labels.
 
+## Recovery correctness comes before review-quality scoring
+
+[The recovery testing guide](TESTING.md) defines a separate, deterministic
+reliability eval. It uses the real PR/chunk/checkpoint/controller path, independent
+provider accounting, application SIGKILL, isolated PostgreSQL restart/connection
+faults and an actual dropped COMMIT acknowledgement. Reports compare business
+outputs with no-fault baselines and separate complete recovery trials from
+negative integrity tests and explicit input-version probes. It does not use
+LLM-as-judge, and ordinary unit-test pass counts are not recovery success rates.
+
+Use `python -m pytest --isolated-postgres --recovery-eval -m reliability
+--recovery-report reports/recovery/latest.json` as a single shell command.
+For repeated seeded cases add `--recovery-repeats 3 --recovery-seed 20260916`.
+Do not infer an unconditional production reliability percentage from this suite.
+
 ## Phase 1: Run-Level Reliability Metrics
 
 Every review run exports `*_run_trace.json`. Use it as the first evaluation

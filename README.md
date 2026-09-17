@@ -111,6 +111,7 @@ PYTHONPATH=src python -m github_ai_review.main \
   --limit 5 \
   --user-review-workers 2 \
   --pr-review-workers 2 \
+  --chunk-review-workers 1 \
   --max-review-retries 2 \
   --max-failed-review-tasks 2 \
   --review-attempt-timeout-seconds 120 \
@@ -118,6 +119,32 @@ PYTHONPATH=src python -m github_ai_review.main \
   --max-file-chunks 8 \
   --output-dir reports
 ```
+
+Checkpointing is enabled by default and uses PostgreSQL. Set
+`CHECKPOINT_DATABASE_URL` in `.env` (see `.env.example`), or pass
+`--checkpoint-database-url`. The database must already exist; schema and
+versioned table migrations are created automatically on first review.
+`--checkpoint-schema` defaults to `github_ai_review`, and
+`--checkpoint-pool-size` bounds each user review's transactional connection pool
+(default 8); active reader/effect guards also use dedicated session connections.
+Connection strings are redacted in configuration logs and never exported
+in review state.
+
+The local workspace is connected to the existing Docker container
+`multi-agentproject-postgres-1` (PostgreSQL 17) through `127.0.0.1:5432`, using
+the dedicated `github_ai_review` database and schema. Its Compose file is
+`/Users/kevinhu/Desktop/Multi-Agent Project/compose.yaml`. Credentials are
+configured only in the ignored `.env`. The other project's `job_workflows`
+database is independent.
+
+A rerun of the same repo/owner/window resumes the stable thread and gives the
+new attempt a fresh `run_id`. Use `--no-resume` to bypass earlier global
+checkpoints and worker envelopes while recording the new run. Independently
+frozen source/call inputs and the provider ledger remain authoritative; this
+flag does not request a new business revision or a fresh external execution.
+`--no-checkpoint` disables both checkpoint
+and provider side-effect persistence. SQLite files and `--checkpoint-db` are
+no longer used; existing SQLite files are not imported or deleted.
 
 The review path runs:
 
@@ -210,7 +237,187 @@ The lightweight PR/chunk priority stages are deterministic references, not LLM f
 
 Every active LLM node has an agent prompt under `src/github_ai_review/prompts/` and a strict JSON schema in `review_schemas.py`. The JSON export preserves intermediate evidence under `state`, `review_plan`, and `pr_reviews`, including ranked deterministic PR summaries, file summaries, ranked deterministic chunk summaries, chunk review outputs, and PR-level reports.
 
-Threaded fan-out uses a controller-level retry scheduler. Each `Future` runs one attempt; the main thread receives attempt envelopes, schedules retry/backoff up to `--max-review-retries`, and marks final failed tasks in JSON and markdown coverage details. `--review-attempt-timeout-seconds` creates controller timeout envelopes when an attempt does not return. Retried attempts race with timed-out attempts, and the first valid success finalizes the task; later or abandoned attempts are ignored for business artifacts. Successful tasks still fan in when failures are within `--max-failed-review-tasks`; once final failures exceed that limit, pending/retry-wait tasks are aborted and running attempts are abandoned without waiting.
+Threaded fan-out uses a controller-level retry scheduler. Each `Future` runs one attempt; the main thread receives attempt envelopes, persists the accepted envelope, schedules retry/backoff up to `--max-review-retries`, and marks final failed tasks in JSON and markdown coverage details. `--review-attempt-timeout-seconds` creates controller timeout envelopes when an attempt does not return. Retried attempts race with timed-out attempts, and the first valid success finalizes the task; later or abandoned attempts are ignored for business artifacts. Successful tasks still fan in when failures are within `--max-failed-review-tasks`; once final failures exceed that limit, pending/retry-wait tasks are aborted and running attempts are abandoned without waiting. Chunk review uses the same fail-envelope control plane and defaults to serial execution (`--chunk-review-workers 1`).
+
+## Durable Checkpoints and Side Effects
+
+PostgreSQL uses three checkpoint tables inside the configured schema:
+
+```text
+checkpoints
+  Superstep recovery metadata: parent checkpoint, run/thread ids, next nodes,
+  task ids, status, JSONB metadata and channel-version pointers.
+
+checkpoint_blobs
+  Immutable BYTEA channel values at a superstep boundary, keyed by channel
+  and version. Every row retains run id, thread id, request digest, and
+  superstep.
+
+checkpoint_writes
+  Controller-accepted BYTEA task envelopes written while PR/chunk fan-out is in
+  flight. These records make successful parts reusable before the whole
+  superstep commits.
+```
+
+`checkpoint_migrations` tracks schema versions. The initial migration is
+`src/github_ai_review/migrations/001_postgres.sql`. Checkpoint metadata and
+blobs commit together; failures roll back the entire transaction. Independent
+workers use separate pooled connections. Transaction-scoped advisory locks
+protect superstep allocation for the same thread/workflow and the local
+side-effect invocation identity. These are
+short database transactions; provider network calls run outside them.
+Success records cannot be overwritten by a late failure.
+
+Recovery validates both the frozen workflow digest and each task's input
+digest. Completed PR/chunk tasks fan in from the checkpoint; failed, aborted,
+missing, or input-changed tasks are the only tasks submitted again. A PR with
+failed child chunks remains partial output for the current report, but is not
+treated as a terminal recovery success, so the next run retries only those
+failed chunks.
+
+### Integrity checks and safe checkpoint fallback
+
+Migration `003_checkpoint_integrity.sql` adds a SHA-256 checkpoint descriptor
+digest (including channel pointers, parent, task metadata and replay policy)
+and a digest for newly accepted worker writes. Recovery verifies every referenced
+blob's existence, type, workflow/superstep, SHA-256 and JSON encoding in a
+consistent database snapshot. Missing/corrupt state is never replaced with `{}`
+or `None`, and channels from different checkpoints are never combined.
+
+If a blob is missing or corrupt, recovery follows **parent links**, not merely
+the previous timestamp, to a complete compatible checkpoint. Every crossed
+transition must have an explicit `ReplayPolicy.safe(...)` contract, and its
+frozen input channel digests must match the recovery target. Unknown contracts,
+unfrozen live inputs, broken ancestry, untrusted metadata, or no complete safe
+ancestor produce a `CheckpointRecoveryError`; they never silently start a new
+workflow. A frozen timestamp can be reused; recomputing a business-significant
+current timestamp is not transparent replay.
+
+Version-aware review controllers can also replay context/planning from their
+independently committed source registry (migration 004). Missing source data
+must pass the repair/version-switch protocol below, not an untracked live read.
+Older checkpoints retain their original policy: live context/planning and PRs
+without frozen files cannot automatically be crossed. Intact legacy checkpoints remain readable,
+but no historical replay permission or metadata integrity evidence is invented
+for them, so legacy records cannot authorize or serve as automatic fallback.
+
+Fallback creates a new branch from the selected ancestor and durably retains
+the skipped branch as a source of valid worker writes. Original writes and
+side-effect records/keys/results are not rolled back. Subsequent
+restarts still recover those writes; unrelated sibling branches are excluded.
+The checkpoint head and current input generation are checked before advancing
+a version-aware run. Reader leases protect lifecycle cleanup; they are not
+exclusive workflow execution ownership or an external exactly-once guarantee.
+
+`state.execution.checkpoint.recovery` and a `checkpoint/restore` trace event
+record the requested/restored checkpoint ids and skipped checkpoints/reasons.
+
+### Frozen inputs, explicit revisions and lifecycle
+
+Migration `004_input_versions.sql` adds `review_workflows`, `review_task_heads`
+and `review_task_versions` alongside (not instead of) the checkpoint trio.
+They record the active generation, checksum-protected source/task descriptors,
+immutable input revisions, pending calls and reusable results.
+
+- Repository context, search results and PR files commit before dependent
+  review calls. A complete SQL snapshot (including an empty file list) never
+  triggers another GitHub read. A validated checkpoint replica can repair a
+  missing input blob locally.
+- Otherwise, permitted source reads are compared against the **trusted original
+  digest**. Identical content repairs the same revision. Changed content commits
+  a new source revision, superseded dependent calls, pending-task manifest and
+  `input_version_update` checkpoint in **one transaction**. The controller reloads
+  this generation; it cannot roll back across that business-version boundary.
+  Untrusted/missing original descriptors and forbidden refetch fail closed.
+- LLM invocation identity is `(thread, workflow contract, logical task_id,
+  persisted input_revision, call_site, explicit operation_version)`. SHA-256
+  validates content; it does not choose a new invocation when a worker drifts.
+  Changed controller-owned source dependencies or upstream completion evidence
+  explicitly allocate the next task revision. Same dependencies plus different
+  call input raise `FrozenRequestMismatch`. Context-local bindings isolate
+  parallel chunk/PR workers sharing an LLM client.
+- Old worker writes, global checkpoints and task results are generation/revision
+  fenced. Unchanged results can be copied/rebound only when the **entire** call
+  input matches, including file summaries, ranked context and model/contract.
+  Low-level unscoped client calls retain legacy identity compatibility; graph
+  calls are scoped. Exact matching legacy provider bodies can be adopted through
+  `side_effect_invocations`, preserving original keys and frozen wire bodies.
+- Cleanup waits conservatively for a completed export with no failed branches,
+  complete active inputs/results, and no live controller/worker reader leases.
+  It atomically creates a self-contained parentless checkpoint before deleting
+  obsolete checkpoint blobs/writes and superseded task-version payloads. Only
+  minimal monotonic task heads remain; old versions cannot be recreated by a
+  stale worker. This is coverage-driven, not a wall-clock TTL. Partial workflows
+  retain history until recovery completes; there is no automatic abandonment TTL.
+  Provider effects/attempts/aliases have **independent retention** and are not
+  deleted, especially when an external operation remains unresolved.
+
+Network calls do not hold database transactions. Reader leases use dedicated
+autocommit sessions (in addition to the bounded transaction pool); size PostgreSQL
+connection capacity for nested PR/chunk concurrency. Brief local report publication
+is serialized with version changes. Source snapshots do not claim that multiple
+GitHub API pages form a provider-side atomic snapshot.
+
+### Provider recovery
+
+Provider recovery is implemented in `side_effects.py`, with an OpenAI adapter
+in `openai_client.py`. The identities have separate responsibilities:
+
+- `operation_key`: addresses a local, versioned node invocation across runs.
+- `request_digest`: SHA-256 integrity check of the frozen API request body;
+  it says nothing about whether the provider executed the request.
+- `idempotency_key`: provider-native replay/recovery, only when supported.
+- `reference_key`: provider-queryable client reference or a mapped provider ID.
+- `business_key` / `business_fields`: business identity and structured provider
+  query fields, not three interchangeable local cache indexes.
+
+Before dispatch, the entire API body (including serialized input and metadata)
+is persisted in `side_effects`; sends use that stored body. Per-attempt diagnostic
+headers are separate. A local completed result can be reused immediately.
+Otherwise a known provider resource ID is retrieved first, followed by the
+provider-side strategy chain:
+
+```text
+idempotency_key -> reference_key -> business_key
+```
+
+Adapters declare support per endpoint and implement actual queries. Unsupported
+strategies are skipped; a completed usable result ends recovery. Adapters must
+scope queries to the provider account, operation and source revision and reject
+ambiguous/mismatched results. Do not enable a capability just because a header
+or metadata field can be sent.
+
+Recovery outcomes use the existing controller retry queue:
+
+- Still running: retry reconciliation/polling, without another create.
+- Status only, missing content, query failure, or diagnostic-only support:
+  return a retryable failure with `next_action=resubmit`. The NEXT scheduled
+  attempt resends the frozen body. No hidden POST happens in a lookup exception
+  handler. This can repeat external execution/billing (`possible_duplicate`).
+- Digest/result-identity conflict: fail closed; do not reuse another result.
+
+This is an at-least-once policy for result-unrecoverable review requests, not an
+exactly-once guarantee. Native idempotent replay retains its execution key;
+deliberate fresh execution rotates that key, retaining the old key and provider
+IDs in `side_effect_attempts`. A provider adapter must handle its own reference
+uniqueness rules for fresh execution. Recovery attempts consume the normal
+`--max-review-retries` budget/backoff. Exhausted tasks retain `retryable=true`
+for later resume; successful PR/chunk writes are not rerun. User-window
+aggregation also uses the same controller scheduler. SDK retries are disabled.
+
+OpenAI Responses currently enables stored `response_id` retrieval and diagnostic
+`X-Client-Request-Id` tracking, not unverified key-based lookup/idempotency.
+Request IDs are saved for support investigation; they are not result handles.
+See the official [retrieve API](https://developers.openai.com/api/reference/python/resources/responses/methods/retrieve)
+and [request ID documentation](https://developers.openai.com/api/reference/overview#debugging-requests).
+
+Migration `002_provider_recovery.sql` separates local identity from provider
+keys and adds the append-per-attempt journal. Legacy records are preserved;
+legacy OpenAI semantic requests are converted to their original wire bodies
+with verified digests. One dedicated autocommit PostgreSQL session per active
+effect holds a nonblocking advisory lock (no open transaction during provider
+I/O). This prevents live local duplicates and releases on process crash;
+network partitions can still cause external overlap. This is not a whole-run lock.
 
 Recommendation consistency is enforced after LLM generation by `review_policy.py`. For example, `high` risk cannot be exported as `approve`, high-severity findings require `request_changes`, and the final user-window recommendation cannot be less strict than any PR-level recommendation.
 
@@ -219,6 +426,47 @@ Current chunking behavior:
 - Normal hunk: one review chunk.
 - Oversized hunk: split by diff lines into subchunks.
 - Extreme file: cap chunks per file and emit an oversized warning.
+
+## PostgreSQL Verification
+
+Unit tests run with `pytest -q`. Database tests require explicit opt-in and
+use a unique disposable schema per test. To run the full suite against the
+configured local database without placing credentials in command arguments:
+
+```bash
+PYTHONPATH=src python - <<'PY'
+import os
+import pytest
+from github_ai_review.config import load_env_file
+load_env_file()
+os.environ["TEST_CHECKPOINT_DATABASE_URL"] = os.environ["CHECKPOINT_DATABASE_URL"]
+raise SystemExit(pytest.main(["-q"]))
+PY
+```
+
+Coverage includes concurrent initialization, superstep allocation, independent
+writers, invocation-ledger races, provider-key fallback, transaction rollback and partial chunk recovery.
+`tests/integration/test_input_versions.py` and `tests/integration/test_workflow_versions.py` add
+same/different-input recovery, atomic switch rollback, concurrent refresh,
+input-before-dispatch barriers, invocation drift, process exit, late-worker fences,
+reader-aware GC and two-PR recovery. These deterministic tests do not establish
+a production reliability percentage or provider-side exactly-once behavior.
+
+Tests are now separated into `tests/unit`, `tests/integration`, and
+`tests/reliability`; shared fakes live in `tests/support`. See
+[the testing guide](docs/TESTING.md) for the retained/merged test inventory,
+fault matrix, evidence schema and interpretation limits. The process-level eval
+uses a dedicated Docker PostgreSQL container and independent simulated provider:
+
+```bash
+python -m pytest -q -m unit
+python -m pytest -q --isolated-postgres -m 'not reliability'
+python -m pytest -q --isolated-postgres --recovery-eval -m reliability \
+  --recovery-report reports/recovery/latest.json
+```
+
+The last command generates JSON, Markdown and raw fault evidence. It does not
+restart the configured shared PostgreSQL service or call paid LLM APIs.
 
 ## Repo Selection
 

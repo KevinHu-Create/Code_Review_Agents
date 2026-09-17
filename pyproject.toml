@@ -11,6 +11,8 @@ requires-python = ">=3.10"
 dependencies = [
     "openai>=1.0",
     "requests>=2.31",
+    "psycopg[binary]>=3.2,<4",
+    "psycopg-pool>=3.2,<4",
 ]
 
 [project.optional-dependencies]
@@ -25,8 +27,14 @@ github-ai-review = "github_ai_review.main:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-github_ai_review = ["prompts/*.md"]
+github_ai_review = ["prompts/*.md", "migrations/*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "--strict-markers"
+markers = [
+    "unit: fast tests with no database or paid external services",
+    "integration: PostgreSQL persistence and workflow contract tests",
+    "reliability: opt-in, process-kill and database-fault recovery trials",
+]

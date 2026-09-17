@@ -27,6 +27,7 @@ def test_parse_args_uses_github_token_from_env(monkeypatch) -> None:
     monkeypatch.setenv("GITHUB_TOKEN", "abc123")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     monkeypatch.setenv("OPENAI_MODEL", "gpt-4o")
+    monkeypatch.setenv("CHECKPOINT_DATABASE_URL", "postgresql://test:secret@127.0.0.1/test")
 
     args = parse_args([])
 
@@ -37,9 +38,16 @@ def test_parse_args_uses_github_token_from_env(monkeypatch) -> None:
     assert args.openai_output_cost_per_1m == 0
     assert args.user_review_workers == 2
     assert args.pr_review_workers == 2
+    assert args.chunk_review_workers == 1
     assert args.max_review_retries == 2
     assert args.max_failed_review_tasks == 2
     assert args.review_attempt_timeout_seconds == 120.0
+    assert args.checkpoint_enabled is True
+    assert args.resume is True
+    assert args.checkpoint_database_url == "postgresql://test:secret@127.0.0.1/test"
+    assert args.checkpoint_schema == "github_ai_review"
+    assert args.checkpoint_pool_size == 8
+    assert sanitized_args(args)["checkpoint_database_url"] == "***"
     assert args.include_readme_context is True
     assert args.repo == DEFAULT_REPO
     assert sanitized_args(args)["github_token"] == "***"

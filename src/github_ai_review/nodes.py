@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from contextlib import ExitStack, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,14 @@ from github_ai_review.chunking import build_review_chunks
 from github_ai_review.exporters import export_changes_to_csv, export_json, export_markdown, export_summary_to_csv
 from github_ai_review.github_service import GitHubChangeService
 from github_ai_review.openai_client import OpenAIReviewClient
+from github_ai_review.persistence import (
+    CheckpointRun,
+    CheckpointStore,
+    ReplayPolicy,
+    SideEffectStore,
+    new_run_id,
+    request_digest,
+)
 from github_ai_review.prompts import (
     AGGREGATE_INSTRUCTIONS,
     CHUNK_REVIEW_INSTRUCTIONS,
@@ -31,7 +40,8 @@ from github_ai_review.review_schemas import (
     USER_REPORT_SCHEMA,
 )
 from github_ai_review.state import empty_review_state, exportable_state, merge_state
-from github_ai_review.thread_pool import ThreadPoolTask, run_thread_pool_tasks
+from github_ai_review.thread_pool import TaskFailedError, ThreadPoolTask, run_thread_pool_tasks
+from github_ai_review.task_versions import MISSING, WorkflowRevisionChanged
 from github_ai_review.tracing import ReviewRunTrace
 from github_ai_review.workflow_utils import (
     build_query_params,
@@ -136,6 +146,8 @@ class ReviewPlanNode:
 
     service: GitHubChangeService
     args: argparse.Namespace
+    checkpoint_run: CheckpointRun | None = None
+    checkpoint_state: dict[str, Any] | None = None
 
     def run(self) -> dict[str, Any]:
         if not self.args.owner:
@@ -145,22 +157,47 @@ class ReviewPlanNode:
 
         period = self._period()
         query_params = build_query_params(self.args, owner=self.args.owner, period=period)
-        changes = self.service.search_changes(query_params, limit=self.args.limit)
+        loader = lambda: self.service.search_changes(query_params, limit=self.args.limit)
+        versions = self.checkpoint_run.versions if self.checkpoint_run else None
+        changes = versions.source("source:search", loader) if versions else loader()
+        tasks = [
+            ThreadPoolTask(
+                task_id=f"pr-{change['number']}:planning",
+                fn=lambda change=change: self._build_candidate(change),
+                metadata={
+                    "pr_number": change.get("number"),
+                    "title": change.get("title"),
+                    "input_digest": request_digest({"change": change, "input_generation": versions.generation}) if versions else request_digest(change),
+                },
+            )
+            for change in changes
+        ]
+        checkpoint_id = None
+        if self.checkpoint_run:
+            checkpoint_id = self.checkpoint_run.start_step(
+                state=self.checkpoint_state or empty_review_state(),
+                step_key="pr_planning",
+                next_nodes=["review_plan"],
+                task_ids=[task.task_id for task in tasks],
+                replay_policy=(ReplayPolicy.safe("Rebuild planning through the controller-owned frozen source registry; changed sources require an atomic business revision")
+                               if versions else ReplayPolicy(reason="PR planning reads live GitHub search/files; the original read set is not frozen")),
+            )
+        checkpoint_options = _fanout_checkpoint_options(
+            self.checkpoint_run,
+            checkpoint_id,
+            channel="pr_planning",
+            task_path="user/pr_planning",
+            tasks=tasks,
+        )
         fanout = run_thread_pool_tasks(
-            tasks=[
-                ThreadPoolTask(
-                    task_id=f"pr-{change['number']}:planning",
-                    fn=lambda change=change: self._build_candidate(change),
-                    metadata={"pr_number": change.get("number"), "title": change.get("title")},
-                )
-                for change in changes
-            ],
+            tasks=tasks,
             task_group="pr_planning",
             max_workers=self.args.pr_review_workers,
             max_retries=self.args.max_review_retries,
             max_failed_tasks=self.args.max_failed_review_tasks,
             retry_base_seconds=self.args.review_retry_base_seconds,
             attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+            **checkpoint_options,
         )
         candidates = [envelope["result"] for envelope in fanout["successes"]]
         candidates.extend(_fallback_pr_candidates(changes, fanout))
@@ -179,6 +216,7 @@ class ReviewPlanNode:
                 "thread_pool": _fanout_summary(fanout),
             },
             "failed_candidates": _public_failures(fanout),
+            "_checkpoint_id": checkpoint_id,
         }
 
     def _period(self) -> dict[str, str] | None:
@@ -189,9 +227,16 @@ class ReviewPlanNode:
         return None
 
     def _build_candidate(self, change: dict[str, Any]) -> dict[str, Any]:
+        versions = self.checkpoint_run.versions if self.checkpoint_run else None
+        with versions.lease() if versions else nullcontext():
+            return self._build_candidate_from_inputs(change)
+
+    def _build_candidate_from_inputs(self, change: dict[str, Any]) -> dict[str, Any]:
         pr_number = int(change["number"])
         service = _clone_service(self.service)
-        files = service.get_change_files(pr_number)
+        versions = self.checkpoint_run.versions if self.checkpoint_run else None
+        loader = lambda: service.get_change_files(pr_number)
+        files = versions.source(f"source:pr-{pr_number}:files", loader) if versions else loader()
         file_summary = [_file_summary(item) for item in files]
         priority_summary = _deterministic_pr_priority_summary(change, file_summary)
         return {
@@ -241,6 +286,7 @@ class ChunkReviewNode:
     """Review one generated patch chunk."""
 
     llm_client: OpenAIReviewClient
+    checkpoint_run: CheckpointRun | None = None
 
     def run(
         self,
@@ -251,7 +297,8 @@ class ChunkReviewNode:
         chunk: dict[str, Any],
     ) -> dict[str, Any]:
         chunk_id = str(chunk.get("chunk_id") or "")
-        return self.llm_client.complete_json(
+        return _versioned_completion(self.llm_client, self.checkpoint_run,
+            task_id=chunk_id, pr_number=int(change["number"]), evidence=None,
             name="chunk_review",
             schema=CHUNK_REVIEW_SCHEMA,
             instructions=CHUNK_REVIEW_INSTRUCTIONS,
@@ -272,6 +319,7 @@ class PRAggregationNode:
     """Aggregate chunk reviews into one PR-level review."""
 
     llm_client: OpenAIReviewClient
+    checkpoint_run: CheckpointRun | None = None
 
     def run(
         self,
@@ -281,8 +329,12 @@ class PRAggregationNode:
         chunk_warnings: list[str],
         triage_result: dict[str, Any],
         chunk_reviews: list[dict[str, Any]],
+        failed_chunk_reviews: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        report = self.llm_client.complete_json(
+        report = _versioned_completion(self.llm_client, self.checkpoint_run,
+            task_id=f"pr-{change['number']}:aggregate", pr_number=int(change["number"]),
+            evidence={"completed_chunks": chunk_reviews,
+                      "failed_chunks": _stable_failures(failed_chunk_reviews or [])},
             name="pr_review_report",
             schema=PR_REVIEW_SCHEMA,
             instructions=PR_AGGREGATE_INSTRUCTIONS,
@@ -295,6 +347,7 @@ class PRAggregationNode:
                 "chunk_selection_policy": triage_result.get("selection_policy", {}),
                 "failed_chunk_scores": triage_result.get("failed_chunk_scores", []),
                 "chunk_reviews": chunk_reviews,
+                "failed_chunk_reviews": _stable_failures(failed_chunk_reviews or []),
             },
             max_output_tokens=3000,
         )
@@ -311,11 +364,25 @@ class PRReviewNode:
     service: GitHubChangeService
     args: argparse.Namespace
     llm_client: OpenAIReviewClient
+    checkpoint_run: CheckpointRun | None = None
+    checkpoint_id: str | None = None
 
     def run(self, candidate: dict[str, Any], repo_context: dict[str, Any]) -> dict[str, Any]:
+        versions = self.checkpoint_run.versions if self.checkpoint_run else None
+        with versions.lease() if versions else nullcontext():
+            return self._run(candidate, repo_context)
+
+    def _run(self, candidate: dict[str, Any], repo_context: dict[str, Any]) -> dict[str, Any]:
         change = candidate.get("change") or candidate
         pr_number = int(change["number"])
-        files = candidate.get("files") or self.service.get_change_files(pr_number)
+        files = candidate.get("files")
+        if files is None:
+            if self.checkpoint_run and self.checkpoint_run.versions:
+                files = self.checkpoint_run.versions.source(
+                    f"source:pr-{pr_number}:files", lambda: self.service.get_change_files(pr_number),
+                )
+            else:
+                files = self.service.get_change_files(pr_number)
         chunks, chunk_warnings = build_review_chunks(
             files,
             pr_number=pr_number,
@@ -336,24 +403,66 @@ class PRReviewNode:
             chunk_warnings=chunk_warnings,
         )
 
-        chunk_reviews: list[dict[str, Any]] = []
-        for chunk_id in triage_result["final_selected_chunk_ids"]:
-            review = ChunkReviewNode(self.llm_client).run(
-                change=change,
-                repo_context=repo_context,
-                file_summary=file_summary,
-                ranked_chunk_summaries=triage_result["ranked_chunk_summaries"],
-                chunk=chunks_by_id[chunk_id],
+        chunk_tasks = [
+            ThreadPoolTask(
+                task_id=chunk_id,
+                fn=lambda chunk_id=chunk_id: ChunkReviewNode(self.llm_client, self.checkpoint_run).run(
+                    change=change,
+                    repo_context=repo_context,
+                    file_summary=file_summary,
+                    ranked_chunk_summaries=triage_result["ranked_chunk_summaries"],
+                    chunk=chunks_by_id[chunk_id],
+                ),
+                metadata={
+                    "pr_number": pr_number,
+                    "chunk_id": chunk_id,
+                    "input_digest": request_digest(
+                        {
+                            "change": change,
+                            "repo_context": repo_context,
+                            "file_summary": file_summary,
+                            "ranked_chunk_summaries": triage_result["ranked_chunk_summaries"],
+                            "chunk": chunks_by_id[chunk_id],
+                            "model": getattr(self.args, "review_model", None),
+                        }
+                    ),
+                },
             )
-            chunk_reviews.append(review)
+            for chunk_id in triage_result["final_selected_chunk_ids"]
+        ]
+        checkpoint_options = _fanout_checkpoint_options(
+            self.checkpoint_run,
+            self.checkpoint_id,
+            channel="chunk_review",
+            task_path=f"pr-{pr_number}/chunk_review",
+            tasks=chunk_tasks,
+        )
+        chunk_fanout = run_thread_pool_tasks(
+            tasks=chunk_tasks,
+            task_group="chunk_review",
+            max_workers=getattr(self.args, "chunk_review_workers", 1),
+            max_retries=self.args.max_review_retries,
+            max_failed_tasks=self.args.max_failed_review_tasks,
+            retry_base_seconds=self.args.review_retry_base_seconds,
+            attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+            **checkpoint_options,
+        )
+        successful_chunks = {envelope["task_id"]: envelope["result"] for envelope in chunk_fanout["successes"]}
+        chunk_reviews = [
+            successful_chunks[chunk_id]
+            for chunk_id in triage_result["final_selected_chunk_ids"]
+            if chunk_id in successful_chunks
+        ]
+        failed_chunk_reviews = _public_failures(chunk_fanout)
 
-        pr_report = PRAggregationNode(self.llm_client).run(
+        pr_report = PRAggregationNode(self.llm_client, self.checkpoint_run).run(
             change=change,
             repo_context=repo_context,
             file_summary=file_summary,
             chunk_warnings=chunk_warnings,
             triage_result=triage_result,
             chunk_reviews=chunk_reviews,
+            failed_chunk_reviews=failed_chunk_reviews,
         )
         return {
             "pull_request": _pr_metadata(change),
@@ -362,6 +471,8 @@ class PRReviewNode:
             "chunk_warnings": chunk_warnings,
             "triage_result": triage_result,
             "chunk_reviews": chunk_reviews,
+            "failed_chunk_reviews": failed_chunk_reviews,
+            "chunk_review_thread_pool": _fanout_summary(chunk_fanout),
             "pr_report": pr_report,
         }
 
@@ -372,6 +483,7 @@ class UserWindowAggregationNode:
 
     llm_client: OpenAIReviewClient
     args: argparse.Namespace
+    checkpoint_run: CheckpointRun | None = None
 
     def run(
         self,
@@ -382,7 +494,11 @@ class UserWindowAggregationNode:
         failed_pr_reviews: list[dict[str, Any]],
         pr_review_fanout: dict[str, Any],
     ) -> dict[str, Any]:
-        report = self.llm_client.complete_json(
+        report = _versioned_completion(self.llm_client, self.checkpoint_run,
+            task_id="user-window:aggregate", pr_number=None,
+            evidence={"completed_prs": [item["pr_report"] for item in pr_reviews],
+                      "failed_prs": _stable_failures(failed_pr_reviews),
+                      "coverage": _coverage_summary(pr_review_fanout)},
             name="user_code_review_report",
             schema=USER_REPORT_SCHEMA,
             instructions=AGGREGATE_INSTRUCTIONS,
@@ -394,7 +510,7 @@ class UserWindowAggregationNode:
                 "repository_context": repo_context,
                 "ranked_pull_request_summaries": ranked_pull_request_summaries,
                 "pull_request_reviews": [item["pr_report"] for item in pr_reviews],
-                "failed_pull_request_reviews": failed_pr_reviews,
+                "failed_pull_request_reviews": _stable_failures(failed_pr_reviews),
                 "review_coverage": _coverage_summary(pr_review_fanout),
             },
             max_output_tokens=3500,
@@ -420,17 +536,65 @@ class UserLLMReviewNode:
     trace: ReviewRunTrace | None = None
 
     def run(self) -> dict[str, Any]:
+        # A revision change is control-plane work, never an old worker retry.
+        for _ in range(8):
+            try:
+                with ExitStack() as resources:
+                    return self._run(resources)
+            except WorkflowRevisionChanged:
+                LOGGER.info("Input generation changed; restoring durable controller state")
+        raise WorkflowRevisionChanged("Inputs changed repeatedly; resume when source updates settle")
+
+    def _run(self, resources: ExitStack) -> dict[str, Any]:
         initial_query_params = build_query_params(self.args, owner=self.args.owner, period=_period_from_args(self.args))
-        trace = self.trace or _new_review_trace(
+        thread_id = _review_thread_id(
             args=self.args,
             mode="single_user_review",
             owner=self.args.owner,
             query_params=initial_query_params,
         )
+        run_id = self.trace.run_id if self.trace else new_run_id(thread_id)
+        trace = self.trace or _new_review_trace(
+            args=self.args,
+            mode="single_user_review",
+            owner=self.args.owner,
+            query_params=initial_query_params,
+            run_id=run_id,
+            thread_id=thread_id,
+        )
+        checkpoint_run = _new_checkpoint_run(
+            args=self.args,
+            thread_id=thread_id,
+            run_id=run_id,
+            frozen_request=_workflow_frozen_request(
+                args=self.args,
+                mode="single_user_review",
+                owner=self.args.owner,
+                query_params=initial_query_params,
+            ),
+        )
+        if checkpoint_run:
+            resources.callback(checkpoint_run.store.close)
+            checkpoint_run.enable_input_versions()
+        readers = resources.enter_context(ExitStack())
+        if checkpoint_run:
+            readers.enter_context(checkpoint_run.versions.lease())
         _attach_trace(self.service, trace)
         _attach_trace(self.llm_client, trace)
+        _configure_llm_persistence(self.llm_client, checkpoint_run)
+        restored_state = checkpoint_run.restore_state() if checkpoint_run else None
+        if checkpoint_run and checkpoint_run.recovery:
+            trace.record_event(
+                category="checkpoint", name="restore",
+                status="fallback" if checkpoint_run.recovery["fallback"] else "success",
+                latency_ms=0, metadata=checkpoint_run.recovery,
+            )
         state = merge_state(
             empty_review_state(),
+            restored_state or {},
+        )
+        state = merge_state(
+            state,
             {
                 "input": {
                     "mode": "single_user_review",
@@ -442,18 +606,80 @@ class UserLLMReviewNode:
                     "month": self.args.month,
                     "limit": self.args.limit,
                     "run_id": trace.run_id,
+                    "thread_id": thread_id,
+                    "request_digest": checkpoint_run.request_digest if checkpoint_run else None,
+                },
+                "execution": {
+                    "checkpoint": {
+                        "enabled": checkpoint_run is not None,
+                        "resumed": restored_state is not None,
+                        "thread_id": thread_id,
+                        "run_id": trace.run_id,
+                        "database": checkpoint_run.store.endpoint if checkpoint_run else None,
+                        "recovery": checkpoint_run.recovery if checkpoint_run else None,
+                        "input_versioning": 1 if checkpoint_run and checkpoint_run.versions else None,
+                        "input_generation": checkpoint_run.versions.generation if checkpoint_run and checkpoint_run.versions else None,
+                    }
                 }
             },
         )
-        with trace.span(category="node", name="build_repo_context", metadata={"repo": self.args.repo}):
-            repo_context = build_repo_context(
-                self.service,
-                include_readme=self.args.include_readme_context,
-                max_readme_chars=self.args.max_readme_chars,
+        if restored_state is None:
+            _checkpoint_boundary(checkpoint_run, state=state, step_key="initialize", next_nodes=["build_repo_context"])
+
+        repo_context = state.get("context", {}).get("repository")
+        if checkpoint_run and checkpoint_run.versions:
+            had_context = repo_context is not None
+            repo_context = checkpoint_run.versions.source(
+                "source:context",
+                lambda: build_repo_context(self.service, include_readme=self.args.include_readme_context,
+                                           max_readme_chars=self.args.max_readme_chars),
+                seed=repo_context if repo_context is not None else MISSING,
             )
-        state = merge_state(state, {"context": {"repository": repo_context}})
-        with trace.span(category="node", name="review_plan", metadata={"owner": self.args.owner}):
-            plan = ReviewPlanNode(self.service, self.args).run()
+            state = merge_state(state, {"context": {"repository": repo_context}})
+            if not had_context:
+                _checkpoint_boundary(checkpoint_run, state=state, step_key="build_repo_context", next_nodes=["review_plan"])
+        if repo_context is None:
+            with trace.span(category="node", name="build_repo_context", metadata={"repo": self.args.repo}):
+                repo_context = build_repo_context(
+                    self.service,
+                    include_readme=self.args.include_readme_context,
+                    max_readme_chars=self.args.max_readme_chars,
+                )
+            state = merge_state(state, {"context": {"repository": repo_context}})
+            _checkpoint_boundary(checkpoint_run, state=state, step_key="build_repo_context", next_nodes=["review_plan"])
+
+        plan = (state.get("_runtime") or {}).get("review_plan")
+        if not plan:
+            with trace.span(category="node", name="review_plan", metadata={"owner": self.args.owner}):
+                plan = ReviewPlanNode(self.service, self.args, checkpoint_run, state).run()
+        if checkpoint_run and checkpoint_run.versions:
+            # Validate/repair even on the completed-report fast path. A valid
+            # checkpoint copy is preferred over re-reading mutable GitHub data.
+            versions = checkpoint_run.versions
+            versions.source("source:search",
+                lambda: self.service.search_changes(plan["query_params"], limit=self.args.limit),
+                seed=[candidate["change"] for candidate in plan["ranked_candidates"]])
+            def restore_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
+                number = int(candidate["change"]["number"])
+                files = versions.source(f"source:pr-{number}:files",
+                    lambda number=number: self.service.get_change_files(number),
+                    seed=candidate["files"] if candidate.get("files") is not None else MISSING)
+                candidate["files"] = files
+                candidate["file_summary"] = [_file_summary(item) for item in files]
+                return candidate
+            input_recovery = run_thread_pool_tasks(
+                tasks=[ThreadPoolTask(f"pr-{item['change']['number']}:input", lambda item=item: restore_candidate(item))
+                       for item in plan["ranked_candidates"]],
+                task_group="input_recovery", max_workers=self.args.pr_review_workers,
+                max_retries=self.args.max_review_retries, max_failed_tasks=self.args.max_failed_review_tasks,
+                retry_base_seconds=self.args.review_retry_base_seconds,
+                attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+            )
+            versions.check_current()
+            if input_recovery["failures"]:
+                raise TaskFailedError(input_recovery["failures"][0]["error"])
+            by_number = {item["change"]["number"]: item for item in plan["ranked_candidates"]}
+            plan["selected_candidates"] = [by_number[item["change"]["number"]] for item in plan["selected_candidates"]]
         query_params = plan["query_params"]
         trace.update_metadata({"query_params": query_params})
         public_plan = _public_review_plan(plan)
@@ -467,39 +693,92 @@ class UserLLMReviewNode:
                     "run_id": trace.run_id,
                 },
                 "plan": {"review_plan": public_plan},
+                "_runtime": {"review_plan": plan},
                 "execution": {
                     "pr_planning_thread_pool": plan.get("selection_policy", {}).get("thread_pool", {}),
                     "failed_pr_planning": plan.get("failed_candidates", []),
                 },
             },
         )
+        if not restored_state or not (restored_state.get("_runtime") or {}).get("review_plan"):
+            plan_checkpoint_id = plan.get("_checkpoint_id")
+            if checkpoint_run and plan_checkpoint_id:
+                checkpoint_run.complete_step(plan_checkpoint_id, state=state, next_nodes=["pr_review"])
+            else:
+                _checkpoint_boundary(checkpoint_run, state=state, step_key="review_plan", next_nodes=["pr_review"])
 
-        with trace.span(category="node", name="pr_review_fanout", metadata={"candidate_count": len(plan["selected_candidates"])}):
-            pr_fanout = run_thread_pool_tasks(
-                tasks=[
+        execution = state.get("execution") or {}
+        stored_pr_reviews = list((state.get("artifacts") or {}).get("pr_reviews") or [])
+        needs_pr_resume = bool(execution.get("failed_pr_reviews")) or any(
+            item.get("failed_chunk_reviews") for item in stored_pr_reviews
+        )
+        if "pr_review_thread_pool" in execution and not needs_pr_resume:
+            pr_reviews = stored_pr_reviews
+            failed_pr_reviews = list(execution.get("failed_pr_reviews") or [])
+            pr_fanout = dict(execution.get("pr_review_thread_pool") or {})
+        else:
+            checkpoint_id: str | None = None
+            pr_tasks: list[ThreadPoolTask] = []
+            for candidate in plan["selected_candidates"]:
+                task_id = f"pr-{candidate['pull_request']['number']}:review"
+                task_input_digest = request_digest(
+                    {
+                        "candidate": candidate,
+                        "repo_context": repo_context,
+                        "model": getattr(self.args, "review_model", None),
+                        "max_chunk_chars": self.args.max_chunk_chars,
+                        "max_subchunks_per_hunk": self.args.max_subchunks_per_hunk,
+                        "max_file_chunks": self.args.max_file_chunks,
+                    }
+                )
+                pr_tasks.append(
                     ThreadPoolTask(
-                        task_id=f"pr-{candidate['pull_request']['number']}:review",
+                        task_id=task_id,
                         fn=lambda candidate=candidate: PRReviewNode(
                             _clone_service(self.service),
                             self.args,
                             self.llm_client,
+                            checkpoint_run,
+                            checkpoint_id,
                         ).run(candidate, repo_context),
                         metadata={
                             "pr_number": candidate["pull_request"].get("number"),
                             "title": candidate["pull_request"].get("title"),
+                            "input_digest": task_input_digest,
                         },
                     )
-                    for candidate in plan["selected_candidates"]
-                ],
-                task_group="pr_review",
-                max_workers=self.args.pr_review_workers,
-                max_retries=self.args.max_review_retries,
-                max_failed_tasks=self.args.max_failed_review_tasks,
-                retry_base_seconds=self.args.review_retry_base_seconds,
-                attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+                )
+            if checkpoint_run:
+                checkpoint_id = checkpoint_run.start_step(
+                    state=state,
+                    step_key="pr_review",
+                    next_nodes=["pr_review"],
+                    task_ids=[task.task_id for task in pr_tasks],
+                    replay_policy=_review_replay_policy("pr_review", state),
+                )
+            checkpoint_options = _fanout_checkpoint_options(
+                checkpoint_run,
+                checkpoint_id,
+                channel="pr_review",
+                task_path="user/pr_review",
+                tasks=pr_tasks,
             )
-        pr_reviews = [envelope["result"] for envelope in pr_fanout["successes"]]
-        failed_pr_reviews = _public_failures(pr_fanout)
+            with trace.span(category="node", name="pr_review_fanout", metadata={"candidate_count": len(pr_tasks)}):
+                pr_fanout = run_thread_pool_tasks(
+                    tasks=pr_tasks,
+                    task_group="pr_review",
+                    max_workers=self.args.pr_review_workers,
+                    max_retries=self.args.max_review_retries,
+                    max_failed_tasks=self.args.max_failed_review_tasks,
+                    retry_base_seconds=self.args.review_retry_base_seconds,
+                    attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+                    **checkpoint_options,
+                )
+            pr_reviews = sorted([envelope["result"] for envelope in pr_fanout["successes"]],
+                                key=lambda item: int(item["pull_request"]["number"]))
+            failed_pr_reviews = _public_failures(pr_fanout)
+            if needs_pr_resume:
+                state.setdefault("report", {})["final"] = {}
         ranked_pull_request_summaries = [candidate["pull_request_priority"] for candidate in plan["ranked_candidates"]]
         state = merge_state(
             state,
@@ -511,25 +790,42 @@ class UserLLMReviewNode:
                 },
             },
         )
-        if pr_reviews:
-            with trace.span(category="node", name="user_window_aggregation", metadata={"reviewed_prs": len(pr_reviews)}):
-                report = UserWindowAggregationNode(self.llm_client, self.args).run(
-                    query_params,
-                    repo_context,
-                    pr_reviews,
-                    ranked_pull_request_summaries,
-                    failed_pr_reviews,
-                    pr_fanout,
+        if ("pr_review_thread_pool" not in execution or needs_pr_resume) and checkpoint_run and checkpoint_id:
+            checkpoint_run.complete_step(checkpoint_id, state=state, next_nodes=["user_window_aggregation"])
+
+        report = (state.get("report") or {}).get("final")
+        if not report:
+            if pr_reviews:
+                with trace.span(category="node", name="user_window_aggregation", metadata={"reviewed_prs": len(pr_reviews)}):
+                    aggregation = run_thread_pool_tasks(
+                        tasks=[ThreadPoolTask(
+                            task_id="user-window:aggregate",
+                            fn=lambda: UserWindowAggregationNode(self.llm_client, self.args, checkpoint_run).run(
+                                query_params, repo_context, pr_reviews,
+                                ranked_pull_request_summaries, failed_pr_reviews, pr_fanout,
+                            ),
+                        )],
+                        task_group="user_window_aggregation", max_workers=1,
+                        max_retries=self.args.max_review_retries, max_failed_tasks=0,
+                        retry_base_seconds=self.args.review_retry_base_seconds,
+                        attempt_timeout_seconds=getattr(self.args, "review_attempt_timeout_seconds", None),
+                    )
+                    if aggregation["failures"]:
+                        if checkpoint_run and checkpoint_run.versions:
+                            checkpoint_run.versions.check_current()
+                        raise TaskFailedError(aggregation["failures"][0]["error"])
+                    report = aggregation["successes"][0]["result"]
+                    state = merge_state(state, {"execution": {"user_aggregation_thread_pool": _fanout_summary(aggregation)}})
+            else:
+                report = _fallback_user_report(
+                    repo=self.args.repo,
+                    owner=self.args.owner,
+                    query_params=query_params,
+                    failures=failed_pr_reviews,
+                    coverage=_coverage_summary(pr_fanout),
                 )
-        else:
-            report = _fallback_user_report(
-                repo=self.args.repo,
-                owner=self.args.owner,
-                query_params=query_params,
-                failures=failed_pr_reviews,
-                coverage=_coverage_summary(pr_fanout),
-            )
-        state = merge_state(state, {"report": {"final": report}})
+            state = merge_state(state, {"report": {"final": report}})
+            _checkpoint_boundary(checkpoint_run, state=state, step_key="user_window_aggregation", next_nodes=["export"])
 
         metadata = {
             "repo": self.args.repo,
@@ -538,6 +834,9 @@ class UserLLMReviewNode:
             "before": query_params.get("before"),
         }
         state = merge_state(state, {"input": {"metadata": metadata}})
+        if checkpoint_run and checkpoint_run.versions:
+            state["_durability"] = {"input_generation": checkpoint_run.versions.generation,
+                                    "pending_tasks": [item.get("task_id") for item in failed_pr_reviews]}
         output_base = _review_output_base(
             Path(self.args.output_dir),
             self.args.repo,
@@ -545,7 +844,7 @@ class UserLLMReviewNode:
             query_params.get("after"),
             query_params.get("before"),
         )
-        markdown_path = export_markdown(render_user_review_markdown(report, metadata), output_base.with_suffix(".md"))
+        markdown_path = output_base.with_suffix(".md")
         json_output_path = output_base.with_suffix(".json")
         trace_output_path = output_base.with_name(f"{output_base.name}_run_trace.json")
         metrics = _build_user_review_metrics(state, trace)
@@ -568,8 +867,20 @@ class UserLLMReviewNode:
                 }
             },
         )
-        json_path = export_json(_review_state_export_payload(state), json_output_path)
-        trace_path = export_json(trace_payload, trace_output_path)
+        versions = checkpoint_run.versions if checkpoint_run else None
+        with versions.publication_guard() if versions else nullcontext():
+            markdown_path = export_markdown(render_user_review_markdown(report, metadata), output_base.with_suffix(".md"))
+            json_path = export_json(_review_state_export_payload(state), json_output_path)
+            trace_path = export_json(trace_payload, trace_output_path)
+        _checkpoint_boundary(checkpoint_run, state=state, step_key="export", next_nodes=[])
+        readers.close()
+        if versions:
+            collection = versions.collect(state)
+            trace.record_event(category="checkpoint", name="version_gc", status="success", latency_ms=0, metadata=collection)
+            # GC is deliberately after the durable export boundary. Include
+            # its outcome in the trace artifact, including deferred cleanup.
+            with versions.publication_guard():
+                export_json(trace.finish(status=_trace_status(metrics), metrics=metrics), trace_output_path)
         return {"metadata": metadata, "report": report, "outputs": [markdown_path, json_path, trace_path], "state": state}
 
 
@@ -751,13 +1062,15 @@ def _new_review_trace(
     mode: str,
     owner: str | None,
     query_params: dict[str, Any],
+    run_id: str | None = None,
+    thread_id: str | None = None,
 ) -> ReviewRunTrace:
     after = query_params.get("after") or "latest"
     before = query_params.get("before") or "open"
     owner_part = owner or "all_users"
-    run_id = f"github_{safe_repo(args.repo)}_{owner_part}_{after}_to_{before}_{mode}"
+    resolved_run_id = run_id or f"github_{safe_repo(args.repo)}_{owner_part}_{after}_to_{before}_{mode}"
     return ReviewRunTrace(
-        run_id=run_id,
+        run_id=resolved_run_id,
         metadata={
             "mode": mode,
             "repo": args.repo,
@@ -766,10 +1079,167 @@ def _new_review_trace(
             "before": query_params.get("before"),
             "status": args.status,
             "model": getattr(args, "review_model", None),
+            "thread_id": thread_id,
         },
         input_cost_per_1m=getattr(args, "openai_input_cost_per_1m", 0.0),
         output_cost_per_1m=getattr(args, "openai_output_cost_per_1m", 0.0),
     )
+
+
+def _review_thread_id(
+    *,
+    args: argparse.Namespace,
+    mode: str,
+    owner: str | None,
+    query_params: dict[str, Any],
+) -> str:
+    explicit = getattr(args, "thread_id", None)
+    if explicit:
+        return str(explicit)
+    after = query_params.get("after") or "latest"
+    before = query_params.get("before") or "open"
+    owner_part = owner or "all_users"
+    return f"github:{safe_repo(args.repo)}:{owner_part}:{after}:{before}:{mode}"
+
+
+def _workflow_frozen_request(
+    *,
+    args: argparse.Namespace,
+    mode: str,
+    owner: str | None,
+    query_params: dict[str, Any],
+) -> dict[str, Any]:
+    """Freeze workflow inputs that can alter business artifacts."""
+    return {
+        "workflow": "github_ai_review",
+        "version": 1,
+        "mode": mode,
+        "repo": args.repo,
+        "owner": owner,
+        "query_params": query_params,
+        "limit": args.limit,
+        "review_model": getattr(args, "review_model", None),
+        "review_contract_digest": request_digest(
+            {
+                "chunk_instructions": CHUNK_REVIEW_INSTRUCTIONS,
+                "pr_instructions": PR_AGGREGATE_INSTRUCTIONS,
+                "user_instructions": AGGREGATE_INSTRUCTIONS,
+                "chunk_schema": CHUNK_REVIEW_SCHEMA,
+                "pr_schema": PR_REVIEW_SCHEMA,
+                "user_schema": USER_REPORT_SCHEMA,
+            }
+        ),
+        "include_readme_context": args.include_readme_context,
+        "max_readme_chars": args.max_readme_chars,
+        "max_chunk_chars": args.max_chunk_chars,
+        "max_subchunks_per_hunk": args.max_subchunks_per_hunk,
+        "max_file_chunks": args.max_file_chunks,
+    }
+
+
+def _new_checkpoint_run(
+    *,
+    args: argparse.Namespace,
+    thread_id: str,
+    run_id: str,
+    frozen_request: dict[str, Any],
+) -> CheckpointRun | None:
+    if not getattr(args, "checkpoint_enabled", True):
+        return None
+    database_url = getattr(args, "checkpoint_database_url", None)
+    if not database_url:
+        raise ValueError("Set CHECKPOINT_DATABASE_URL or --checkpoint-database-url for PostgreSQL persistence")
+    store = CheckpointStore(
+        database_url,
+        schema=getattr(args, "checkpoint_schema", "github_ai_review"),
+        pool_size=getattr(args, "checkpoint_pool_size", 8),
+    )
+    return CheckpointRun(
+        store=store,
+        thread_id=thread_id,
+        run_id=run_id,
+        frozen_request=frozen_request,
+        resume=bool(getattr(args, "resume", True)),
+    )
+
+
+def _configure_llm_persistence(llm_client: object, checkpoint_run: CheckpointRun | None) -> None:
+    configure = getattr(llm_client, "configure_persistence", None)
+    if not callable(configure):
+        return
+    configure(
+        SideEffectStore(checkpoint_run.store) if checkpoint_run else None,
+        thread_id=checkpoint_run.thread_id if checkpoint_run else None,
+        run_id=checkpoint_run.run_id if checkpoint_run else None,
+    )
+
+
+def _checkpoint_boundary(
+    checkpoint_run: CheckpointRun | None,
+    *,
+    state: dict[str, Any],
+    step_key: str,
+    next_nodes: list[str],
+) -> None:
+    if checkpoint_run is None:
+        return
+    checkpoint_id = checkpoint_run.start_step(
+        state=state,
+        step_key=step_key,
+        next_nodes=next_nodes,
+        replay_policy=_review_replay_policy(step_key, state),
+    )
+    checkpoint_run.complete_step(checkpoint_id, state=state, next_nodes=next_nodes)
+
+
+def _review_replay_policy(step_key: str, state: dict[str, Any]) -> ReplayPolicy:
+    """Only opt known transitions into rollback; never infer safety from a name alone."""
+    if step_key == "initialize":
+        return ReplayPolicy.safe("Initialization has no external side effects")
+    if ((state.get("execution") or {}).get("checkpoint", {}).get("input_versioning") == 1
+            and step_key in {"build_repo_context", "review_plan", "pr_review", "user_window_aggregation", "export"}):
+        return ReplayPolicy.safe(
+            "Rebuild from independently committed, digest-checked source/task inputs; source drift requires a controller generation switch and provider retries retain frozen bodies"
+        )
+    if step_key not in {"pr_review", "user_window_aggregation", "export"}:
+        return ReplayPolicy(reason="This step may read live external inputs or has no replay contract")
+    context = state.get("context") or {}
+    runtime = state.get("_runtime") or {}
+    plan = runtime.get("review_plan") or {}
+    candidates = plan.get("selected_candidates")
+    if not context.get("repository") or not isinstance(candidates, list):
+        return ReplayPolicy(reason="Repository context and review plan are not frozen")
+    if step_key == "pr_review" and any(candidate.get("files") is None for candidate in candidates):
+        return ReplayPolicy(reason="PR review would fetch live files instead of replaying frozen files")
+    return ReplayPolicy.safe(
+        "Reuse frozen review inputs, committed worker writes and the existing side-effect ledger; exports replace the same report files",
+        frozen_channels={"context": context, "_runtime": runtime},
+    )
+
+
+def _fanout_checkpoint_options(
+    checkpoint_run: CheckpointRun | None,
+    checkpoint_id: str | None,
+    *,
+    channel: str,
+    task_path: str,
+    tasks: list[ThreadPoolTask],
+) -> dict[str, Any]:
+    if checkpoint_run is None or checkpoint_id is None:
+        return {}
+    recovered = checkpoint_run.recovered_envelopes(channel, tasks)
+    if checkpoint_run.versions and channel in {"pr_review", "chunk_review"}:
+        for task_id in recovered:
+            checkpoint_run.versions.rebind_recovered(task_id, whole_pr=channel == "pr_review")
+    return {
+        "recovered_envelopes": recovered,
+        "envelope_sink": lambda envelope: checkpoint_run.write_envelope(
+            checkpoint_id,
+            channel=channel,
+            task_path=task_path,
+            envelope=envelope,
+        ),
+    }
 
 
 def _attach_trace(target: object, trace: ReviewRunTrace | None) -> None:
@@ -922,6 +1392,8 @@ def _args_for_owner(args: argparse.Namespace, owner: str) -> argparse.Namespace:
     values = vars(args).copy()
     values["owner"] = owner
     values["all_users"] = False
+    if values.get("thread_id"):
+        values["thread_id"] = f"{values['thread_id']}:user:{owner}"
     return argparse.Namespace(**values)
 
 
@@ -938,6 +1410,35 @@ def _clone_service(service: GitHubChangeService) -> GitHubChangeService:
     if callable(clone):
         return clone()
     return service
+
+
+def _stable_failures(failures: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Business coverage, not attempt timing/counts, belongs in LLM evidence."""
+    return [{"task_id": item.get("task_id"), "task_group": item.get("task_group"),
+             "error": {key: (item.get("error") or {}).get(key)
+                       for key in ("type", "retryable", "status_code")}}
+            for item in sorted(failures, key=lambda item: str(item.get("task_id")))]
+
+
+def _versioned_completion(llm_client: Any, checkpoint_run: CheckpointRun | None, *,
+                          task_id: str, pr_number: int | None, evidence: Any,
+                          **request: Any) -> dict[str, Any]:
+    versions = checkpoint_run.versions if checkpoint_run else None
+    if not versions:
+        return llm_client.complete_json(**request)
+    source_ids = ["source:context", "source:search"]
+    if pr_number is not None:
+        source_ids.append(f"source:pr-{pr_number}:files")
+    else:
+        with versions.store._connect() as connection:
+            source_ids = [row["task_id"] for row in connection.execute(
+                "SELECT task_id FROM review_task_heads WHERE thread_id = %s AND request_digest = %s AND kind = 'source' ORDER BY task_id",
+                versions.scope,
+            )]
+    sources = versions.sources(source_ids)
+    inputs = {"request": request, "model": getattr(llm_client, "model", None)}
+    return versions.call(task_id, inputs, sources, evidence,
+                         lambda frozen: llm_client.complete_json(**frozen["request"]))
 
 
 def _public_failures(fanout: dict[str, Any]) -> list[dict[str, Any]]:
@@ -1437,6 +1938,7 @@ def _truncate_line(line: str, max_chars: int = 220) -> str:
 
 def _pr_metadata(change: dict[str, Any]) -> dict[str, Any]:
     return {
+        "repo": change.get("repo"),
         "number": change.get("number"),
         "title": change.get("title") or change.get("subject"),
         "description": change.get("description") or "",
@@ -1444,6 +1946,8 @@ def _pr_metadata(change: dict[str, Any]) -> dict[str, Any]:
         "status": change.get("status"),
         "url": change.get("url"),
         "created_at": change.get("created_at"),
+        "updated_at": change.get("updated_at"),
+        "closed_at": change.get("closed_at"),
         "merged_at": change.get("merged_at"),
     }
 
