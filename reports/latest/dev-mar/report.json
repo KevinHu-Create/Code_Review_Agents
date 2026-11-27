@@ -1,0 +1,864 @@
+{
+  "window_id": "dev-mar",
+  "summary": "Window dev-mar contains 14 unique merged PR identities (2024-03-01 → 2024-03-14, cut at 02b97f98): a four-PR typing series (#6268 commands, #6275 exporters, #6276 + #6279 extensions), two sequential Bandit allow-listing PRs (#6264 weak hashes, #6265 lxml), a three-PR brotli sequence (#6261 brotlipy restored, #6269 brotlicffi added, #6272 test-dependency refactor that removes tests/requirements.txt), the AutoThrottle per-slot disable (#6246), a CI/test refactor (#6272), and three test-only PRs (#6231, #6242, #6290); #6285 reported no findings. Findings are grouped by concern object and reconciled across PRs: #6269 routes brotlicffi through #6261's `Decompressor.process` probe and rewrites its warning, #6272 supersedes #6269's tests/requirements.txt edit and leaves the brotlicffi fallback uninstalled anywhere, and #6264/#6265 successively replace global Bandit skips with bare `# nosec`. Highest-signal items: the new `assert self.fields_to_export` regression in CsvItemExporter (#6275), the `finished_time` vs `finish_time` key mismatch in logstats (#6276), untested user-visible behavior changes in #6265 (Selector base_url, `resolve_entities=False`, form parser selection), and the unvalidated/identity-only per-slot `throttle` contract (#6246). Most remaining findings are low-severity test-coverage, assert-as-narrowing, annotation-accuracy, API-hygiene and documentation gaps. Concerns were merged only where mechanism, scenario and code coincide; no supported child finding was dropped. No source or raw-chunk inspection was performed at this stage; all statements rest on the supplied PR reports and integration metadata.",
+  "findings": [
+    {
+      "finding_id": "W001",
+      "title": "brotli backend selected by a `Decompressor.process` attribute probe",
+      "concern": "`scrapy/utils/_compression.py` decides how to decompress (and whether to warn) by probing `brotli.Decompressor.process`, and #6269 now routes the newly supported brotlicffi through that same probe; if brotlicffi's Decompressor exposes only `decompress`, PyPy users get a false 'You have brotlipy installed' warning and are silently sent to the `decompress` path (brotlicffi is absent from the pinned repo, so the API cannot be confirmed). #6261's concern stands as well: any other distribution exposing `brotli` without `process` is reported to the user as brotlipy and routed to the untested branch.",
+      "source_event_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8"
+      ],
+      "child_finding_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd:pr:4",
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W002",
+      "title": "non-default brotli dispatch and warning are untested",
+      "concern": "`tests/test_downloadermiddleware_httpcompression.py::test_process_response_br` (and its variants) only skip on ImportError and then decompress, so they pass under either backend and assert neither the ScrapyDeprecationWarning nor which `_brotli_decompress` variant is bound — still true after #6269. Nothing covers the brotli→brotlicffi fallback either, and pytest.ini does not turn ScrapyDeprecationWarning into an error, so a wrong dispatch or an unintended warning passes CI.",
+      "source_event_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8"
+      ],
+      "child_finding_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd:pr:1",
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W003",
+      "title": "`_unbrotli` makes an extra post-completion empty decompress call",
+      "concern": "`_unbrotli`'s loop is gated on output (`while output_chunk:`), so a final non-empty chunk triggers one extra `_brotli_decompress(decompressor, b\"\")` after stream completion. google-brotli's `process` tolerates this (unchanged behavior), but the restored brotlipy `Decompressor.decompress` contract for that call is unverified here and, if it raises, every `br` response fails, since `br` is enabled whenever `import brotli` succeeds.",
+      "source_event_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd"
+      ],
+      "child_finding_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W004",
+      "title": "extra-deps-pinned installs brotlipy beside google brotli",
+      "concern": "`[testenv:extra-deps-pinned]` adds `brotlipy` on top of `{[pinned]deps}`, which pulled google `brotli` through `-rtests/requirements.txt` (tests/requirements.txt); both distributions provide the top-level `brotli` module, so which implementation `import brotli` resolves to depends on install order and the env meant to validate the restored `decompress` branch may run google brotli instead. #6272 later removed tests/requirements.txt and reworked both extra-deps envs, but its supplied report still lists a pinned `brotli==0.5.2` there and says nothing about brotlipy, so an in-window resolution is not established.",
+      "source_event_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd"
+      ],
+      "child_finding_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W005",
+      "title": "brotlipy added unpinned to a deliberately pinned env",
+      "concern": "`brotlipy` is added without a pin to `[testenv:extra-deps-pinned]`, an env whose purpose is reproducible pinned old dependencies (basepython python3.8, all other deps pinned) and for a package the source now marks deprecated. The later tox.ini refactor (#6272) pins several optional packages (brotli==0.5.2, brotlicffi==0.8.0, uvloop==0.14.0) but its report never mentions brotlipy, so whether this was resolved in-window is not shown either way.",
+      "source_event_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd"
+      ],
+      "child_finding_ids": [
+        "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W006",
+      "title": "brotlicffi support is undocumented",
+      "concern": "The rewritten user-facing advice recommends brotlicffi, but `brotlicffi` occurs nowhere under docs/ and docs/news.rst still presents brotli alone as the brotlipy replacement, with no NEWS entry in the PR; users following the message get no documentation of the newly supported dependency or the PyPy caveat.",
+      "source_event_ids": [
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8"
+      ],
+      "child_finding_ids": [
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W007",
+      "title": "brotli availability probed independently by decoder and middleware",
+      "concern": "`scrapy/downloadermiddlewares/httpcompression.py` decides `ACCEPTED_ENCODINGS` with its own brotli/brotlicffi import probe, while decoding goes through `_unbrotli` in scrapy/utils/_compression.py, which probes independently and binds `brotlicffi as brotli`; if the two probes drift, the middleware can advertise `br` while the decoder's `brotli` name is unbound.",
+      "source_event_ids": [
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8"
+      ],
+      "child_finding_ids": [
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W008",
+      "title": "identical brotli probe copy-pasted across seven br tests",
+      "concern": "The same nested `try: import brotli / except ImportError: import brotlicffi / except ImportError: raise SkipTest(\"no brotli\")` block is duplicated in seven br tests, re-deriving availability the middleware already computes into ACCEPTED_ENCODINGS; the skip message no longer describes the condition and any backend change must be mirrored in every copy.",
+      "source_event_ids": [
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8"
+      ],
+      "child_finding_ids": [
+        "commit-861646fbb36c8491a83e46cb749089210e0733a8:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W009",
+      "title": "bare `# nosec` markers suppress all checks and drop rationale",
+      "concern": "Replacing the repo-wide B324 skip (#6264) and the documented `- B410  # import_lxml` / `- B320  # xml_bad_etree` allow-list (#6265) with untagged `# nosec` markers (request.py:114, files.py:52/318/561, images.py:230/234, misc.py:124; form.py:13-17, lxmlhtml.py:10, iterators.py:21/29, sitemap.py:11/22, versions.py:7) suppresses every Bandit check on those lines, so a future unrelated finding there is silently hidden and the lxml rationale is no longer recorded anywhere.",
+      "source_event_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107",
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8"
+      ],
+      "child_finding_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107:pr:1",
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W010",
+      "title": "`.bandit.yml` tests exclusion becomes load-bearing",
+      "concern": "Re-enabling B320/B410 makes `exclude_dirs: ['tests']` load-bearing: tests/test_exporters.py:12 and tests/test_feedexport.py:25 import lxml without `# nosec`, and from this snapshot it could not be verified whether Bandit applies exclude_dirs to files passed explicitly by pre-commit/CI rather than only during directory recursion.",
+      "source_event_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8"
+      ],
+      "child_finding_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W011",
+      "title": "sitemap allow-list's safety control is untested",
+      "concern": "The nosec on the untrusted remote-XML parse in scrapy/utils/sitemap.py rests on `resolve_entities=False` being safe, but tests/test_utils_sitemap.py exercises only well-formed urlset/sitemapindex documents, so the compensating control justifying that allow-list is not pinned by any test.",
+      "source_event_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8"
+      ],
+      "child_finding_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W012",
+      "title": "`_md5sum` duplicated and imported privately across pipelines",
+      "concern": "The deprecated `scrapy.utils.misc.md5sum` still re-implements the identical 8096-byte md5 read loop that now also exists as `files._md5sum`, so a later change to one copy (chunk size, FIPS marker) makes the shim diverge from what the pipelines compute; separately, images.py imports the underscore-private `_md5sum` from scrapy.pipelines.files, coupling a sibling pipeline to a private symbol whose rename or removal would break it and third-party subclasses silently.",
+      "source_event_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107"
+      ],
+      "child_finding_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107:pr:2",
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W013",
+      "title": "pipeline-module `md5sum` names removed without deprecation",
+      "concern": "`from scrapy.pipelines.files import md5sum` (and the equivalent re-export from scrapy.pipelines.images) worked at base, but head drops those module-level names while adding a deprecation shim only for `scrapy.utils.misc.md5sum`, so downstream imports now fail with ImportError and no deprecation period.",
+      "source_event_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107"
+      ],
+      "child_finding_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W014",
+      "title": "md5sum deprecation gives no migration guidance",
+      "concern": "The ScrapyDeprecationWarning for `scrapy.utils.misc.md5sum` names no replacement implementation (the only same-purpose code is the private `files._md5sum`) and no docs or news.rst entry was added, so users of this public helper get no migration path.",
+      "source_event_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107"
+      ],
+      "child_finding_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W015",
+      "title": "md5sum deprecation and `_md5sum` contract untested",
+      "concern": "No test under tests/ references `md5sum`/`_md5sum`, so the new ScrapyDeprecationWarning path and `_md5sum`'s multi-chunk read and stream-position contract are unverified; a wrong warning category or a later regression removing the warning would go unnoticed.",
+      "source_event_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107"
+      ],
+      "child_finding_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W016",
+      "title": "`hashlib.md5()  # nosec` does not make md5 usable on FIPS builds",
+      "concern": "Annotating md5 call sites with `# nosec` only silences the linter: on FIPS-enabled builds `hashlib.md5` still raises ValueError, so the PR's 'not intended for security' intent is not realized at runtime (pre-existing behavior, unchanged by the PR).",
+      "source_event_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107"
+      ],
+      "child_finding_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W017",
+      "title": "`sha1(url)` is the images pipeline's storage identity, not a non-security digest",
+      "concern": "The `# nosec`-tagged `sha1(to_bytes(request.url))` at images.py:230/234 is the pipeline's storage identity/dedup key rather than merely informational, so with attacker-controlled URLs a chosen-prefix SHA-1 collision can map two URLs to one path (an image being treated as already stored or overwritten); the annotation declares the digest non-security-relevant.",
+      "source_event_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107"
+      ],
+      "child_finding_ids": [
+        "commit-aa1bf6907964f0281264052cabc28197c5d28107:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W018",
+      "title": "Selector base URL now derives from `get_base_url(response)`",
+      "concern": "scrapy/selector/unified.py sets kwargs base_url from `get_base_url(response)` instead of `response.url`, so any body containing `<base href>` changes the public Selector.base_url / root base and follows w3lib base-url joining; for `Selector(text=...)` the content is now resolved against the synthesized `about:blank` URL rather than always getting that constant, changing the base handed to lxml. Both sub-cases are user-visible yet shipped inside a lint PR with no test (the existing base-URL test uses a body without `<base>`) and no release note.",
+      "source_event_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8"
+      ],
+      "child_finding_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8:pr:1",
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W019",
+      "title": "`iterparse` now passes `resolve_entities=False`",
+      "concern": "xmliter_lxml's etree.iterparse gained `resolve_entities=False` (absent at base), leaving non-predefined entity references unresolved; because nodes are re-serialized and re-parsed by a fresh Selector, text contributed by internal-DTD entities can disappear from yields for xmliter_lxml and XMLFeedSpider, with no test or documentation of the intentional change.",
+      "source_event_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8"
+      ],
+      "child_finding_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W020",
+      "title": "form extraction now follows the response's selector type",
+      "concern": "`_get_form` uses `response.selector.root` instead of the removed forced HTMLParser, so an XmlResponse (a TextResponse subclass accepted by `from_response`) is parsed as XML, where uppercase/namespaced HTML-ish markup no longer matches `//form` and downstream FormElement-only accesses (`form.method`, `ele.name`/`value`) can raise; no XmlResponse-based test exists and the parser choice is undocumented.",
+      "source_event_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8"
+      ],
+      "child_finding_ids": [
+        "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W021",
+      "title": "bare asserts are the only narrowing for Optional command state",
+      "concern": "`assert self.crawler_process` (crawl/check/edit/list/parse/runspider/settings), `assert self.crawler.engine` (shell `_open_spider`/`_schedule`), `assert response.request` (fetch `_print_response`) and `assert spiders_module.__file__` (genspider, inconsistent with the `cast(str, ...)` used in `_spider_exists`) are the sole guards for Optional attributes. They carry no message, are stripped under `python -O` (deferring failure or producing cryptic TypeError/AttributeError, e.g. `Path(None)` for a PEP 420 namespace NEWSPIDER_MODULE), and turn a programmatic caller's AttributeError into a bare AssertionError.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:1",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:2",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:3",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W022",
+      "title": "zero-arg `super()` replaces explicit base calls in commands",
+      "concern": "`BaseRunSpiderCommand.process_options` and `add_options` in check/fetch/genspider/parse/settings/shell/version now use zero-arg `super()`; equivalent for in-repo single-inheritance commands, but for a downstream class mixing a command with another ScrapyCommand subclass the sibling's method now runs (or, if it does not call super(), base processing is skipped), an MRO/dispatch change with no changelog note.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W023",
+      "title": "parse command's `items`/`requests` are shared class-level dicts",
+      "concern": "`items`/`requests` remain mutable class-level dicts mutated in place by `add_items`/`add_requests`, so two in-process Command instances share accumulated state and `print_results` can render a previous run's data.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W024",
+      "title": "`iterate_spider_output` overloads misdescribe the Deferred case",
+      "concern": "The new overloads treat only AsyncGenerator/CoroutineType as Deferred-producing while the unchanged fallback still routes other values through `deferred_from_coro`, so a callback returning a Deferred is typed as a plain Iterable, wrapped by `arg_to_iter`, and silently dropped as neither item nor Request. The two overloads can also both match AsyncGenerator/CoroutineType with incompatible returns, which needed `# type: ignore[overload-overlap]` in scrapy/utils/spider.py and may make the tox `typing` job fail here.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:7",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W025",
+      "title": "`set_spidercls` leaves `self.spidercls` unset on the not-found path",
+      "concern": "`set_spidercls` assigns `self.spidercls` only in the success branches; with `--spider` naming an unknown spider the KeyError path only logs and the following `if self.spidercls:` raises AttributeError because no class-level default exists.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W026",
+      "title": "parse depth-following path untested",
+      "concern": "No test invokes `scrapy parse ... -d 2` with a callback yielding a Request, so the branch rewriting `response.meta['_depth']` and the newly int-annotated read are unexercised.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W027",
+      "title": "`cast(Failure, crawl_defer.result)` is unchecked and its failure branch untested",
+      "concern": "`cast(Failure, crawl_defer.result).type` is a runtime no-op hiding an unchecked assumption (a substituted crawler_process returning a non-Failure would AttributeError), and the exitcode=1 branch it documents has no test — only the happy path is covered.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W028",
+      "title": "`scrapy edit` reports success for a failing editor",
+      "concern": "In the touched `run()`, `self.exitcode = os.system(...)` stores the encoded wait status, which `sys.exit` truncates to 8 bits, so an editor failing with 1 (or killed by a signal) is reported as success; the command has no test at all. Pre-existing, but inside code this window modified.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W029",
+      "title": "`scrapy view` non-text guard logs and exits 0, and is untested",
+      "concern": "The new non-TextResponse branch in `view.Command._print_response` reports failure only via `logger.error` and returns, so `run` exits 0 — with `--nolog`/LOG_ENABLED=False, `scrapy view <binary-url>` produces no output at all and still signals success. The branch is untested: `ViewCommandTest.test_methods` only checks short_desc/long_desc/add_options and never feeds a plain Response.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:13",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W030",
+      "title": "`open_in_browser` still raises TypeError for non-text responses",
+      "concern": "The view-command guard duplicates a check `open_in_browser` itself does not perform: that function still raises TypeError on binary responses, so its other consumers — e.g. `scrapy shell` binding it as `view` (scrapy/shell.py:166) — still crash. The test meant to cover that branch is vacuous (`assertRaises(TypeError, open_in_browser, resp, debug=True)` passes a kwarg the function does not accept, so TypeError comes from argument binding and the branch is never exercised).",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:15",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:19"
+      ]
+    },
+    {
+      "finding_id": "W031",
+      "title": "shared mutable default namespace in the console embed wrapper",
+      "concern": "`namespace: Dict[str, Any] = {}` is a single dict created at import, bound by `wrapper` and handed to IPython's `user_ns` / `code.interact(local=...)`, so shell variables leak between sessions for any caller that omits a namespace.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W032",
+      "title": "annotation-accuracy nits in the commands typing pass",
+      "concern": "`get_shell_embed_func` is annotated `-> Any` although it returns an `EmbedFuncT` or implicitly None, losing all checking at the `shell(namespace=..., banner=...)` call; `ScrapyHelpFormatter.__init__` omits `-> None` while the rest of the module includes it; `_make_writable` uses bare `os.PathLike` (implicitly `os.PathLike[Any]`, so a bytes path would type-check); and `_print_headers` is annotated `Dict[bytes, List[bytes]]` although both call sites pass `scrapy.http.Headers`. Individually minor, but they weaken the checking this PR is adding.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:17",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:27",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:28",
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:29"
+      ]
+    },
+    {
+      "finding_id": "W033",
+      "title": "`Response`/`TextResponse` dropped at runtime in scrapy/utils/response.py",
+      "concern": "Moving `Response`/`TextResponse` under `TYPE_CHECKING` removes them at runtime, so `typing.get_type_hints` over this module's functions now raises NameError and the previously importable `scrapy.utils.response.Response` attribute is gone; any runtime annotation-resolution or autodoc consumer relying on them breaks.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:18"
+      ]
+    },
+    {
+      "finding_id": "W034",
+      "title": "docstring example uses `str in bytes`",
+      "concern": "The docstring example published via `autofunction` uses `\"item name\" not in response.body`, which raises TypeError on Python 3 (`str in bytes`), so the documented usage is unusable as written.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:20"
+      ]
+    },
+    {
+      "finding_id": "W035",
+      "title": "`_join_parts` builtins-shadowing guard untested",
+      "concern": "Only tests/test_commands.py::test_help_formatter calls `_join_parts` and it never imports scrapy.commands.list, so a regression back to bare `list(...)` would pass the suite while breaking `scrapy <cmd> -h` once commands are loaded.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:21"
+      ]
+    },
+    {
+      "finding_id": "W036",
+      "title": "startproject's `shutil.move` ignore documents an untested 3.8 path",
+      "concern": "The `# type: ignore[arg-type]` on `shutil.move(project_dir / \"module\", project_dir / project_name)` documents that Python 3.8's move mishandles path-like src when dst exists (bpo-32689); the case where `project_dir / project_name` already exists is untested.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:22"
+      ]
+    },
+    {
+      "finding_id": "W037",
+      "title": "bench spider's `parse` override drops `**kwargs` under a permanent ignore",
+      "concern": "`_BenchSpider.parse(self, response: Response) -> Any  # type: ignore[override]` drops `Spider.parse`'s `**kwargs`, permanently silencing the arity/Liskov mismatch, so a future callback invocation with `cb_kwargs` would TypeError with mypy silent.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:23"
+      ]
+    },
+    {
+      "finding_id": "W038",
+      "title": "check command hides its dependency on unittest's private `_WritelnDecorator`",
+      "concern": "`writeln = self.stream.writeln  # type: ignore[attr-defined]` suppresses the only static signal of the dependency on unittest's private `_WritelnDecorator`; an unwrapped stream would fail with an opaque AttributeError at the single construction site in `Command.run`.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:24"
+      ]
+    },
+    {
+      "finding_id": "W039",
+      "title": "`genspider` empty spider name raises IndexError instead of UsageError",
+      "concern": "`sanitize_module_name` indexes `module_name[0]`, but `run()` only validates `len(args) != 2`, so `scrapy genspider --force '' example.com` passes the length check and raises an uncaught IndexError traceback instead of a UsageError.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:25"
+      ]
+    },
+    {
+      "finding_id": "W040",
+      "title": "`inspect_response` untested",
+      "concern": "No test references `inspect_response`/`scrapy.shell`, so the newly annotated public API, its crawler-attached-spider prerequisite and the SIGINT-handler save/restore side effect are unverified.",
+      "source_event_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+      ],
+      "child_finding_ids": [
+        "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732:pr:26"
+      ]
+    },
+    {
+      "finding_id": "W041",
+      "title": "`assert self.fields_to_export` breaks export of field-less first items",
+      "concern": "`CsvItemExporter._write_headers_and_set_fields_to_export` now runs `assert self.fields_to_export` after `if not self.fields_to_export: self.fields_to_export = ItemAdapter(item).field_names()`; when the first exported item has no fields (e.g. an empty dict) `field_names()` is empty and the assert raises AssertionError, where base wrote an empty header row. This path is reachable through the normal feed flow, since feedexport.item_scraped calls export_item unconditionally.",
+      "source_event_ids": [
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f"
+      ],
+      "child_finding_ids": [
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W042",
+      "title": "exporter annotations narrower/looser than the documented contract",
+      "concern": "`file`/`self.file` are annotated as concrete `BytesIO` although the documented and actual contract is any binary writable stream (storage-opened files, `sys.stdout.buffer`, PostProcessingManager, `open(path, 'wb')`), producing spurious mypy arg-type errors; `Mapping` is imported from `typing` and used in runtime isinstance checks without `from __future__ import annotations`, diverging from the collections.abc usage elsewhere; and `BaseItemExporter.export_item -> None` conflicts with the dict-returning `PythonItemExporter.export_item`, forcing an `# type: ignore[override]` on a documented override point.",
+      "source_event_ids": [
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f"
+      ],
+      "child_finding_ids": [
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f:pr:2",
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f:pr:3",
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W043",
+      "title": "`AttributesImpl({})` is a runtime value change in a typing PR",
+      "concern": "XmlItemExporter now passes `AttributesImpl({})` instead of `{}` to `XMLGenerator.startElement` at three sites (start_exporting, export_item, _export_xml_field); it is behavior-preserving for the stdlib generator built in `__init__` (startElement only reads attrs.items()), but `self.xg` is a public attribute that subclasses may replace with a dict-based generator.",
+      "source_event_ids": [
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f"
+      ],
+      "child_finding_ids": [
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W044",
+      "title": "FeedSlot exporter annotations overstate the contract and leave an Optional deref",
+      "concern": "`exporters: Dict[str, Type[BaseItemExporter]]` and `_get_exporter -> BaseItemExporter` misdescribe the user-extensible FEED_EXPORTERS mapping (consumed through untyped `load_object`/`build_from_crawler`, which also accept factory callables and instances) and a keyword-only `__init__` that cannot take the positional `file` FeedSlot passes. Separately, `self.exporter: Optional[BaseItemExporter] = None` is dereferenced unconditionally at `start_exporting`/`finish_exporting`, relying on an implicit invariant so that any path leaving it None raises AttributeError.",
+      "source_event_ids": [
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f"
+      ],
+      "child_finding_ids": [
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f:pr:6",
+        "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W045",
+      "title": "final rate stats read `finished_time`, which nothing writes",
+      "concern": "`calculate_final_stats` reads `self.stats.get_value(\"finished_time\")`, but the only producer, `CoreStats.spider_closed`, writes `finish_time` (scrapy/extensions/corestats.py:47) and the other key is written nowhere else, so the `if not start_time or not finished_time` guard always fires in a real crawl and `responses_per_minute`/`items_per_minute` are silently always None. tests/test_logstats.py:50 hides this by setting `finished_time` directly instead of going through CoreStats.",
+      "source_event_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+      ],
+      "child_finding_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W046",
+      "title": "logstats uses `timedelta.seconds` for elapsed minutes",
+      "concern": "`mins_elapsed = (finished_time - start_time).seconds / 60` is 0 for a crawl shorter than one second (dividing by zero below) and drops whole days for crawls over 24h, inflating the rates; reachable once the elapsed-time key is populated or set manually.",
+      "source_event_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+      ],
+      "child_finding_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W047",
+      "title": "annotation-only names imported at runtime across extensions",
+      "concern": "Although `from __future__ import annotations` defers them, type-only names are imported at module scope: `scrapy.crawler.Crawler` (closespider, memdebug, memusage, logstats, and later spiderstate/throttle/telnet), `ExecutionEngine` in scrapy/utils/engine.py (previously under TYPE_CHECKING, now eagerly loading the engine/downloader/scraper graph into every importer, including debug/memusage/telnet), `BaseSettings` in scrapy/mail.py, and `twisted.internet.tcp.Port` in telnet.py placed outside the try/except that tolerates broken twisted.conch imports (so it can turn the designed NotConfigured path into a hard import/startup error). No cycle is reachable in this snapshot; the cost is import weight and future cycle surface, diverging from the guarded convention in scrapy/addons.py and scrapy/core/downloader/__init__.py.",
+      "source_event_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+      ],
+      "child_finding_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:3",
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:4",
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:5",
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W048",
+      "title": "new bare asserts act as runtime guards in default-enabled extensions",
+      "concern": "Asserts introduced as narrowing now execute in production paths and are stripped under `python -O`, changing behavior by interpreter mode: CoreStats' `assert crawler.stats` (the only check on Optional stats) and `assert self.start_time is not None` (fires if spider_closed is delivered before spider_opened via Engine.close/Crawler.close, aborting the handler so finish_time/finish_reason are not recorded); memusage's truthiness asserts on `crawler.stats` (a user-replaceable STATS_CLASS may be falsy) and `crawler.engine` inside LoopingCall callbacks, including the under-limit path that previously only logged; closespider's `assert self.crawler.engine` (which merely swaps AttributeError for AssertionError, both swallowed by send_catch_log); and periodic_log's `assert ext_stats is not None` / `assert ext_delta is not None`, where an explicit falsy setting (`PERIODIC_LOG_STATS = False`) with delta/timing enabled leaves None and the preceding truthiness guard still passes (base failed the same configurations with AttributeError, so this is not a new regression, but the invariant is asserted rather than handled).",
+      "source_event_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+      ],
+      "child_finding_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:6",
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:10",
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:11",
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W049",
+      "title": "debug extension's signal handlers now assert instead of degrading",
+      "concern": "`dump_stacktrace` starts with `assert self.crawler.engine`, but the SIGUSR2/SIGQUIT handlers are installed in `__init__` during `ExtensionManager.from_crawler` (inside `Crawler._apply_settings`) and never uninstalled, while the engine is created later, so a signal in that window (or a StackTraceDump built outside a crawl) now raises AssertionError into the interrupted thread where base returned a degraded status string via `get_engine_status`'s per-check exception handling. `_enter_debugger` similarly asserts `frame` (documented as optional) and validates a different expression than the one dereferenced (`frame.f_back`); under `python -O` both guards vanish, so behavior is mode-dependent.",
+      "source_event_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+      ],
+      "child_finding_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:7",
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W050",
+      "title": "`StackTraceDump.__init__` loses its `crawler=None` default",
+      "concern": "`StackTraceDump.__init__` changes from `crawler=None` to a required `crawler: Crawler`, so `StackTraceDump()` now raises TypeError; the class is documented as a configurable extension and out-of-tree callers or subclasses calling `super().__init__()` without a crawler break, with no test constructing it directly and no release note.",
+      "source_event_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+      ],
+      "child_finding_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W051",
+      "title": "closespider `error_count` annotates `response` narrower than the signal payload",
+      "concern": "`error_count` declares `response: Response`, but the `spider_error` producer passes `Union[Response, Failure]` (scrapy/core/scraper.py:226/245, where a Failure is a downloader error surfacing through the spider errback); since signal dispatch is untyped, this exported handler signature is exactly what the typing pass should get right.",
+      "source_event_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+      ],
+      "child_finding_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W052",
+      "title": "memusage, memdebug and debug extensions have no test coverage",
+      "concern": "No test references `MemoryUsage`/`MEMUSAGE` (only a tests/ignores.txt collection-ignore entry, which prevents even importing it), `memdebug` has no references at all, and `StackTraceDump`/`dump_stacktrace`/`Debugger._enter_debugger` are untested; the new asserts, the constructor signature change and their `-O`-stripped behavior are therefore verified only by the mypy env.",
+      "source_event_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+      ],
+      "child_finding_ids": [
+        "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W053",
+      "title": "extension annotations declare contracts the runtime does not enforce",
+      "concern": "`self.ext_stats_include: List[str]` and the exclude/delta pairs are read from settings-derived dicts without validation, so a scalar such as `{\"include\": \"downloader/\"}` iterates the string's characters and matches almost every stat; `self.password: str = crawler.settings[\"TELNETCONSOLE_PASSWORD\"]` is annotated str while the setting default is None (handled on the next line); and `spider.download_delay` is only silenced with `# type: ignore[attr-defined]`, so a non-numeric user value reaches `max(self.mindelay, ...)` and fails at spider_opened with TypeError, with neither static nor test signal.",
+      "source_event_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+      ],
+      "child_finding_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:2",
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:6",
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W054",
+      "title": "spiderstate's new assert sits after the checkpoint is truncated",
+      "concern": "`assert hasattr(spider, \"state\")` is inside `with Path(self.statefn).open(\"wb\")`, after the resume file has already been truncated, so it cannot protect the checkpoint: if spider.state is missing (spider_opened not dispatched, or failing on a truncated file) the existing JOBDIR checkpoint is destroyed and the AssertionError is swallowed by `signals.send_catch_log_deferred` in engine.close_spider.",
+      "source_event_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+      ],
+      "child_finding_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W055",
+      "title": "`listen_tcp`'s implicit None return is hidden by `# type: ignore[return]`",
+      "concern": "For a two-element descending port range (e.g. [6073, 6023]) the `range()` is empty, no branch returns and `listen_tcp` implicitly returns None while being annotated `-> Port` with a `# type: ignore[return]`; telnet's `start_listening` then dereferences it as `self.port.getHost()`, giving `AttributeError: 'NoneType' object has no attribute 'getHost'` instead of a configuration error. The None return is pre-existing; the ignore comment and telnet's non-Optional `self.port: Port` annotation are added here.",
+      "source_event_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+      ],
+      "child_finding_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W056",
+      "title": "`stop_listening` reads `self.port` before it exists on bind failure",
+      "concern": "`stop_listening` (now annotated `-> None`) reads `self.port` unconditionally, but that attribute is created only in `start_listening`; if the bind fails (`listen_tcp` re-raises CannotListenError) the engine_stopped handler raises AttributeError on top of the original failure, since both handlers are connected in `__init__`.",
+      "source_event_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+      ],
+      "child_finding_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W057",
+      "title": "TELNETCONSOLE_PORT documentation still omits accepted value shapes",
+      "concern": "The reworded text says a dynamically assigned port is used only when the setting is None, but `listen_tcp` also maps an empty list to `listenTCP(0)` (so `[]` and the string \"0\" are dynamic), while a bare int 0 raises TypeError inside getlist; the edit correctly drops the unsupported `0` claim but still omits the accepted shapes.",
+      "source_event_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+      ],
+      "child_finding_ids": [
+        "commit-642af407049a5ce8e76b7999c68333670c8c8622:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W058",
+      "title": "per-slot `throttle` value is stored raw and consumed by identity",
+      "concern": "`_get_slot` stores the raw DOWNLOAD_SLOTS value on `Slot.throttle` while AutoThrottle disables throttling only via `slot.throttle is False`, so a falsy non-bool value a user may write to mean \"off\" (0, \"\", \"False\" from JSON/env config) is accepted silently and leaves the slot throttled, contradicting the documented \"set throttle to False\" contract.",
+      "source_event_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+      ],
+      "child_finding_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W059",
+      "title": "AutoThrottle reads `slot.throttle` without a fallback",
+      "concern": "`_response_downloaded` now reads `slot.throttle` unconditionally, but the base Slot had no such attribute; a downloader or extension that populates `downloader.slots` with custom slot-like objects lacking `throttle` will raise AttributeError inside the response handler.",
+      "source_event_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+      ],
+      "child_finding_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W060",
+      "title": "per-slot AutoThrottle disable documented misleadingly",
+      "concern": "docs/topics/settings.rst advertises `\"throttle\": False` without stating that only the literal `False` disables throttling (None/unset keeps it) or that the key is a no-op unless AUTOTHROTTLE_ENABLED is true; docs/topics/autothrottle.rst says the disabling can be done \"at run time\" using DOWNLOAD_SLOTS, but DOWNLOAD_SLOTS is read once in `Downloader.__init__` and `throttle` is consumed only when a slot is first created, so changing the setting mid-crawl has no effect — only mutating an existing Slot object does.",
+      "source_event_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+      ],
+      "child_finding_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876:pr:2",
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W061",
+      "title": "tests do not pin the identity/default semantics of `slot.throttle`",
+      "concern": "The enabled path uses a bare `Mock()` slot whose `.throttle` is a truthy Mock rather than the real default None, so changing the guard to a falsy check such as `if not slot.throttle` would disable AutoThrottle for every ordinary slot while all tests still pass. No test combines AUTOTHROTTLE_ENABLED with DOWNLOAD_SLOTS end to end (the crawl fixture's `throttle: False` is inert under the default AUTOTHROTTLE_ENABLED=False, and test_params only asserts an explicitly configured False via `==`), so the settings→Slot→AutoThrottle path is never verified together.",
+      "source_event_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+      ],
+      "child_finding_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876:pr:5",
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W062",
+      "title": "Slot repr/str assertions cover only the default state",
+      "concern": "The updated repr assertion pins only `throttle=None`, so the non-default states (False — the documented disabling value — and True) are never asserted, and `Slot.__str__`, which also gained `throttle={self.throttle!r}`, has no test at all.",
+      "source_event_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+      ],
+      "child_finding_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W063",
+      "title": "new `test_params` is a module-level function in a trial-based test file",
+      "concern": "`test_params` is defined at module level while every other test in tests/test_downloaderslotssettings.py is a method of a twisted.trial TestCase; pytest (the CI runner) collects it, but a trial-based run imports the function without executing its assertions, so the slot-parameter checks report green without running.",
+      "source_event_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+      ],
+      "child_finding_ids": [
+        "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W064",
+      "title": "WindowsRunSpiderCommandTest skip moved from class decorator to setUp",
+      "concern": "The platform skip is now `raise unittest.SkipTest(\"Windows required for .pyw files\")` in `setUp` rather than a class-level decorator, so on non-Windows the class is collected and each item runs pytest's session `usefixtures = chdir` tmpdir fixture before skipping; any future class-scoped fixture in the ProjectTest/CommandTest/RunSpiderCommandTest chain would also execute there, where the class previously never ran at all. No class-scoped fixture exists today, so nothing breaks currently, and the skip still precedes `super().setUp()` so no Windows-only command setup runs.",
+      "source_event_ids": [
+        "commit-95a70d3fa0814b30aaaa59114e09ef87ad89bed7"
+      ],
+      "child_finding_ids": [
+        "commit-95a70d3fa0814b30aaaa59114e09ef87ad89bed7:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W065",
+      "title": "optional test dependencies narrowed to two Ubuntu jobs",
+      "concern": "uvloop, bpython, ipython, brotli, brotlicffi and zstandard were removed from the shared `[test-requirements]deps` and now install only in `[testenv:extra-deps]`/`[testenv:extra-deps-pinned]`, which CI runs only as one ubuntu CPython 3.12 job and one 3.8 job, whereas base `-rtests/requirements.txt` installed them in every env. The other envs (py 3.9-3.12, asyncio, pypy3, pinned, asyncio-pinned, pypy3-pinned, windows-pinned) therefore silently stop exercising tests/test_utils_console.py:29/36, tests/test_downloadermiddleware_httpcompression.py:138/153 and the requires_uvloop tests in tests/test_commands.py:802 and tests/test_crawler.py:835, which import-gate themselves and simply skip; CPython envs may still receive brotli/zstandard transitively via mitmproxy, which cannot be confirmed from this repository.",
+      "source_event_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+      ],
+      "child_finding_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W066",
+      "title": "brotlicffi marker inert; PyPy brotli branch unexercised",
+      "concern": "`brotlicffi; implementation_name == 'pypy'` is added only to `[testenv:extra-deps]` (basepython = python3) and `[testenv:extra-deps-pinned]` (python3.8), both CPython, so the marker can never match, while the PyPy envs inherit `[test-requirements]deps` with no brotli implementation and no mitmproxy. No tox env installs brotlicffi after this change, so the brotli→brotlicffi fallback added in #6269 (scrapy/utils/_compression.py:8-14 and scrapy/downloadermiddlewares/httpcompression.py:32-38) becomes unexercised and the brotli test degrades to SkipTest.",
+      "source_event_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+      ],
+      "child_finding_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W067",
+      "title": "extra-deps-pinned pins very old releases on python3.8",
+      "concern": "`[testenv:extra-deps-pinned]` replaces previously unpinned installs with ipython==2.0.0, bpython==0.7.1, zstandard==0.1, brotli==0.5.2, brotlicffi==0.8.0 and uvloop==0.14.0 on the CPython 3.8.17 job; if any cannot install or import there, the suite fails or silently degrades — tests/test_utils_console.py imports bpython/IPython at module import inside `except ImportError`, so an installed-but-unimportable release raises a collection error instead of skipping, and a missing brotli/zstandard downgrades the compression tests. Installability could not be verified from the pinned repository.",
+      "source_event_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+      ],
+      "child_finding_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W068",
+      "title": "`requires_uvloop` fixture drops the known-broken guards",
+      "concern": "The fixture now skips only when `import uvloop` raises ImportError, dropping the base guards for PyPy, Windows, Twisted 21.2.0 (trac 10106) and Python >= 3.12, while pytest.ini:23 still describes the marker as 'only enabled when uvloop is known to be working'; in any environment where uvloop is importable but unsupported/broken the marked tests now execute and fail, and a non-ImportError import failure errors rather than skips.",
+      "source_event_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+      ],
+      "child_finding_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W069",
+      "title": "optional-dependency block duplicated between the two extra-deps envs",
+      "concern": "The uvloop/bpython/zstandard/ipython/brotli/brotlicffi block, with markers and comments, is duplicated verbatim between `[testenv:extra-deps]` and `[testenv:extra-deps-pinned]`, so any future add or removal must be mirrored in both or the pinned job silently changes which tests run.",
+      "source_event_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+      ],
+      "child_finding_ids": [
+        "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W070",
+      "title": "`test_run_with_opts_list_prints_spider` replaces `sys.stdout` without cleanup",
+      "concern": "The test sets `sys.stdout = output` and only restores `sys.stdout = sys.__stdout__` after the assertion, with no try/finally or addCleanup, so a raise in `cmd.run`/`assertEqual` leaves the redirect in place, and even on success the raw stream replaces whatever capture wrapper the runner installed; the repo's tests/test_utils_log.py pattern saves the original stream and restores it in tearDown.",
+      "source_event_ids": [
+        "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117"
+      ],
+      "child_finding_ids": [
+        "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W071",
+      "title": "new `scrapy check` mocks leave the crawl and list-mode branches unasserted",
+      "concern": "The positive branch `elif tested_methods: self.crawler_process.crawl(spidercls)` (scrapy/commands/check.py:88) is never asserted — the only non-list test uses empty `tested_methods` — so a regression that skipped crawling for spiders with contracts would pass. The list-mode `continue` path and the `--verbose` output path are unexercised too, and `opts` is built as `Mock(list=True)` so `opts.verbose` is an implicitly truthy auto-Mock rather than the default False, meaning the default branch is not represented.",
+      "source_event_ids": [
+        "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117"
+      ],
+      "child_finding_ids": [
+        "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117:pr:2",
+        "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W072",
+      "title": "new printSummary tests assert only failing outcomes on one stream channel",
+      "concern": "All four tests set failures/errors/unexpectedSuccesses so `wasSuccessful()` is False, leaving the `write(\"OK\")` branch (check.py:37) and the singular `plural = \"s\" if run != 1 else \"\"` form unasserted (testsRun is always 5). Each test also patches/asserts only one channel (write in one case, writeln in the others) against an unspecced `Mock()` stream, so the header emitted by `writeln(self.separator2)`, `writeln(f\"Ran {run} contract{plural} in ...\")` and `writeln()` is unchecked and additional or renamed calls are silently absorbed.",
+      "source_event_ids": [
+        "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576"
+      ],
+      "child_finding_ids": [
+        "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576:pr:1",
+        "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W073",
+      "title": "printSummary unit tests inherit the project-scaffolding setUp",
+      "concern": "The four pure-unit tests live in CheckCommandTest, whose setUp runs `self.call(\"startproject\", ...)` — a `python -m scrapy.cmdline` subprocess plus mkdtemp/rmtree — so each case pays full project scaffolding cost despite exercising only printSummary.",
+      "source_event_ids": [
+        "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576"
+      ],
+      "child_finding_ids": [
+        "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W074",
+      "title": "test relies on stdlib `wasSuccessful()` counting unexpected successes",
+      "concern": "`test_printSummary_with_unsuccessful_test_result_without_errors_and_without_failures` expects `FAILED`/`\"\\n\"` solely from `result.unexpectedSuccesses`, which is correct only if `unittest.TestResult.wasSuccessful()` counts unexpected successes as failure (scrapy/commands/check.py:28 and the exit code at line 112 both depend on it); that stdlib behavior is not pinned or otherwise verified in this repository.",
+      "source_event_ids": [
+        "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576"
+      ],
+      "child_finding_ids": [
+        "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576:pr:4"
+      ]
+    }
+  ],
+  "limitations": [
+    "No source, chunk or tool inspection was performed at this stage; every statement derives from the supplied PR reports and integration metadata (input policy: 'Only actual production PR reports and immutable integration metadata; no raw-chunk bypass or tools'), so all file/line references are the reporters' and were not re-verified.",
+    "Some child reviews reported exhausting their retrieval budget or truncated searches: scrapy/commands/crawl.py hunk-2, fetch.py hunk-1 and parse.py hunk-4/hunk-17 (#6268), the .bandit.yml chunk (#6265), several _compression/tox chunks (#6261, #6264), and a truncated repository test search (5 of 15 matches) in #6246 — so an existing test combining AUTOTHROTTLE_ENABLED with DOWNLOAD_SLOTS could not be ruled out. Budget exhaustion is not evidence of safety.",
+    "External contracts that could not be resolved from the pinned repository: brotlicffi's `Decompressor` API (presence of `process`), installability/importability of the newly pinned old releases in extra-deps-pinned, mitmproxy's transitive brotli/zstandard requirements, Bandit's behavior for `exclude_dirs` when pre-commit/CI passes explicit file paths (#6265), twisted.trial reporting of `unittest.SkipTest` as a pytest skip (#6290), stdlib `TestResult.wasSuccessful()` semantics for unexpected successes (#6242), and whether Twisted's `Port.stopListening` returns a Deferred (#6279). The macOS and Windows workflow files were not inspected (#6272).",
+    "Several report-level reconciliations reference child findings that were not supplied in the findings arrays, so their lineage cannot be verified here and no finding is asserted for them: #6264's report says it dropped a conditional md5-collision-integrity concern about files.py (that claim is neither endorsed nor refuted, though W012/W013 retain the related _md5sum concerns); #6275's report says it refuted 'no mypy in CI' test-gap findings (tox `typing` env runs `mypy scrapy tests`); #6276, #6265 and #6246 describe merging child concerns from hunks whose raw child IDs were not provided. The PR-report-level refutation of the md5-collision-integrity claim is thus recorded as an unresolved gap rather than as a verified finding.",
+    "PR #6285 supplied zero findings; by policy the absence of findings is not evidence of safety, though its reported diff is prose/comment-only (sep/sep-018.rst and a comment in tests/test_utils_python.py).",
+    "In-window cross-PR resolution that is only partial: #6272 removed tests/requirements.txt, superseding #6269's edit to that file, but the supplied reports do not establish whether brotlipy remains installed (or pinned) in `[testenv:extra-deps-pinned]` or whether the brotli/brotlipy import-name collision noted in W004 still exists; those concerns are retained as unresolved.",
+    "Tests were not executed in any of the supplied reviews; measurement of the #6272 coverage narrowing and of the newly pinned optional dependencies rests on configuration reading alone."
+  ]
+}

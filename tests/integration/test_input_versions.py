@@ -15,6 +15,8 @@ from github_ai_review.persistence import (
     UnsafeCheckpointReplay,
 )
 from github_ai_review.task_versions import CURRENT_INVOCATION, WorkflowRevisionChanged
+from github_ai_review.provider_transport import ProviderGate
+from tests.support.provider_fakes import RawResponses
 
 
 def run(store):
@@ -282,9 +284,12 @@ def test_real_client_uses_controller_identity_and_adopts_legacy_ledger(postgres_
             self.requests.append(body)
             return SimpleNamespace(id="response", status="completed", output_text='{"ok":true}', usage=None, _request_id="diagnostic")
     responses = Responses()
+    responses.with_raw_response = RawResponses(responses)
     controller = run(postgres_store)
     client = OpenAIReviewClient("test-key", "test-model", side_effect_store=SideEffectStore(postgres_store),
-                                thread_id=controller.thread_id, run_id=controller.run_id)
+                                thread_id=controller.thread_id, run_id=controller.run_id,
+                                admission_gate=ProviderGate(requests_per_minute=1e9))
+    client.client.close()
     client.client = SimpleNamespace(responses=responses)
     request = dict(name="test", instructions="instructions", schema={"type": "object"}, payload={"value": "old"}, max_output_tokens=100)
     assert client.complete_json(**request) == {"ok": True}  # pre-versioning invocation

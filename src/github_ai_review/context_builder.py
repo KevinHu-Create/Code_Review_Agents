@@ -12,8 +12,6 @@ def build_pr_review_context(
     files: list[dict[str, Any]],
     max_patch_chars: int = 60_000,
     max_chunk_chars: int = 12_000,
-    max_subchunks_per_hunk: int = 4,
-    max_file_chunks: int = 20,
 ) -> str:
     """Build a markdown context package for a future AI review call."""
     lines = [
@@ -57,8 +55,6 @@ def build_pr_review_context(
         files,
         pr_number=change.get("number"),
         max_chunk_chars=max_chunk_chars,
-        max_subchunks_per_hunk=max_subchunks_per_hunk,
-        max_chunks_per_file=max_file_chunks,
     )
     lines.extend(
         [
@@ -68,8 +64,7 @@ def build_pr_review_context(
             f"- Total review chunks: {len(chunks)}",
             f"- Max patch chars in context: {max_patch_chars}",
             f"- Max chars per chunk: {max_chunk_chars}",
-            f"- Max subchunks per oversized hunk: {max_subchunks_per_hunk}",
-            f"- Max chunks per file: {max_file_chunks}",
+            "- Chunk count: unlimited; all diff hunks retained in the plan",
             "",
         ]
     )

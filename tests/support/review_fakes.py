@@ -44,7 +44,7 @@ class FakeLLM:
     def complete_json(self, *, name, schema, instructions, payload, max_output_tokens):  # type: ignore[no-untyped-def]
         if name == "chunk_review":
             return {
-                "chunk_id": "pr-1:src_parser.py:hunk-1",
+                "chunk_id": payload["chunk"]["chunk_id"],
                 "summary": "Small parser update.",
                 "findings": [],
                 "test_notes": "Check parser edge-case tests.",
@@ -88,7 +88,6 @@ def args_for(tmp_path, store, url, **overrides):
         checkpoint_schema=store.schema, all_users=False,
         user_review_workers=2, pr_review_workers=2, chunk_review_workers=2,
         max_review_retries=0, max_failed_review_tasks=2, review_retry_base_seconds=0,
-        include_readme_context=True, max_readme_chars=4000, max_chunk_chars=12_000,
-        max_subchunks_per_hunk=4, max_file_chunks=20)
+        include_readme_context=True, max_readme_chars=4000, max_chunk_chars=12_000)
     values.update(overrides)
     return Namespace(**values)

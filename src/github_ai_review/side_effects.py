@@ -15,6 +15,7 @@ from github_ai_review.persistence import (
     SideEffectReservation,
     SideEffectStore,
 )
+from github_ai_review.provider_transport import safe_provider_error
 
 
 @dataclass(frozen=True)
@@ -89,6 +90,7 @@ class RetryableSideEffectError(RuntimeError):
         self.action = action
         self.possible_duplicate = possible_duplicate
         self.recovery_path = list(recovery_path or [])
+        self.provider_diagnostics: dict[str, Any] | None = None
 
     def envelope_error(self) -> dict[str, Any]:
         return {
@@ -101,6 +103,7 @@ class RetryableSideEffectError(RuntimeError):
             "next_action": self.action,
             "possible_duplicate": self.possible_duplicate,
             "recovery_path": self.recovery_path,
+            **({"provider_http": self.provider_diagnostics} if self.provider_diagnostics else {}),
         }
 
 
@@ -158,7 +161,9 @@ class SideEffectExecutor:
                 )
 
             def consume(outcome: ProviderOutcome, strategy: str) -> EffectResult | None:
-                path.append({"strategy": strategy, "status": outcome.status})
+                diagnostics = getattr(provider, "response_metadata", {}).get("provider_http")
+                path.append({"strategy": strategy, "status": outcome.status,
+                             **({"provider_http": diagnostics} if diagnostics else {})})
                 self.store.record_attempt(
                     attempt_id, status="recovering", recovery_path=path
                 )
@@ -270,7 +275,8 @@ class SideEffectExecutor:
                     except FrozenRequestMismatch:
                         raise
                     except Exception as exc:
-                        if getattr(exc, "status_code", None) in {400, 401, 403}:
+                        if (getattr(exc, "status_code", None) in {400, 401, 403}
+                                or getattr(exc, "retryable", None) is False):
                             raise
                         # A query error is not proof of nonexecution. Other read
                         # strategies may still retrieve the missing output.
@@ -279,6 +285,8 @@ class SideEffectExecutor:
                                 "strategy": strategy,
                                 "status": "unknown",
                                 "error_type": type(exc).__name__,
+                                **({"provider_http": exc.provider_diagnostics}
+                                   if getattr(exc, "provider_diagnostics", None) else {}),
                             }
                         )
                         self.store.record_attempt(
@@ -300,6 +308,7 @@ class SideEffectExecutor:
                     recovery_path=path,
                 )
             except RetryableSideEffectError as exc:
+                exc.provider_diagnostics = getattr(provider, "response_metadata", {}).get("provider_http")
                 error = exc.envelope_error()
                 self.store.mark_retry(effect_id, error, action=exc.action)
                 self.store.record_attempt(
@@ -311,13 +320,14 @@ class SideEffectExecutor:
                 )
                 raise
             except Exception as exc:
-                error = {"type": type(exc).__name__, "message": str(exc)}
+                error = safe_provider_error(exc)
                 self.store.mark_unknown(effect_id, error)
                 self.store.record_attempt(
                     attempt_id,
                     status="error",
                     recovery_path=path,
                     error=error,
-                    provider_request_id=getattr(exc, "request_id", None),
+                    provider_request_id=(error.get("provider_http", {}).get("provider_request_id")
+                                         if "provider_http" in error else getattr(exc, "request_id", None)),
                 )
                 raise

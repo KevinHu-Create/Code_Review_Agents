@@ -1,104 +1,82 @@
-# Evaluation Strategy
+# Evaluation strategy
 
-This project does not assume a large hand-labeled enterprise review dataset.
-Evaluation starts with observable workflow quality, then gradually adds stronger
-review-quality labels.
+There are four independent blocks: **System, Tools, Trajectory, Business**.
+See the [entry point and ownership map](../evals/README.md).
 
-## Recovery correctness comes before review-quality scoring
+## Business: findings in frozen windows
 
-[The recovery testing guide](TESTING.md) defines a separate, deterministic
-reliability eval. It uses the real PR/chunk/checkpoint/controller path, independent
-provider accounting, application SIGKILL, isolated PostgreSQL restart/connection
-faults and an actual dropped COMMIT acknowledgement. Reports compare business
-outputs with no-fault baselines and separate complete recovery trials from
-negative integrity tests and explicit input-version probes. It does not use
-LLM-as-judge, and ordinary unit-test pass counts are not recovery success rates.
+The question is whether the review surfaces specific reference concerns in a
+fixed repository/version/time window. Conditional correctness, security,
+compatibility, operational, test and maintenance concerns are eligible without
+reproduction or a confirmed repair. Caveats are plain text, not eligibility labels.
 
-Use `python -m pytest --isolated-postgres --recovery-eval -m reliability
---recovery-report reports/recovery/latest.json` as a single shell command.
-For repeated seeded cases add `--recovery-repeats 3 --recovery-seed 20260916`.
-Do not infer an unconditional production reliability percentage from this suite.
+An independent judge compares concern/mechanism, scenario and affected behavior.
+Reference Finding Coverage counts distinct matched references / all reference
+findings. Candidate records are counted mechanically; duplicates cannot inflate
+reference hits. Unmatched candidates are not automatically false positives.
+There is no precision, recall, F1, grounding/calibration/severity/recommendation
+score or combined quality score.
 
-## Phase 1: Run-Level Reliability Metrics
+The [Business metric contract](../evals/business/README.md#complete-business-metric-contract)
+lists every metric, denominator and semantic/deterministic boundary.
+Missing/failed PRs and files remain in frozen scope denominators. Valid reviews
+with zero findings still count as executed. PR report presence is separate
+from full PR coverage. Generated-chunk completion cannot hide file truncation.
+Pending adjudication is not a missing finding, and zero denominators are null.
 
-Every review run exports `*_run_trace.json`. Use it as the first evaluation
-surface:
+## Dataset and publication state
 
-```text
-success_rate
-total_prs, reviewed_prs, failed_prs
-planned_chunks, reviewed_chunks, omitted_chunks
-retry_count, timeout_count
-total_latency_ms, github_latency_ms, llm_latency_ms
-total_tokens, estimated_cost_usd
-```
+Scrapy March–June 2024 supplies four monthly, two two-month and one combined
+development window. August–October supplies three reserved holdout windows.
+Overlapping windows are not independent samples.
 
-Goal: prove the pipeline is stable, bounded, and measurable before claiming
-semantic review accuracy.
+**Development reference `findings-development-v2` is published:** four new
+independent drafts, March (22 findings), April (24), May (36), March–April (47),
+plus explicitly authorized unchanged June (30), May–June (54), March–June (80)
+windows from the earlier review. June exposure is within these three cutoffs.
+No finding content was rewritten, deduplicated or supplemented across windows;
+the four new drafts remain byte-identical. The old full release and redundant
+working artifacts are recoverably archived outside current eval.
+Frozen source/discovery/corpus inputs remain unchanged. See the
+[dataset state](../evals/business/README.md) for source/hash/cutoff checks.
+The historical `reports/business/reference-audit.json` is retained in the local
+archive outside the repository.
+Use the [annotation protocol](../evals/business/ANNOTATE.en.md) for future
+independent source-only passes. Describe model annotations honestly; the three
+retained questions are not newly independent annotation sessions.
+The runner refuses model runs/scoring without a new valid reference; planning
+and implementation checks remain available.
 
-## Phase 2: Golden-Lite PR Set
+The planned comparison arms are full/no-chunk, fixed-length, current/no-tools
+and current/with-tools. Current/no-tools and DeepSeek current/with-tools execution
+are implemented; the latter enables retrieval at chunk and PR levels.
+Holdout and the full/fixed-length arms are not enabled; do not present them as measured.
+This cleanup made no paid model calls and did not reannotate source.
 
-Pick 5-10 public PRs from the same repository and freeze their inputs:
+## Retained experiment artifacts
 
-```text
-small source change
-large source change
-test-only change
-docs-only change
-config/dependency change
-bug fix with issue-linked description
-refactor with broad file impact
-```
+Only the [latest experiment](../reports/latest/README.md) is published under
+`reports/latest/`. Its original run/progress/stop records, per-window results,
+traces, frozen source bundles and provisional reviews are retained. Large JSON
+files are losslessly compressed, with original and published hashes listed in
+the artifact manifest. The uncompressed originals remain locally in the ignored
+`reports/business/` directory. Earlier reports are recoverably archived outside
+the project; no experiments were rerun or rescored for this cleanup.
 
-For each PR, write only lightweight expected properties:
+The retained run completed March–May and partially completed June. Its recorded
+runner status remains `stopped_on_error`; official scores remain pending independent
+adjudication. Provisional current-session reviews are preserved with their original
+limitations and do not replace those scores.
 
-```text
-must_review_files
-expected_change_intent_keywords
-expected_risk_categories
-expected_test_signal
-should_not_claim
-```
+## Other blocks
 
-This avoids pretending to know every correct finding while still checking that
-the report covers important evidence and avoids obvious hallucinations.
+System retains the [recovery tests](TESTING.md); earlier generated recovery reports
+are in the local archive outside the repository.
+Tools measures fixed-query source retrieval independently of model review.
+Trajectory owns operational counts, retries, latency, resource use and recorded
+aggregation boundaries, not semantic quality. These domains are not weighted
+into a combined score. Production recovery and provider behavior are unchanged.
 
-## Phase 3: Report Quality Checks
-
-Evaluate generated reports with deterministic checks first:
-
-```text
-coverage: reviewed PRs/chunks match trace metrics
-evidence: findings reference changed files
-consistency: high severity cannot export approve
-grounding: reviewed_evidence is non-empty when PRs succeeded
-no silent omission: warnings/failures appear in report coverage details
-```
-
-Then add optional LLM-as-judge only for subjective dimensions:
-
-```text
-change intent clarity
-risk rationale specificity
-test assessment usefulness
-actionability of findings
-```
-
-LLM judge output should be treated as a soft signal, not the source of truth.
-
-## Phase 4: Regression Comparison
-
-When prompts, chunking, retrieval, or model settings change, compare against
-the frozen PR set:
-
-```text
-risk coverage rate
-evidence grounding rate
-hallucination count
-average latency
-average token cost
-task success rate
-```
-
-This creates an interview-ready story: each engineering change can be tied to
-quality, cost, latency, or reliability movement.
+A future score binds its window, reference release, candidate artifacts and
+independent judgment protocol by digest. New interpretations require a new
+explicit assessment; they must not silently relabel an earlier score.

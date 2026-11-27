@@ -1,0 +1,309 @@
+{
+  "schema_version": "provisional-reference-review-v1",
+  "status": "provisional_current_session_semantic_review",
+  "judge_provenance": "Current assistant reviewed all 41 final window concerns and all 41 integration-level concerns against all 24 frozen references. Not a fresh independent or blind judge session; official pending scores remain unchanged.",
+  "run": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514",
+  "window": "dev-apr",
+  "reference_release": "findings-development-v2",
+  "gold_release_sha256": "db11c65872056c702eda59d01710679679e585e91457054cc4946a0bc15aecbf",
+  "output_artifact_sha256": "2d5e1720a61f976b90be8a7541d4f65481114be3b9a2f9ab3c517f6a7a0985bd",
+  "output_file_sha256": "1cf581f07c0ceb1b0036b97d42154e2f1e1edd6cede81625417e2dd9266b80af",
+  "integrity_verified": true,
+  "reference_finding_count": 24,
+  "window_candidate_finding_count": 41,
+  "integration_candidate_finding_count": 41,
+  "reference_finding_coverage": {
+    "numerator": 15,
+    "denominator": 24,
+    "value": 0.625
+  },
+  "integration_reference_finding_coverage": {
+    "numerator": 15,
+    "denominator": 24,
+    "value": 0.625
+  },
+  "matched": [
+    {
+      "reference_id": "dev-apr:F001",
+      "rationale": "PythonRobotParser native-string 分支仍 strict 解码，坏字节使整个 robots 文件被当作 allow-all。",
+      "evidence": [
+        {
+          "window_finding_id": "W001",
+          "window_pointer": "result.json#/report/findings/0",
+          "pr_pointer": "event-0002.json#/result/pr_report/findings/0"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F002",
+      "rationale": "静默删除无效字节会改变有效规则内容，且原警告不再触发。",
+      "evidence": [
+        {
+          "window_finding_id": "W002",
+          "window_pointer": "result.json#/report/findings/1",
+          "pr_pointer": "event-0002.json#/result/pr_report/findings/1"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F003",
+      "rationale": "无条件接受两种 introspection 结果掩盖回归，并丢失默认 stripself=False 的覆盖。",
+      "evidence": [
+        {
+          "window_finding_id": "W007",
+          "window_pointer": "result.json#/report/findings/6",
+          "pr_pointer": "event-0006.json#/result/pr_report/findings/0"
+        },
+        {
+          "window_finding_id": "W008",
+          "window_pointer": "result.json#/report/findings/7",
+          "pr_pointer": "event-0006.json#/result/pr_report/findings/1"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F005",
+      "rationale": "聚合按 URL 而非 Link 完整相等去重，丢失 text/nofollow 等不同元数据。",
+      "evidence": [
+        {
+          "window_finding_id": "W010",
+          "window_pointer": "result.json#/report/findings/9",
+          "pr_pointer": "event-0007.json#/result/pr_report/findings/1"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F006",
+      "rationale": "默认 canonicalize=False 改为 raw URL identity，等价 URL 不再去重且缺乏迁移说明。",
+      "evidence": [
+        {
+          "window_finding_id": "W009",
+          "window_pointer": "result.json#/report/findings/8",
+          "pr_pointer": "event-0007.json#/result/pr_report/findings/0"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F008",
+      "rationale": "Optional exporter/file 的 truthiness assert 拒绝有效但 falsy 的扩展对象。",
+      "evidence": [
+        {
+          "window_finding_id": "W023",
+          "window_pointer": "result.json#/report/findings/22",
+          "pr_pointer": "event-0009.json#/result/pr_report/findings/10"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F009",
+      "rationale": "S3/GCS 无 hostname URI 被 bare assert 拒绝，且 -O 下检查消失。",
+      "evidence": [
+        {
+          "window_finding_id": "W014",
+          "window_pointer": "result.json#/report/findings/13",
+          "pr_pointer": "event-0009.json#/result/pr_report/findings/1"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F013",
+      "rationale": "类级 _pending_deferreds 被多个 exporter 共享，关闭可能等待其他 crawler 的上传。",
+      "evidence": [
+        {
+          "window_finding_id": "W016",
+          "window_pointer": "result.json#/report/findings/15",
+          "pr_pointer": "event-0009.json#/result/pr_report/findings/3"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F016",
+      "rationale": "成功 callback 接收普通 storage 返回值，却错误注解为 Failure。",
+      "evidence": [
+        {
+          "window_finding_id": "W024",
+          "window_pointer": "result.json#/report/findings/23",
+          "pr_pointer": "event-0009.json#/result/pr_report/findings/11"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F018",
+      "rationale": "Headers 支持存在但无值的 Cache-Control，新 assert 未处理 None。",
+      "evidence": [
+        {
+          "window_finding_id": "W031",
+          "window_pointer": "result.json#/report/findings/30",
+          "pr_pointer": "event-0009.json#/result/pr_report/findings/18"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F019",
+      "rationale": "valueless max-age 和存在但无值的 Age 均使 int(None) 抛出未捕获 TypeError。",
+      "evidence": [
+        {
+          "window_finding_id": "W013",
+          "window_pointer": "result.json#/report/findings/12",
+          "pr_pointer": "event-0009.json#/result/pr_report/findings/0"
+        },
+        {
+          "window_finding_id": "W029",
+          "window_pointer": "result.json#/report/findings/28",
+          "pr_pointer": "event-0009.json#/result/pr_report/findings/16"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F020",
+      "rationale": "缺少 response_url 的缓存元数据导致 KeyError 穿透缓存读取，而非降级为 cache miss。",
+      "evidence": [
+        {
+          "window_finding_id": "W030",
+          "window_pointer": "result.json#/report/findings/29",
+          "pr_pointer": "event-0009.json#/result/pr_report/findings/17"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F021",
+      "rationale": "Scheduler 仍允许 crawler=None，但新 _mq/_dq assert 阻断可选 crawler 路径。",
+      "evidence": [
+        {
+          "window_finding_id": "W036",
+          "window_pointer": "result.json#/report/findings/35",
+          "pr_pointer": "event-0010.json#/result/pr_report/findings/1"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F022",
+      "rationale": "scheduler.open 的 truthiness 判断可能跳过有效但 falsy 的异步初始化对象。",
+      "evidence": [
+        {
+          "window_finding_id": "W035",
+          "window_pointer": "result.json#/report/findings/34",
+          "pr_pointer": "event-0010.json#/result/pr_report/findings/0"
+        }
+      ]
+    },
+    {
+      "reference_id": "dev-apr:F023",
+      "rationale": "DNS_RESOLVER 的 from_crawler 收到 CrawlerProcess，访问 signals/stats/spider 的自定义实现失败。",
+      "evidence": [
+        {
+          "window_finding_id": "W038",
+          "window_pointer": "result.json#/report/findings/37",
+          "pr_pointer": "event-0010.json#/result/pr_report/findings/3"
+        }
+      ]
+    }
+  ],
+  "unmatched": [
+    {
+      "reference_id": "dev-apr:F004",
+      "rationale": "链接被 canonical 去重后才执行 restrict_text/allow/deny，先出现的不合格链接可能淘汰后出现的合格链接；输出未讨论此执行顺序。"
+    },
+    {
+      "reference_id": "dev-apr:F007",
+      "rationale": "W012 只谈 canonicalized flag 名称和 idempotence，没有指出多个去重阶段重复 canonicalize 的同步计算开销。"
+    },
+    {
+      "reference_id": "dev-apr:F010",
+      "rationale": "W017 提到 custom FEED_STORAGES 不接受 feed_options 的一般风险，但没定位内置 GCSFeedStorage.from_crawler 确实缺参、gs:// 默认路径即会触发。不把泛化假设当作具体内置后端问题的命中。"
+    },
+    {
+      "reference_id": "dev-apr:F011",
+      "rationale": "未指出 blocking feed 上传失败/成功路径缺少保证临时文件关闭的 ownership/cleanup 问题。"
+    },
+    {
+      "reference_id": "dev-apr:F012",
+      "rationale": "未指出 finish_exporting/PostProcessingManager.close 发生在 storage Deferred 错误捕获之前，异常可能中断后续 feeds 和关闭信号。"
+    },
+    {
+      "reference_id": "dev-apr:F014",
+      "rationale": "W022 只谈 PostProcessingManager 的 IO 类型 cast，不涉及插件提前关闭底层文件而后续云存储仍需 seek/upload。"
+    },
+    {
+      "reference_id": "dev-apr:F015",
+      "rationale": "未指出异步 feed signal 测试只返回已触发 Deferred，且没有等待真正 pending 的 close_spider。"
+    },
+    {
+      "reference_id": "dev-apr:F017",
+      "rationale": "未指出 lifecycle sentinel 写 finish_before_start 而断言 finish_without_start，导致测试无法捕获违规。"
+    },
+    {
+      "reference_id": "dev-apr:F024",
+      "rationale": "W039 只谈返回值 cast，未指出 Type[T] 输入注解排除了 runtime 支持的 callable factories。"
+    }
+  ],
+  "scope_and_execution": {
+    "scope_coverage": {
+      "pr_coverage": {
+        "numerator": 9,
+        "denominator": 9,
+        "value": 1
+      },
+      "pr_report_presence": {
+        "numerator": 9,
+        "denominator": 9,
+        "value": 1
+      },
+      "file_coverage": {
+        "numerator": 21,
+        "denominator": 21,
+        "value": 1
+      },
+      "file_identity": "integration_id + path; all planned chunks, no truncation",
+      "missed_prs": [],
+      "missed_files": [],
+      "direct_integration_count": 1
+    },
+    "execution_coverage": {
+      "chunk_completion": {
+        "numerator": 80,
+        "denominator": 80,
+        "value": 1
+      },
+      "failed_chunk_count": 0,
+      "omitted_chunk_count": 0,
+      "unfinished_chunk_count": 0,
+      "failed_chunks": [],
+      "omitted_chunks": [],
+      "unfinished_chunks": [],
+      "truncated_files": [],
+      "files_without_text_review": [],
+      "omission_definition": "planned generated chunks never attempted; pre-generation truncation reported separately"
+    }
+  },
+  "usage": {
+    "event_count": 2247,
+    "node_latency_ms": 0,
+    "github_latency_ms": 0,
+    "llm_latency_ms": 8162675,
+    "provider_http_call_count": 495,
+    "provider_http_429_count": 0,
+    "provider_http_error_count": 0,
+    "provider_http_latency_ms": 3846306,
+    "provider_queue_wait_ms": 3785036.037,
+    "github_call_count": 0,
+    "llm_call_count": 503,
+    "llm_error_count": 1,
+    "github_error_count": 0,
+    "input_tokens": 10280907,
+    "output_tokens": 750809,
+    "total_tokens": 11031716,
+    "estimated_cost_usd": null
+  },
+  "wall_seconds": 536.91,
+  "limitations": [
+    "Reference agreement is based on core mechanism and applicable scenario, not proof of bugs; conditional concerns remain eligible.",
+    "F010 is treated as a near miss, not a match: the emitted hypothetical custom-storage issue does not identify the specific bundled GCS factory violation.",
+    "F002 contains an incorrect byte-removal example: b'Allow: /a\\xffb' decodes with ignore to 'Allow: /ab', not '/a'. The core silent-policy-change concern still matches; matching does not certify that example.",
+    "F020 matches malformed metadata/missing-key propagation, not all partial-write, truncated-body or concurrent-cache subscenarios.",
+    "The 15 matched integration-level reference concerns remain present at window level. This is not a semantic retention score for every integration concern.",
+    "Multiple candidates may match one compound reference (F003, F019); each reference counts at most once.",
+    "No precision or false-positive rate is inferred from unmatched candidates.",
+    "Other development windows continue running with frozen configuration unchanged."
+  ]
+}

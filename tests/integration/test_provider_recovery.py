@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from github_ai_review.openai_client import OpenAIReviewClient
+from github_ai_review.provider_transport import ProviderGate
 from github_ai_review.persistence import SideEffectStore
 from github_ai_review.side_effects import (
     ProviderCapabilities,
@@ -85,6 +86,25 @@ def test_unsupported_capabilities_do_not_invoke_fictitious_apis(postgres_store):
         provider, request, run_id="resume", task_id="chunk-3"
     )
     assert [name for name, _ in provider.calls] == ["business"]
+
+
+def test_explicit_terminal_provider_query_error_never_falls_through(postgres_store):
+    class TerminalReviewError(ValueError):
+        retryable = False
+
+    ledger = SideEffectStore(postgres_store)
+    request = sent_request(ledger)
+    provider = FakeProvider(
+        ProviderCapabilities(reference_lookup=True, business_lookup=True),
+        reference=TerminalReviewError("Provider explicitly refused this review"),
+        business=ProviderOutcome("completed", {"must_not_be_used": True}),
+    )
+    with pytest.raises(TerminalReviewError):
+        SideEffectExecutor(ledger).run(provider, request, run_id="resume", task_id="chunk-3")
+    assert [name for name, _ in provider.calls] == ["reference"]
+    saved = ledger.load(request.effect_id)
+    assert saved.status == "unknown"
+    assert saved.retry_action != "resubmit"
 
 
 def test_status_without_content_is_retried_by_controller_not_worker(postgres_store):
@@ -237,16 +257,19 @@ def test_openai_retrieve_timeout_returns_to_controller_before_resubmission(
         def __init__(self):
             self.creates = []
             self.retrieves = []
+            self.with_raw_response = self
 
         def create(self, **kwargs):
             self.creates.append(kwargs)
-            return SimpleNamespace(
+            response = SimpleNamespace(
                 id=f"resp-{len(self.creates)}",
                 _request_id="server-debug-id",
                 output_text="bad-json" if len(self.creates) == 1 else '{"review":"ok"}',
                 status="completed",
                 usage=None,
             )
+            return SimpleNamespace(status_code=200, headers={"x-request-id": "server-debug-id"},
+                                   parse=lambda: response)
 
         def retrieve(self, response_id):
             self.retrieves.append(response_id)
@@ -258,8 +281,11 @@ def test_openai_retrieve_timeout_returns_to_controller_before_resubmission(
         side_effect_store=SideEffectStore(postgres_store),
         thread_id="thread",
         run_id="run",
+        admission_gate=ProviderGate(requests_per_minute=1e9,
+            backoff_base_seconds=.00001, backoff_max_seconds=.00001),
     )
     assert client.client.max_retries == 0
+    client.client.close()
     responses = Responses()
     client.client = SimpleNamespace(responses=responses)
     arguments = dict(

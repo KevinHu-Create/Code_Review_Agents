@@ -1,5 +1,7 @@
 from argparse import Namespace
 
+import pytest
+
 from github_ai_review.graph import GitHubAIReviewGraph
 from github_ai_review.workflow_utils import is_bot_user, month_bounds, parse_month_values, safe_repo
 
@@ -78,8 +80,6 @@ def _args(tmp_path, **overrides):  # type: ignore[no-untyped-def]
         "max_readme_chars": 4000,
         "max_patch_chars": 60_000,
         "max_chunk_chars": 12_000,
-        "max_subchunks_per_hunk": 4,
-        "max_file_chunks": 20,
     }
     values.update(overrides)
     return Namespace(**values)
@@ -113,3 +113,73 @@ def test_graph_month_helpers() -> None:
     assert month_bounds("2025-12") == ("2025-12-01", "2026-01-01")
     assert safe_repo("owner/repo") == "owner_repo"
     assert is_bot_user("github-actions[bot]") is True
+
+
+@pytest.mark.parametrize("all_users", [False, True])
+def test_graph_forwards_provider_configuration_to_review_client(tmp_path, monkeypatch, all_users):
+    captured = {}
+    client = object()
+
+    def make_client(**kwargs):
+        captured.update(kwargs)
+        return client
+
+    class FakeReviewNode:
+        def __init__(self, service, args, llm_client):
+            assert llm_client is client
+
+        def run(self):
+            return {"outputs": [], "report": {}, "reports": []}
+
+    monkeypatch.setattr("github_ai_review.graph.OpenAIReviewClient", make_client)
+    monkeypatch.setattr("github_ai_review.graph.UserLLMReviewNode", FakeReviewNode)
+    monkeypatch.setattr("github_ai_review.graph.UserLLMReviewBatchNode", FakeReviewNode)
+    args = _args(
+        tmp_path, review=True, all_users=all_users,
+        llm_provider="nvidia", llm_api_key="nvidia-test-key",
+        llm_base_url="https://integrate.api.nvidia.com/v1",
+        review_model="moonshotai/kimi-k3", llm_reasoning_effort="max",
+        llm_max_output_tokens=16384, llm_timeout_seconds=300,
+        llm_max_concurrency=0, llm_requests_per_minute=40,
+    )
+    result = GitHubAIReviewGraph(FakeService(), args).run()
+    assert result.mode == ("multi_user_llm_review" if all_users else "user_llm_review")
+    assert captured == {
+        "api_key": "nvidia-test-key", "model": "moonshotai/kimi-k3",
+        "provider": "nvidia", "base_url": "https://integrate.api.nvidia.com/v1",
+        "reasoning_effort": "max", "max_output_tokens": 16384,
+        "timeout_seconds": 300, "input_cost_per_1m": 0.0, "output_cost_per_1m": 0.0,
+        "max_concurrency": 0, "requests_per_minute": 40,
+        "backoff_base_seconds": 2, "backoff_max_seconds": 60,
+    }
+
+
+@pytest.mark.parametrize(("provider", "expected_key"), [(None, "sk-test"), ("nvidia", None)])
+def test_graph_legacy_namespaces_preserve_openai_without_cross_provider_key_fallback(
+    tmp_path, monkeypatch, provider, expected_key
+):
+    captured = {}
+
+    def make_client(**kwargs):
+        captured.update(kwargs)
+        return object()
+
+    class FakeReviewNode:
+        def __init__(self, *args):
+            pass
+
+        def run(self):
+            return {"outputs": [], "report": {}}
+
+    monkeypatch.setattr("github_ai_review.graph.OpenAIReviewClient", make_client)
+    monkeypatch.setattr("github_ai_review.graph.UserLLMReviewNode", FakeReviewNode)
+    args = _args(tmp_path, review=True)
+    if provider is not None:
+        args.llm_provider = provider
+    GitHubAIReviewGraph(FakeService(), args).run()
+    assert captured["api_key"] == expected_key
+    assert captured["provider"] == (provider or "openai")
+    assert captured["base_url"] is None
+    assert captured["reasoning_effort"] is None
+    assert captured["max_output_tokens"] is None
+    assert captured["timeout_seconds"] == 300

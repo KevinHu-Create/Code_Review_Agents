@@ -1,0 +1,364 @@
+{
+  "schema_version": "1.0",
+  "evaluation_kind": "fixed_query_tool_retrieval",
+  "dataset_id": "scrapy-development-acl-tools-v1",
+  "snapshots": {
+    "acl_introduction": {
+      "repo_id": "https://github.com/scrapy/scrapy",
+      "source_pr": 6540,
+      "case_id": "case_baeaab68493a",
+      "split": "development",
+      "head_sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+      "base_sha": "bcef96570bae6f1cc4321b1da40e1fe87da75f0c"
+    },
+    "acl_correction": {
+      "repo_id": "https://github.com/scrapy/scrapy",
+      "source_pr": 7614,
+      "case_id": "case_f4c08161c960",
+      "split": "development",
+      "head_sha": "b1b2c53f6eb0be8c5c96966c04e1e85acbf35be1",
+      "base_sha": "af30cfea120a0b0853984bedc350e8dc114bba25"
+    }
+  },
+  "normal_scenarios": [
+    {
+      "scenario_id": "read_image_caller",
+      "snapshot": "acl_introduction",
+      "purpose": "Read reviewed image initialization.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/images.py",
+            "start_line": 120,
+            "end_line": 130,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "read_shared_store_helper",
+      "snapshot": "acl_introduction",
+      "purpose": "Read both settings assignments in the shared storage helper.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/files.py",
+            "start_line": 531,
+            "end_line": 550,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "search_settings_defaults",
+      "snapshot": "acl_introduction",
+      "purpose": "Retrieve image storage defaults from settings.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "search_repository",
+          "arguments": {
+            "query": "IMAGES_STORE_",
+            "path_prefix": "scrapy/settings/default_settings.py",
+            "context_lines": 0,
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "search_documented_contract",
+      "snapshot": "acl_introduction",
+      "purpose": "Retrieve the versioned ACL setting contract and example.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "search_repository",
+          "arguments": {
+            "query": "IMAGES_STORE_S3_ACL",
+            "path_prefix": "docs/topics/media-pipeline.rst",
+            "context_lines": 3,
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "search_correction_tests",
+      "snapshot": "acl_correction",
+      "purpose": "Retrieve the correction snapshot test configuration and assertion.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "search_repository",
+          "arguments": {
+            "query": "IMAGES_STORE_S3_ACL",
+            "path_prefix": "tests/test_pipeline_images.py",
+            "context_lines": 8,
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "define_shared_store_helper",
+      "snapshot": "acl_introduction",
+      "purpose": "Resolve qualified shared helper definition and its settings assignments.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "query_symbol",
+          "arguments": {
+            "symbol": "FilesPipeline._update_stores",
+            "kind": "definitions",
+            "path_prefix": "scrapy/pipelines/files.py",
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "find_store_helper_references",
+      "snapshot": "acl_introduction",
+      "purpose": "Find syntactic references in both image and file pipelines.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "query_symbol",
+          "arguments": {
+            "symbol": "_update_stores",
+            "kind": "references",
+            "path_prefix": "scrapy/pipelines",
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "find_store_helper_calls",
+      "snapshot": "acl_introduction",
+      "purpose": "Find syntactic call sites in both pipelines.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "query_symbol",
+          "arguments": {
+            "symbol": "_update_stores",
+            "kind": "calls",
+            "path_prefix": "scrapy/pipelines",
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "cross_file_acl_evidence",
+      "snapshot": "acl_introduction",
+      "purpose": "Retrieve image caller plus both cross-file configuration assignments.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/images.py",
+            "start_line": 122,
+            "end_line": 125,
+            "revision": "head"
+          }
+        },
+        {
+          "name": "query_symbol",
+          "arguments": {
+            "symbol": "FilesPipeline._update_stores",
+            "kind": "definitions",
+            "path_prefix": "scrapy/pipelines/files.py",
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "compare_introduction_base_head",
+      "snapshot": "acl_introduction",
+      "purpose": "Read image-specific baseline settings and the introduced shared-helper call.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/images.py",
+            "start_line": 110,
+            "end_line": 128,
+            "revision": "base"
+          }
+        },
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/images.py",
+            "start_line": 122,
+            "end_line": 125,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "define_corrected_image_override",
+      "snapshot": "acl_correction",
+      "purpose": "Resolve the newly defined image helper and both image-specific keys.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "query_symbol",
+          "arguments": {
+            "symbol": "ImagesPipeline._update_stores",
+            "kind": "definitions",
+            "path_prefix": "scrapy/pipelines/images.py",
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "compare_correction_base_head",
+      "snapshot": "acl_correction",
+      "purpose": "Compare pre-correction shared-helper caller with the corrected override.",
+      "max_output_chars": 16000,
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/images.py",
+            "start_line": 113,
+            "end_line": 117,
+            "revision": "base"
+          }
+        },
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/images.py",
+            "start_line": 136,
+            "end_line": 148,
+            "revision": "head"
+          }
+        }
+      ]
+    }
+  ],
+  "boundary_scenarios": [
+    {
+      "scenario_id": "unknown_symbol",
+      "snapshot": "acl_introduction",
+      "calls": [
+        {
+          "name": "query_symbol",
+          "arguments": {
+            "symbol": "NoSuchScrapySymbol_23957",
+            "kind": "definitions",
+            "path_prefix": "scrapy",
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ],
+      "max_output_chars": 16000
+    },
+    {
+      "scenario_id": "empty_search",
+      "snapshot": "acl_introduction",
+      "calls": [
+        {
+          "name": "search_repository",
+          "arguments": {
+            "query": "NO_SUCH_SCRAPY_LITERAL_23957",
+            "path_prefix": "scrapy",
+            "context_lines": 3,
+            "max_results": 20,
+            "revision": "head"
+          }
+        }
+      ],
+      "max_output_chars": 16000
+    },
+    {
+      "scenario_id": "truncated_read",
+      "snapshot": "acl_introduction",
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/files.py",
+            "start_line": 1,
+            "end_line": 600,
+            "revision": "head"
+          }
+        }
+      ],
+      "max_output_chars": 2048
+    },
+    {
+      "scenario_id": "illegal_parent_path",
+      "snapshot": "acl_introduction",
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "../private.py",
+            "start_line": 1,
+            "end_line": 5,
+            "revision": "head"
+          }
+        }
+      ],
+      "max_output_chars": 16000
+    },
+    {
+      "scenario_id": "illegal_absolute_path",
+      "snapshot": "acl_introduction",
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "/etc/passwd",
+            "start_line": 1,
+            "end_line": 5,
+            "revision": "head"
+          }
+        }
+      ],
+      "max_output_chars": 16000
+    },
+    {
+      "scenario_id": "unpinned_revision",
+      "snapshot": "acl_introduction",
+      "calls": [
+        {
+          "name": "read_source",
+          "arguments": {
+            "path": "scrapy/pipelines/files.py",
+            "start_line": 531,
+            "end_line": 550,
+            "revision": "b1b2c53f6eb0be8c5c96966c04e1e85acbf35be1"
+          }
+        }
+      ],
+      "max_output_chars": 16000
+    }
+  ]
+}

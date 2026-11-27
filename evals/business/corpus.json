@@ -1,0 +1,4708 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "scrapy-windows-2024-v1",
+  "config_sha256": "e223c790648545462376011f9259fdc1af6f1d6b1d5cf3b80563bc6f00b88f2c",
+  "source_bundle_sha256": "808fe39b0148403848127b1fe9bfe229bd1bfd47bc669b43a368dcd4b6b8f51e",
+  "source_ref_sha": "91d87364637c1b18fd5bb21d1ed3bb356cf9b6fc",
+  "discovery_sha256": "9d27c376197ddd3f5bc9e8364082aea37d22de06c0eb1a93c2660797374bb8b2",
+  "discovery_count": 96,
+  "search_omitted_prs": [
+    6316
+  ],
+  "baseline_commit": "ee51958e19a535605eae86da852f119b0c944c91",
+  "events": [
+    {
+      "id": "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+      "commit": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+      "parent": "ee51958e19a535605eae86da852f119b0c944c91",
+      "integrated_at": "2024-03-01T10:07:38Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Restore brotlipy support (#6261)",
+      "pr": {
+        "number": 6261,
+        "url": "https://github.com/scrapy/scrapy/pull/6261",
+        "author": {
+          "login": "ygalvao",
+          "github_id": 7947014,
+          "identity_status": "known"
+        },
+        "created_at": "2024-02-29T16:43:37Z",
+        "merged_at": "2024-03-01T10:07:38Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Yuri H. Galvao",
+        "email": "yuri@galvao.ca"
+      },
+      "contributors": [
+        {
+          "commit": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+          "name": "Yuri H. Galvao",
+          "email": "yuri@galvao.ca"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/utils/_compression.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "a71004f52ac23cfa053893d4cb481a1c1ba961091d5142189b79d2da09094972"
+    },
+    {
+      "id": "commit-aa1bf6907964f0281264052cabc28197c5d28107",
+      "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+      "parent": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+      "integrated_at": "2024-03-01T11:48:00Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Mark hashlib usages as not intended for security (#6264)",
+      "pr": {
+        "number": 6264,
+        "url": "https://github.com/scrapy/scrapy/pull/6264",
+        "author": {
+          "login": "Gallaecio",
+          "github_id": 705211,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-01T11:02:43Z",
+        "merged_at": "2024-03-01T11:48:00Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        ".bandit.yml",
+        "scrapy/pipelines/files.py",
+        "scrapy/pipelines/images.py",
+        "scrapy/utils/misc.py",
+        "scrapy/utils/request.py"
+      ],
+      "patch_sha256": "b556f6ed84b78234da490205c5b6738ba6803fa417319f32a2f90d2ec51d041b"
+    },
+    {
+      "id": "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8",
+      "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+      "parent": "aa1bf6907964f0281264052cabc28197c5d28107",
+      "integrated_at": "2024-03-01T15:02:03Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Bandit: allow-list lxml usages (#6265)",
+      "pr": {
+        "number": 6265,
+        "url": "https://github.com/scrapy/scrapy/pull/6265",
+        "author": {
+          "login": "Gallaecio",
+          "github_id": 705211,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-01T12:51:06Z",
+        "merged_at": "2024-03-01T15:02:03Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        ".bandit.yml",
+        "scrapy/http/request/form.py",
+        "scrapy/linkextractors/lxmlhtml.py",
+        "scrapy/selector/unified.py",
+        "scrapy/utils/_compression.py",
+        "scrapy/utils/iterators.py",
+        "scrapy/utils/sitemap.py",
+        "scrapy/utils/versions.py"
+      ],
+      "patch_sha256": "bd0ca0c8eafce6b939b45727fc3b5f23b82d0d496db4295d20532185a811a319"
+    },
+    {
+      "id": "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+      "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+      "parent": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+      "integrated_at": "2024-03-06T12:21:08Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Add typing for scrapy/commands (#6268)",
+      "pr": {
+        "number": 6268,
+        "url": "https://github.com/scrapy/scrapy/pull/6268",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-05T19:54:28Z",
+        "merged_at": "2024-03-06T12:21:08Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/commands/__init__.py",
+        "scrapy/commands/bench.py",
+        "scrapy/commands/check.py",
+        "scrapy/commands/crawl.py",
+        "scrapy/commands/edit.py",
+        "scrapy/commands/fetch.py",
+        "scrapy/commands/genspider.py",
+        "scrapy/commands/list.py",
+        "scrapy/commands/parse.py",
+        "scrapy/commands/runspider.py",
+        "scrapy/commands/settings.py",
+        "scrapy/commands/shell.py",
+        "scrapy/commands/startproject.py",
+        "scrapy/commands/version.py",
+        "scrapy/commands/view.py",
+        "scrapy/shell.py",
+        "scrapy/utils/console.py",
+        "scrapy/utils/response.py"
+      ],
+      "patch_sha256": "41a1a56c900f2bb53b836bfe84ce44a513a50e994ab35ffbad14df935ded8bdc"
+    },
+    {
+      "id": "commit-861646fbb36c8491a83e46cb749089210e0733a8",
+      "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+      "parent": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+      "integrated_at": "2024-03-06T14:04:42Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6269 from Laerte/master",
+      "pr": {
+        "number": 6269,
+        "url": "https://github.com/scrapy/scrapy/pull/6269",
+        "author": {
+          "login": "Laerte",
+          "github_id": 5853172,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-06T01:20:27Z",
+        "merged_at": "2024-03-06T14:04:42Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "99f7165c63a8a2dba72090f65ba1093d476d669a",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "7be919138d84ec00feb80a78e13721dff998c10c",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "7f1fbdba3cc6f118cbf11285ed26e488f854aed1",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "532cd2eabd8b280e64a1087c49b8f5eb5f05530f",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "16864ea602ebc3d1a764aaf6c101a5f20ff57bee",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "a52429ae08ec15d70f7f3e2079d32933bb639d6b",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "3421823dce94a693ee86915110d899d8da6f3e9f",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "cab1016bb6f719b15043f65502c63fbaa191df36",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/downloadermiddlewares/httpcompression.py",
+        "scrapy/utils/_compression.py",
+        "tests/requirements.txt",
+        "tests/test_downloadermiddleware_httpcompression.py"
+      ],
+      "patch_sha256": "b1de499a6089c5c9107501e9a1826694f835fddb32b9b4b799c34a01ca2a7319"
+    },
+    {
+      "id": "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+      "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+      "parent": "861646fbb36c8491a83e46cb749089210e0733a8",
+      "integrated_at": "2024-03-08T05:57:03Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Full typing for scrapy/exporters.py. (#6275)",
+      "pr": {
+        "number": 6275,
+        "url": "https://github.com/scrapy/scrapy/pull/6275",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-07T18:05:27Z",
+        "merged_at": "2024-03-08T05:57:03Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/exporters.py",
+        "scrapy/extensions/feedexport.py"
+      ],
+      "patch_sha256": "dd747671df3db9be6c92811bd2b87f7e75bfda97e91cb8b4cfed94fe5cc37242"
+    },
+    {
+      "id": "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+      "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+      "parent": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+      "integrated_at": "2024-03-08T05:59:56Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Full typing for scrapy/extensions, part 1. (#6276)",
+      "pr": {
+        "number": 6276,
+        "url": "https://github.com/scrapy/scrapy/pull/6276",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-07T18:47:33Z",
+        "merged_at": "2024-03-08T05:59:56Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/extensions/closespider.py",
+        "scrapy/extensions/corestats.py",
+        "scrapy/extensions/debug.py",
+        "scrapy/extensions/logstats.py",
+        "scrapy/extensions/memdebug.py",
+        "scrapy/extensions/memusage.py",
+        "scrapy/mail.py",
+        "scrapy/utils/engine.py"
+      ],
+      "patch_sha256": "d35abc75489a434887c2b67ef25dfabf1c83d777b288c6743f1d021aa42ad9ee"
+    },
+    {
+      "id": "commit-6e84648c0717642b069249225857019a87de54b9",
+      "commit": "6e84648c0717642b069249225857019a87de54b9",
+      "parent": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+      "integrated_at": "2024-03-11T09:03:07Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Fix some comments (#6285)",
+      "pr": {
+        "number": 6285,
+        "url": "https://github.com/scrapy/scrapy/pull/6285",
+        "author": {
+          "login": "pengqiseven",
+          "github_id": 134899215,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-09T13:40:33Z",
+        "merged_at": "2024-03-11T09:03:07Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "pengqiseven",
+        "email": "134899215+pengqiseven@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "6e84648c0717642b069249225857019a87de54b9",
+          "name": "pengqiseven",
+          "email": "134899215+pengqiseven@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "sep/sep-018.rst",
+        "tests/test_utils_python.py"
+      ],
+      "patch_sha256": "9f6ac721f3a55fa6f97985958fbeb01b82471fcb7bdd7060043059a8b6ef5ba5"
+    },
+    {
+      "id": "commit-642af407049a5ce8e76b7999c68333670c8c8622",
+      "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+      "parent": "6e84648c0717642b069249225857019a87de54b9",
+      "integrated_at": "2024-03-11T09:09:09Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Full typing for scrapy/extensions, part 2. (#6279)",
+      "pr": {
+        "number": 6279,
+        "url": "https://github.com/scrapy/scrapy/pull/6279",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-08T18:15:57Z",
+        "merged_at": "2024-03-11T09:09:09Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/telnetconsole.rst",
+        "scrapy/extensions/periodic_log.py",
+        "scrapy/extensions/postprocessing.py",
+        "scrapy/extensions/spiderstate.py",
+        "scrapy/extensions/statsmailer.py",
+        "scrapy/extensions/telnet.py",
+        "scrapy/extensions/throttle.py",
+        "scrapy/mail.py",
+        "scrapy/utils/reactor.py"
+      ],
+      "patch_sha256": "54102aa294d1d32f5445f4196ae2992454cb1b3d5f2e9a09e086dac6c1d2b3d4"
+    },
+    {
+      "id": "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876",
+      "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+      "parent": "642af407049a5ce8e76b7999c68333670c8c8622",
+      "integrated_at": "2024-03-12T08:44:29Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Allow disabling the AutoThrottle extension for a given slot (#6246)",
+      "pr": {
+        "number": 6246,
+        "url": "https://github.com/scrapy/scrapy/pull/6246",
+        "author": {
+          "login": "Gallaecio",
+          "github_id": 705211,
+          "identity_status": "known"
+        },
+        "created_at": "2024-02-26T14:34:24Z",
+        "merged_at": "2024-03-12T08:44:29Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/autothrottle.rst",
+        "docs/topics/settings.rst",
+        "scrapy/core/downloader/__init__.py",
+        "scrapy/extensions/throttle.py",
+        "tests/test_core_downloader.py",
+        "tests/test_downloaderslotssettings.py",
+        "tests/test_extension_throttle.py"
+      ],
+      "patch_sha256": "7873aa654fa91eeced851debc44bbf4194de4ce19f818d82bf35997ff7359a44"
+    },
+    {
+      "id": "commit-95a70d3fa0814b30aaaa59114e09ef87ad89bed7",
+      "commit": "95a70d3fa0814b30aaaa59114e09ef87ad89bed7",
+      "parent": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+      "integrated_at": "2024-03-12T09:17:10Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6290 from Gallaecio/fix-skips",
+      "pr": {
+        "number": 6290,
+        "url": "https://github.com/scrapy/scrapy/pull/6290",
+        "author": {
+          "login": "Gallaecio",
+          "github_id": 705211,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-11T22:27:33Z",
+        "merged_at": "2024-03-12T09:17:10Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "e72de11f55dc5f37d449385f20d2ce4c504914d2",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        },
+        {
+          "commit": "188d9a8bb363ab3ff37dbb6020354afbc72ec02d",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        },
+        {
+          "commit": "ab5ea32ffd9cbea22d0fb10ece5258cea207dd61",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        "tests/test_commands.py"
+      ],
+      "patch_sha256": "7ad6cd05dba0e74bf2d3fb436a692ef20ef3d6460e238dad5d00e5c5ea9de55d"
+    },
+    {
+      "id": "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5",
+      "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+      "parent": "95a70d3fa0814b30aaaa59114e09ef87ad89bed7",
+      "integrated_at": "2024-03-13T06:22:48Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Remove tests/requirements.txt and refactor extra deps (#6272)",
+      "pr": {
+        "number": 6272,
+        "url": "https://github.com/scrapy/scrapy/pull/6272",
+        "author": {
+          "login": "lucas-belo",
+          "github_id": 144740771,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-06T14:06:42Z",
+        "merged_at": "2024-03-13T06:22:48Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Lucas Belo",
+        "email": "144740771+lucas-belo@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+          "name": "Lucas Belo",
+          "email": "144740771+lucas-belo@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "conftest.py",
+        "tests/requirements.txt",
+        "tox.ini"
+      ],
+      "patch_sha256": "37f52fef3e3ee34c42b96167c5a5cf6420a46b78a58bab6f4db2f5ae6530fc4f"
+    },
+    {
+      "id": "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117",
+      "commit": "7255dfd41fd2568b76d561825984f5cbb4d4b117",
+      "parent": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+      "integrated_at": "2024-03-14T10:28:19Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6231 from elramen/check_command_tests",
+      "pr": {
+        "number": 6231,
+        "url": "https://github.com/scrapy/scrapy/pull/6231",
+        "author": {
+          "login": "elramen",
+          "github_id": 158566966,
+          "identity_status": "known"
+        },
+        "created_at": "2024-02-20T19:34:31Z",
+        "merged_at": "2024-03-14T10:28:19Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "f096f17fa4ac1307fa1c81ae082bb52e9f86653a",
+          "name": "Elias Ram",
+          "email": "eliasram@kth.se"
+        }
+      ],
+      "changed_paths": [
+        "tests/test_command_check.py"
+      ],
+      "patch_sha256": "3212d6927d6cdb472268c26a3ea67d3f606025b5440235adaa833b4a711a5902"
+    },
+    {
+      "id": "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576",
+      "commit": "02b97f98e74a994ad3e4d74e7ed55207e508a576",
+      "parent": "7255dfd41fd2568b76d561825984f5cbb4d4b117",
+      "integrated_at": "2024-03-14T13:20:14Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6242 from cankupeli/master",
+      "pr": {
+        "number": 6242,
+        "url": "https://github.com/scrapy/scrapy/pull/6242",
+        "author": {
+          "login": "cankupeli",
+          "github_id": 74938876,
+          "identity_status": "known"
+        },
+        "created_at": "2024-02-21T22:54:24Z",
+        "merged_at": "2024-03-14T13:20:14Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "8d917c0b55cbeebd284f7446ccc0f90af60729ac",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "c513e7d6e58efc99c5dfc8ad135dc23df528c5fd",
+          "name": "Can Kupeli",
+          "email": "cankupeli101@hotmail.com"
+        }
+      ],
+      "changed_paths": [
+        "tests/test_command_check.py"
+      ],
+      "patch_sha256": "45a964668cf53702f5ba77e6d97a1466429caf1a31f592286eaef5780383ee30"
+    },
+    {
+      "id": "commit-f7bf3f726e3f19bf68b5e7e460f116850896eb42",
+      "commit": "f7bf3f726e3f19bf68b5e7e460f116850896eb42",
+      "parent": "02b97f98e74a994ad3e4d74e7ed55207e508a576",
+      "integrated_at": "2024-04-01T13:37:23Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "modified string's concat to f-strings (#6296)",
+      "pr": {
+        "number": 6296,
+        "url": "https://github.com/scrapy/scrapy/pull/6296",
+        "author": {
+          "login": "igeni",
+          "github_id": 5280697,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-22T18:17:07Z",
+        "merged_at": "2024-04-01T13:37:23Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "igeni",
+        "email": "kublin@it8.ru"
+      },
+      "contributors": [
+        {
+          "commit": "f7bf3f726e3f19bf68b5e7e460f116850896eb42",
+          "name": "igeni",
+          "email": "kublin@it8.ru"
+        }
+      ],
+      "changed_paths": [
+        "tests/test_selector.py"
+      ],
+      "patch_sha256": "7777ac82f509eb0b9703efc98c510abdf74171f0ff142a565583595e0d6c41d7"
+    },
+    {
+      "id": "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db",
+      "commit": "5d31e89262a2db8baa2911fa955ca4ef87a5b6db",
+      "parent": "f7bf3f726e3f19bf68b5e7e460f116850896eb42",
+      "integrated_at": "2024-04-05T08:49:11Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6298 from lorenzoverardo/bug-6292/robots.txt-non-UTF-8",
+      "pr": {
+        "number": 6298,
+        "url": "https://github.com/scrapy/scrapy/pull/6298",
+        "author": {
+          "login": "lorenzoverardo",
+          "github_id": 65782244,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-26T19:41:41Z",
+        "merged_at": "2024-04-05T08:49:11Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "7b37dcd80d3783d3a21ff524e572019ff2b9e0ed",
+          "name": "Lorenzo Verardo",
+          "email": "lorenzo.verardo@outlook.it"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/robotstxt.py",
+        "tests/test_robotstxt_interface.py"
+      ],
+      "patch_sha256": "eda53242cd27164c6ec4a419ae3f408433b88b375c7d3bd60bc9e31a715cf277"
+    },
+    {
+      "id": "commit-48c5a8c98f545e35708a580e724d0b8e1ada5e6e",
+      "commit": "48c5a8c98f545e35708a580e724d0b8e1ada5e6e",
+      "parent": "5d31e89262a2db8baa2911fa955ca4ef87a5b6db",
+      "integrated_at": "2024-04-08T09:47:54Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Fix WrappedRequest.get_header raising TypeError if default is None (#6310)",
+      "pr": {
+        "number": 6310,
+        "url": "https://github.com/scrapy/scrapy/pull/6310",
+        "author": {
+          "login": "VMRuiz",
+          "github_id": 5072090,
+          "identity_status": "known"
+        },
+        "created_at": "2024-04-08T07:01:37Z",
+        "merged_at": "2024-04-08T09:47:54Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Víctor Ruiz",
+        "email": "victorruiz@zyte.com"
+      },
+      "contributors": [
+        {
+          "commit": "48c5a8c98f545e35708a580e724d0b8e1ada5e6e",
+          "name": "Víctor Ruiz",
+          "email": "victorruiz@zyte.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/http/cookies.py",
+        "tests/test_http_cookies.py"
+      ],
+      "patch_sha256": "a7f3f144b99c90a86eac3e87e4d548faea2dc2522844bfa41ae9c8786e061e67"
+    },
+    {
+      "id": "commit-1d11ea3a54607b436f9a88f07911902a4882f0e8",
+      "commit": "1d11ea3a54607b436f9a88f07911902a4882f0e8",
+      "parent": "48c5a8c98f545e35708a580e724d0b8e1ada5e6e",
+      "integrated_at": "2024-04-11T10:19:32Z",
+      "timestamp_basis": "git_committer_time_proxy",
+      "subject": "Update practices.rst",
+      "pr": null,
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "1d11ea3a54607b436f9a88f07911902a4882f0e8",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/practices.rst"
+      ],
+      "patch_sha256": "d442bb645afcccc5761c5338569f1081652eeced9d16e376fec0d34466b84286"
+    },
+    {
+      "id": "commit-5f67c01d1d2cc8a0104361b0323d755e22ed93dc",
+      "commit": "5f67c01d1d2cc8a0104361b0323d755e22ed93dc",
+      "parent": "1d11ea3a54607b436f9a88f07911902a4882f0e8",
+      "integrated_at": "2024-04-17T08:56:26Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "chore: fix some typos in comments (#6317)",
+      "pr": {
+        "number": 6317,
+        "url": "https://github.com/scrapy/scrapy/pull/6317",
+        "author": {
+          "login": "TechVest",
+          "github_id": 166724172,
+          "identity_status": "known"
+        },
+        "created_at": "2024-04-17T06:31:37Z",
+        "merged_at": "2024-04-17T08:56:26Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "TechVest",
+        "email": "166724172+TechVest@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "5f67c01d1d2cc8a0104361b0323d755e22ed93dc",
+          "name": "TechVest",
+          "email": "166724172+TechVest@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        ".git-blame-ignore-revs",
+        "docs/topics/broad-crawls.rst"
+      ],
+      "patch_sha256": "264ff49455c69af5b36305300c4378b36b5548cd6b6e21c62f4c9f3d093a36ec"
+    },
+    {
+      "id": "commit-b1fe97dc6c8509d58b29c61cf7801eeee1b409a9",
+      "commit": "b1fe97dc6c8509d58b29c61cf7801eeee1b409a9",
+      "parent": "5f67c01d1d2cc8a0104361b0323d755e22ed93dc",
+      "integrated_at": "2024-04-17T11:14:58Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Fix test expectations (#6316)",
+      "pr": {
+        "number": 6316,
+        "url": "https://github.com/scrapy/scrapy/pull/6316",
+        "author": {
+          "login": "ghost",
+          "github_id": 10137,
+          "identity_status": "unresolved_deleted_account"
+        },
+        "created_at": "2024-04-17T06:18:33Z",
+        "merged_at": "2024-04-17T11:14:58Z",
+        "mapping_basis": "github_merge_sha"
+      },
+      "commit_author": {
+        "name": "kokobhara",
+        "email": "146670393+kokobhara@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "b1fe97dc6c8509d58b29c61cf7801eeee1b409a9",
+          "name": "kokobhara",
+          "email": "146670393+kokobhara@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "tests/test_utils_python.py"
+      ],
+      "patch_sha256": "30966fd25535cb15e5bc703e308525bd91faabdda6545d5304bf979948addfdb"
+    },
+    {
+      "id": "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+      "commit": "a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+      "parent": "b1fe97dc6c8509d58b29c61cf7801eeee1b409a9",
+      "integrated_at": "2024-04-19T14:57:11Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6221 from jxlil/fix/LxmlLinkExtractor",
+      "pr": {
+        "number": 6221,
+        "url": "https://github.com/scrapy/scrapy/pull/6221",
+        "author": {
+          "login": "jxlil",
+          "github_id": 61639983,
+          "identity_status": "known"
+        },
+        "created_at": "2024-02-14T18:33:42Z",
+        "merged_at": "2024-04-19T14:57:11Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "5e51417a485f296354e9639f85fb0b51a4a3e533",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        },
+        {
+          "commit": "bccb4cf18ba38c8bf09d61d19e0ffabaf15554b1",
+          "name": "Jalil SA",
+          "email": "61639983+jxlil@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/linkextractors/lxmlhtml.py",
+        "tests/test_linkextractors.py"
+      ],
+      "patch_sha256": "d6048bb9166d94d2e22b24529f5dda9dadc8661cca31163f6b1fa17d01e53b8a"
+    },
+    {
+      "id": "commit-a166e9739962ec7cca8a655e5f20a18a1bce7d14",
+      "commit": "a166e9739962ec7cca8a655e5f20a18a1bce7d14",
+      "parent": "a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+      "integrated_at": "2024-04-29T07:39:22Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Remove the auto-generated copyright years from the docs footer. (#6322)",
+      "pr": {
+        "number": 6322,
+        "url": "https://github.com/scrapy/scrapy/pull/6322",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-04-27T15:20:17Z",
+        "merged_at": "2024-04-29T07:39:22Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "a166e9739962ec7cca8a655e5f20a18a1bce7d14",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "docs/conf.py"
+      ],
+      "patch_sha256": "8e5045845335ff25919f14332d69df1f65f85105108816343e9bfe50317d641c"
+    },
+    {
+      "id": "commit-57acad3c38602f4399c307c2c002f9eddde97cbc",
+      "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+      "parent": "a166e9739962ec7cca8a655e5f20a18a1bce7d14",
+      "integrated_at": "2024-04-29T07:43:46Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Full typing for scrapy/extensions, part 3. (#6325)",
+      "pr": {
+        "number": 6325,
+        "url": "https://github.com/scrapy/scrapy/pull/6325",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-04-28T17:16:41Z",
+        "merged_at": "2024-04-29T07:43:46Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/extensions/feedexport.py",
+        "scrapy/extensions/httpcache.py",
+        "scrapy/extensions/postprocessing.py",
+        "scrapy/utils/iterators.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "233eb5d879e2555fe1ecb8504fb7207b70502faa9053ecdc29b85edf8f2bbb33"
+    },
+    {
+      "id": "commit-d7da298e0637d105dcec379f6cbb3196e752ae72",
+      "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+      "parent": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+      "integrated_at": "2024-04-29T14:14:59Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Typing for build_from_*. (#6326)",
+      "pr": {
+        "number": 6326,
+        "url": "https://github.com/scrapy/scrapy/pull/6326",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-04-29T07:49:14Z",
+        "merged_at": "2024-04-29T14:14:59Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/core/engine.py",
+        "scrapy/core/scheduler.py",
+        "scrapy/crawler.py",
+        "scrapy/utils/misc.py"
+      ],
+      "patch_sha256": "1495dcc25dc89fefa6d45584c9d166124cfc363e164436d9bd40823abf39493a"
+    },
+    {
+      "id": "commit-aa025d7eacb461ccb0c724584532d402bb400bd1",
+      "commit": "aa025d7eacb461ccb0c724584532d402bb400bd1",
+      "parent": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+      "integrated_at": "2024-05-06T09:29:35Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Indicate that Selector.type can be json (#6334)",
+      "pr": {
+        "number": 6334,
+        "url": "https://github.com/scrapy/scrapy/pull/6334",
+        "author": {
+          "login": "kumar-sanchay",
+          "github_id": 51812506,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-04T15:25:15Z",
+        "merged_at": "2024-05-06T09:29:35Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Sanchay Kumar",
+        "email": "51812506+kumar-sanchay@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "aa025d7eacb461ccb0c724584532d402bb400bd1",
+          "name": "Sanchay Kumar",
+          "email": "51812506+kumar-sanchay@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/selector/unified.py"
+      ],
+      "patch_sha256": "4260bb9661dba07bd94b8638ae40bfa32befe37a83b6e88566a34477008dc089"
+    },
+    {
+      "id": "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8",
+      "commit": "07e31b9c93a0c05c9da531729c7f1578ff40c3f8",
+      "parent": "aa025d7eacb461ccb0c724584532d402bb400bd1",
+      "integrated_at": "2024-05-06T09:56:35Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6336 from wRAR/typing-cookies",
+      "pr": {
+        "number": 6336,
+        "url": "https://github.com/scrapy/scrapy/pull/6336",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-05T17:33:33Z",
+        "merged_at": "2024-05-06T09:56:35Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "8a08283580176049cb539423795830b9faea91a9",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/http/cookies.py",
+        "scrapy/http/response/text.py"
+      ],
+      "patch_sha256": "ad2c72e103e99fc56eca181f89353cd69cbbfbe8b1603f3a7a4b0d74fc68e2bc"
+    },
+    {
+      "id": "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+      "commit": "8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+      "parent": "07e31b9c93a0c05c9da531729c7f1578ff40c3f8",
+      "integrated_at": "2024-05-06T10:02:03Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6337 from wRAR/typing-linkextractors",
+      "pr": {
+        "number": 6337,
+        "url": "https://github.com/scrapy/scrapy/pull/6337",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-05T17:53:12Z",
+        "merged_at": "2024-05-06T10:02:03Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "40e4a5960477299e36a0f7363db4a3c03576f64e",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "c76dfc383f34514a5a2841d2e32ac4e0c8c751a3",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/commands/bench.py",
+        "scrapy/linkextractors/__init__.py",
+        "scrapy/linkextractors/lxmlhtml.py"
+      ],
+      "patch_sha256": "15d9907ad912c3359961f3de0e987c0089c5bbcb8d3a0ff80dcbe031a82195d2"
+    },
+    {
+      "id": "commit-d338982580b54404b609cd09eea8425fe3bce5d0",
+      "commit": "d338982580b54404b609cd09eea8425fe3bce5d0",
+      "parent": "8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+      "integrated_at": "2024-05-06T10:02:10Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6335 from wRAR/typing-self",
+      "pr": {
+        "number": 6335,
+        "url": "https://github.com/scrapy/scrapy/pull/6335",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-05T17:06:03Z",
+        "merged_at": "2024-05-06T10:02:10Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "4b47a5dc32232431494b38f3a1d9ddb3dbaa6247",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "1f394306e14ccab9d14ffb9adc64a7c5c08d9af6",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        ".coveragerc",
+        "scrapy/core/downloader/contextfactory.py",
+        "scrapy/core/downloader/handlers/ftp.py",
+        "scrapy/core/downloader/handlers/http10.py",
+        "scrapy/core/downloader/handlers/http11.py",
+        "scrapy/core/downloader/handlers/http2.py",
+        "scrapy/core/downloader/handlers/s3.py",
+        "scrapy/http/request/__init__.py",
+        "scrapy/pipelines/files.py",
+        "scrapy/pipelines/images.py",
+        "scrapy/pipelines/media.py",
+        "scrapy/spiders/crawl.py",
+        "scrapy/spiders/sitemap.py",
+        "scrapy/utils/request.py"
+      ],
+      "patch_sha256": "05a1fbf849998e94ddd9b9300226fcc24647bb773fed2b27fc35ea3b06990eb5"
+    },
+    {
+      "id": "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+      "commit": "563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+      "parent": "d338982580b54404b609cd09eea8425fe3bce5d0",
+      "integrated_at": "2024-05-06T10:04:16Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6333 from wRAR/typing-scrapy",
+      "pr": {
+        "number": 6333,
+        "url": "https://github.com/scrapy/scrapy/pull/6333",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-04T09:03:06Z",
+        "merged_at": "2024-05-06T10:04:16Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "2cba7896d26dda51ff2e598300363531ebd328b8",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "bd0d4cee885744c7ea38185ec42f0137e7632b79",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "203fa9667fb69f6251c0a44b14cf0450ce769a32",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "5f7fd2a653407da3eb3e53c853209d9bfb6b275f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "b749db92e5b15c974b0d77280c22b63000ad4263",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "ad35ffdb0da052d0df194ce5dc1ba7e8d823190f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "21fa0761818c158ae9fc35b49ea8d2300f0fa510",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "0c8e21b8acfcac2d6d057f3c67b2252d0fa660e3",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "38020e0b0481d2b15792757669272d6d3bf4b14f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "08a265b6ff9bc47774173238b06715154b39e534",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "fc1a83e7c42dc5142eb9190fdca887385254a7a6",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "9eea22fb0ca99193b7f38f9f9398b278d64ea977",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/cmdline.py",
+        "scrapy/core/downloader/__init__.py",
+        "scrapy/core/scheduler.py",
+        "scrapy/extension.py",
+        "scrapy/item.py",
+        "scrapy/mail.py",
+        "scrapy/pqueues.py",
+        "scrapy/resolver.py",
+        "scrapy/robotstxt.py",
+        "scrapy/squeues.py"
+      ],
+      "patch_sha256": "aca400ec5e952a46f37822ba4b9199e05c5425cec855330942d775930e93403a"
+    },
+    {
+      "id": "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+      "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+      "parent": "563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+      "integrated_at": "2024-05-07T08:24:25Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6341 from wRAR/typing-downloader",
+      "pr": {
+        "number": 6341,
+        "url": "https://github.com/scrapy/scrapy/pull/6341",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-06T17:31:16Z",
+        "merged_at": "2024-05-07T08:24:25Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "a828da98c3834ae70a1258278890485803ac7a5c",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "045387e07faba4a18ecff919457d69938e89b710",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "af3e38ab1f3dc7095ae27f572cbde0ea652d7664",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "e8e13ebb78dd1d2db425b285335f31dba7c1fd39",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "ec4d40702227f5486c184de9439da4896121a33b",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "c4d2748ff572adad8150f1bc09b2d52e61d9dfc8",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/core/downloader/contextfactory.py",
+        "scrapy/core/downloader/handlers/file.py",
+        "scrapy/core/downloader/handlers/ftp.py",
+        "scrapy/core/downloader/handlers/http10.py",
+        "scrapy/core/downloader/handlers/http11.py",
+        "scrapy/core/downloader/handlers/http2.py",
+        "scrapy/core/downloader/handlers/s3.py"
+      ],
+      "patch_sha256": "41a2ff7c2b90e784cb70eaf8399eeb3662e98e96b60eccfa02a6529c2dd892bf"
+    },
+    {
+      "id": "commit-4300a1d240c7c2c21a4ef0c1c60c3d844493e516",
+      "commit": "4300a1d240c7c2c21a4ef0c1c60c3d844493e516",
+      "parent": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+      "integrated_at": "2024-05-08T04:46:29Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6344 from wRAR/fix-twinecheck",
+      "pr": {
+        "number": 6344,
+        "url": "https://github.com/scrapy/scrapy/pull/6344",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-07T19:42:27Z",
+        "merged_at": "2024-05-08T04:46:29Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "6bbfb537f9f1ba5dd1c51fc860022adb1d326117",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "MANIFEST.in"
+      ],
+      "patch_sha256": "a91f8d25abd8b08a21da1d725fd2a312c85617a3698c1f2db8ae508e7701aea3"
+    },
+    {
+      "id": "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc",
+      "commit": "10a843ac1d7105d1503ab367e3113da20a2d36fc",
+      "parent": "4300a1d240c7c2c21a4ef0c1c60c3d844493e516",
+      "integrated_at": "2024-05-10T07:47:40Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6347 from aisha-partha/master",
+      "pr": {
+        "number": 6347,
+        "url": "https://github.com/scrapy/scrapy/pull/6347",
+        "author": {
+          "login": "aisha-partha",
+          "github_id": 153170327,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-08T16:39:49Z",
+        "merged_at": "2024-05-10T07:47:40Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "fe163d98ea81b4aff82bb9b194c4b0268c44f1db",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        },
+        {
+          "commit": "2e13a9b8e19ae1c0f595435d7d3ce096c3b29ced",
+          "name": "aisha-partha",
+          "email": "153170327+aisha-partha@users.noreply.github.com"
+        },
+        {
+          "commit": "3590a1f66b30edfc836b95bbd0a3611eee9371e2",
+          "name": "aisha-partha",
+          "email": "153170327+aisha-partha@users.noreply.github.com"
+        },
+        {
+          "commit": "180bc9bad7aceb3a9e10c1411212914bc32fb721",
+          "name": "aisha-partha",
+          "email": "153170327+aisha-partha@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/downloader-middleware.rst",
+        "scrapy/settings/default_settings.py",
+        "tests/test_downloadermiddleware_redirect.py"
+      ],
+      "patch_sha256": "88a79f20abc74bf154fc337da31951226521b7a3a63850d6b14cd7cbbd649050"
+    },
+    {
+      "id": "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06",
+      "commit": "ae7bb849f50af0b91eea4f022d93ad201e545c06",
+      "parent": "10a843ac1d7105d1503ab367e3113da20a2d36fc",
+      "integrated_at": "2024-05-10T09:43:49Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Make certain args of ScrapyAgent and TunnelingAgent required (#6349)",
+      "pr": {
+        "number": 6349,
+        "url": "https://github.com/scrapy/scrapy/pull/6349",
+        "author": {
+          "login": "kumar-sanchay",
+          "github_id": 51812506,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-08T18:52:24Z",
+        "merged_at": "2024-05-10T09:43:49Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Sanchay Kumar",
+        "email": "51812506+kumar-sanchay@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "ae7bb849f50af0b91eea4f022d93ad201e545c06",
+          "name": "Sanchay Kumar",
+          "email": "51812506+kumar-sanchay@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/core/downloader/handlers/http11.py"
+      ],
+      "patch_sha256": "d34e834ec4e127ac746c5c85d0f55e43463184f5e3c4187c687bd7cdeb5313a0"
+    },
+    {
+      "id": "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+      "commit": "c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+      "parent": "ae7bb849f50af0b91eea4f022d93ad201e545c06",
+      "integrated_at": "2024-05-10T12:26:46Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Add Downloader.get_slot_key() without a spider parameter (#6352)",
+      "pr": {
+        "number": 6352,
+        "url": "https://github.com/scrapy/scrapy/pull/6352",
+        "author": {
+          "login": "kumar-sanchay",
+          "github_id": 51812506,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-09T18:52:31Z",
+        "merged_at": "2024-05-10T12:26:46Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Sanchay Kumar",
+        "email": "51812506+kumar-sanchay@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+          "name": "Sanchay Kumar",
+          "email": "51812506+kumar-sanchay@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "docs/news.rst",
+        "scrapy/core/downloader/__init__.py",
+        "scrapy/pqueues.py",
+        "tests/test_scheduler.py"
+      ],
+      "patch_sha256": "2d5ec19d21a97a1c9884f7a832cbccd8f5cee81f8565d6b36dcf8108a79327ef"
+    },
+    {
+      "id": "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b",
+      "commit": "93f06285309bd46e96fd147bf41e564c94b5bf2b",
+      "parent": "c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+      "integrated_at": "2024-05-13T09:55:45Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Improve typing for Spider.parse(). (#6274)",
+      "pr": {
+        "number": 6274,
+        "url": "https://github.com/scrapy/scrapy/pull/6274",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-03-06T19:01:30Z",
+        "merged_at": "2024-05-13T09:55:45Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "93f06285309bd46e96fd147bf41e564c94b5bf2b",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        ".github/workflows/checks.yml",
+        "scrapy/commands/bench.py",
+        "scrapy/spiders/__init__.py",
+        "tests_typing/test_spiders.mypy-testing",
+        "tox.ini"
+      ],
+      "patch_sha256": "6f7e10b9d2b5e6eb59a1b7be8f10adec2e142b37e3eca6a15ec388abc6225ab8"
+    },
+    {
+      "id": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+      "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+      "parent": "93f06285309bd46e96fd147bf41e564c94b5bf2b",
+      "integrated_at": "2024-05-13T10:01:52Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Use ParamSpec for callables. (#6353)",
+      "pr": {
+        "number": 6353,
+        "url": "https://github.com/scrapy/scrapy/pull/6353",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-11T19:22:52Z",
+        "merged_at": "2024-05-13T10:01:52Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/cmdline.py",
+        "scrapy/core/downloader/handlers/ftp.py",
+        "scrapy/core/engine.py",
+        "scrapy/core/scraper.py",
+        "scrapy/core/spidermw.py",
+        "scrapy/mail.py",
+        "scrapy/pipelines/files.py",
+        "scrapy/pipelines/media.py",
+        "scrapy/shell.py",
+        "scrapy/utils/decorators.py",
+        "scrapy/utils/defer.py",
+        "scrapy/utils/python.py",
+        "scrapy/utils/reactor.py"
+      ],
+      "patch_sha256": "f0daac339442b8f552c24719a272cabe9c9f1043aad86fa2f4e42d8f9190ee56"
+    },
+    {
+      "id": "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af",
+      "commit": "b8e333c8ce78c195e265fa453e7bc0b11c5ca4af",
+      "parent": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+      "integrated_at": "2024-05-13T10:07:51Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Full typing for scrapy/spiders. (#6356)",
+      "pr": {
+        "number": 6356,
+        "url": "https://github.com/scrapy/scrapy/pull/6356",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-12T13:02:28Z",
+        "merged_at": "2024-05-13T10:07:51Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "b8e333c8ce78c195e265fa453e7bc0b11c5ca4af",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/spiders/__init__.py",
+        "scrapy/spiders/crawl.py",
+        "scrapy/spiders/feed.py",
+        "scrapy/spiders/init.py",
+        "scrapy/spiders/sitemap.py",
+        "scrapy/utils/sitemap.py"
+      ],
+      "patch_sha256": "9d31fdd0864df2fd34f279c692fe0e13e64752d2c3042b9798cb77766b77ce16"
+    },
+    {
+      "id": "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+      "commit": "b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+      "parent": "b8e333c8ce78c195e265fa453e7bc0b11c5ca4af",
+      "integrated_at": "2024-05-13T12:33:24Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Add SpiderLoggerAdapter, change Spider.logger to return SpiderLoggerAdapter (#6324)",
+      "pr": {
+        "number": 6324,
+        "url": "https://github.com/scrapy/scrapy/pull/6324",
+        "author": {
+          "login": "bloodforcream",
+          "github_id": 51474632,
+          "identity_status": "known"
+        },
+        "created_at": "2024-04-27T16:58:30Z",
+        "merged_at": "2024-05-13T12:33:24Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Bagaudin Magomedov",
+        "email": "51474632+bloodforcream@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+          "name": "Bagaudin Magomedov",
+          "email": "51474632+bloodforcream@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/spiders/__init__.py",
+        "scrapy/utils/log.py",
+        "tests/spiders.py",
+        "tests/test_utils_log.py"
+      ],
+      "patch_sha256": "733684859e63a38c638c5a5d53b955669afeea48f11dc871c7071e0ac3c851cf"
+    },
+    {
+      "id": "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+      "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+      "parent": "b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+      "integrated_at": "2024-05-14T16:54:12Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge 2.11.2 changes (#6363)",
+      "pr": {
+        "number": 6363,
+        "url": "https://github.com/scrapy/scrapy/pull/6363",
+        "author": {
+          "login": "Gallaecio",
+          "github_id": 705211,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-14T14:05:35Z",
+        "merged_at": "2024-05-14T16:54:12Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        ".bumpversion.cfg",
+        "docs/faq.rst",
+        "docs/news.rst",
+        "docs/topics/benchmarking.rst",
+        "docs/topics/downloader-middleware.rst",
+        "docs/topics/settings.rst",
+        "docs/topics/signals.rst",
+        "docs/topics/spider-middleware.rst",
+        "docs/topics/spiders.rst",
+        "scrapy/VERSION",
+        "scrapy/core/engine.py",
+        "scrapy/downloadermiddlewares/httpproxy.py",
+        "scrapy/downloadermiddlewares/offsite.py",
+        "scrapy/downloadermiddlewares/redirect.py",
+        "scrapy/settings/default_settings.py",
+        "scrapy/spidermiddlewares/offsite.py",
+        "scrapy/utils/python.py",
+        "tests/test_downloadermiddleware.py",
+        "tests/test_downloadermiddleware_offsite.py",
+        "tests/test_downloadermiddleware_redirect.py",
+        "tests/test_engine.py",
+        "tests/test_utils_project.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "6fe96a79afb486b01d1cbf4e6ab6ed7f03ce944b8b07a0f252f11cfec544e0d1"
+    },
+    {
+      "id": "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e",
+      "commit": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+      "parent": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+      "integrated_at": "2024-05-15T09:48:43Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Allow user-defined secure cookies (#6357)",
+      "pr": {
+        "number": 6357,
+        "url": "https://github.com/scrapy/scrapy/pull/6357",
+        "author": {
+          "login": "Gallaecio",
+          "github_id": 705211,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-13T11:46:29Z",
+        "merged_at": "2024-05-15T09:48:43Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/request-response.rst",
+        "scrapy/downloadermiddlewares/cookies.py",
+        "scrapy/utils/_compression.py",
+        "tests/test_downloadermiddleware_cookies.py"
+      ],
+      "patch_sha256": "d6ac1bded1e5f52bac8a0e86457938d28c6e0228f5e241948cd1162693c37315"
+    },
+    {
+      "id": "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29",
+      "commit": "631fc65fadb874629787ae5f7fdd876b9ec96a29",
+      "parent": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+      "integrated_at": "2024-05-16T14:42:09Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Update expectations of cookies after redirects. (#6367)",
+      "pr": {
+        "number": 6367,
+        "url": "https://github.com/scrapy/scrapy/pull/6367",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-16T13:36:14Z",
+        "merged_at": "2024-05-16T14:42:09Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "631fc65fadb874629787ae5f7fdd876b9ec96a29",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "tests/test_downloadermiddleware_cookies.py"
+      ],
+      "patch_sha256": "a925e0d0e43d4896c75770704cf3a9c62804812a84b2e28a36a585b27431b888"
+    },
+    {
+      "id": "commit-f9a98603066240bcb7065f3058018b8cb068a656",
+      "commit": "f9a98603066240bcb7065f3058018b8cb068a656",
+      "parent": "631fc65fadb874629787ae5f7fdd876b9ec96a29",
+      "integrated_at": "2024-05-27T10:36:34Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6374 from Laerte/master",
+      "pr": {
+        "number": 6374,
+        "url": "https://github.com/scrapy/scrapy/pull/6374",
+        "author": {
+          "login": "Laerte",
+          "github_id": 5853172,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-22T10:51:11Z",
+        "merged_at": "2024-05-27T10:36:34Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "6cd085785028d97393f26e6fee22e6c03e5c90a8",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "2facdd4fb08ec3edaf1752047dd86d5b565621a1",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "62c89aaf056687091235bb846ac565f7c801c359",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "8ec67ca230a69effb2e0442fb2a6c06cd6c92adf",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "17e623cf0cfb5c695c43ceb069026d44cb28ca21",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "9d5a0d287b69a69fe34cbe3130438fb36f1f3441",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "e143dc795228424fa98cb40e17b9993617ae61ae",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "3f66b66e3f645393dbb263a1ec7ab04bdabd74b4",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "dc6a495fee41949d50178b9e46d6f41e83425ca2",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "8210fae25a9d812447df617155001b9861e0d834",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "e676cd3ce0d488f56498b766912725066bcee4d9",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        ".flake8",
+        "docs/topics/practices.rst",
+        "scrapy/crawler.py",
+        "tests/CrawlerRunner/change_reactor.py",
+        "tests/test_crawler.py"
+      ],
+      "patch_sha256": "9aa74cf545152167b1b8c6e3149241ecee5bb643c57b304e9aa5380bf326b4e9"
+    },
+    {
+      "id": "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+      "commit": "9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+      "parent": "f9a98603066240bcb7065f3058018b8cb068a656",
+      "integrated_at": "2024-05-28T08:27:49Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Install typing stubs for boto3 and botocore. (#6370)",
+      "pr": {
+        "number": 6370,
+        "url": "https://github.com/scrapy/scrapy/pull/6370",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-18T21:29:10Z",
+        "merged_at": "2024-05-28T08:27:49Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/core/downloader/handlers/s3.py",
+        "scrapy/extensions/feedexport.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "822e77d39f2f7bf27558a44d4543868f4877d6c766a8dece7730aa567ef4e579"
+    },
+    {
+      "id": "commit-986d1ee1dd5b2efba0f787af8ee510450b4af3b4",
+      "commit": "986d1ee1dd5b2efba0f787af8ee510450b4af3b4",
+      "parent": "9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+      "integrated_at": "2024-05-28T08:37:19Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Move CI from the decommissioned macos-11 to macos-latest. (#6372)",
+      "pr": {
+        "number": 6372,
+        "url": "https://github.com/scrapy/scrapy/pull/6372",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-20T18:23:23Z",
+        "merged_at": "2024-05-28T08:37:19Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "986d1ee1dd5b2efba0f787af8ee510450b4af3b4",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        ".github/workflows/tests-macos.yml"
+      ],
+      "patch_sha256": "08fa438ac9a325f01d0688de0da0908244be867dade87c618c48dfd6d88c1701"
+    },
+    {
+      "id": "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+      "commit": "cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+      "parent": "986d1ee1dd5b2efba0f787af8ee510450b4af3b4",
+      "integrated_at": "2024-05-28T08:42:59Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Fix overridable methods in MediaPipeline (#6368)",
+      "pr": {
+        "number": 6368,
+        "url": "https://github.com/scrapy/scrapy/pull/6368",
+        "author": {
+          "login": "kumar-sanchay",
+          "github_id": 51812506,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-18T19:20:40Z",
+        "merged_at": "2024-05-28T08:42:59Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Sanchay Kumar",
+        "email": "51812506+kumar-sanchay@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+          "name": "Sanchay Kumar",
+          "email": "51812506+kumar-sanchay@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/pipelines/media.py",
+        "tests/test_pipeline_media.py"
+      ],
+      "patch_sha256": "8c0f6a75d939307203f5d02bdc40badb445f076a4b0c98c68fc4c4a43494e03a"
+    },
+    {
+      "id": "commit-469e8a23f819b51781ed95c7d103f2a1b704c062",
+      "commit": "469e8a23f819b51781ed95c7d103f2a1b704c062",
+      "parent": "cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+      "integrated_at": "2024-05-29T13:13:09Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6381 from 0xdeb/referer-policy-tokens",
+      "pr": {
+        "number": 6381,
+        "url": "https://github.com/scrapy/scrapy/pull/6381",
+        "author": {
+          "login": "0xdeb",
+          "github_id": 67049088,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-29T08:48:43Z",
+        "merged_at": "2024-05-29T13:13:09Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "62a028b99dc73b8ddddd37f986780a5a070f2938",
+          "name": "Fabian Schneebauer",
+          "email": "67049088+0xdeb@users.noreply.github.com"
+        },
+        {
+          "commit": "0d58af86971ba54bfc1feffa88fc564ffba650f4",
+          "name": "Fabian Schneebauer",
+          "email": "fabian@fs-it.org"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/spidermiddlewares/referer.py",
+        "tests/test_spidermiddleware_referer.py"
+      ],
+      "patch_sha256": "52d85d727ea315e7afc7f1c3fcd39efb7234c35f299487994f57066b454fa87d"
+    },
+    {
+      "id": "commit-a011fa6f78a214e002b0367935669d2ae29d4b55",
+      "commit": "a011fa6f78a214e002b0367935669d2ae29d4b55",
+      "parent": "469e8a23f819b51781ed95c7d103f2a1b704c062",
+      "integrated_at": "2024-05-30T16:59:50Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6371 from wRAR/typing-contracts",
+      "pr": {
+        "number": 6371,
+        "url": "https://github.com/scrapy/scrapy/pull/6371",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-19T11:29:00Z",
+        "merged_at": "2024-05-30T16:59:50Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "b99526b740890e63f1d05074b3e358a9ae59b77f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/contracts/__init__.py",
+        "scrapy/contracts/default.py"
+      ],
+      "patch_sha256": "175982310392b0d0025c7450d1c89a3497b346e8a647f1554307360d3e89bf93"
+    },
+    {
+      "id": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+      "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+      "parent": "a011fa6f78a214e002b0367935669d2ae29d4b55",
+      "integrated_at": "2024-05-31T06:50:36Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Misc typing improvements. (#6384)",
+      "pr": {
+        "number": 6384,
+        "url": "https://github.com/scrapy/scrapy/pull/6384",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-30T18:02:09Z",
+        "merged_at": "2024-05-31T06:50:36Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/core/http2/agent.py",
+        "scrapy/core/http2/protocol.py",
+        "scrapy/core/http2/stream.py",
+        "scrapy/downloadermiddlewares/httpcompression.py",
+        "scrapy/downloadermiddlewares/offsite.py",
+        "scrapy/loader/__init__.py",
+        "scrapy/utils/benchserver.py",
+        "scrapy/utils/curl.py",
+        "scrapy/utils/datatypes.py",
+        "scrapy/utils/request.py",
+        "scrapy/utils/response.py",
+        "scrapy/utils/testsite.py"
+      ],
+      "patch_sha256": "18516f1c7550ba02bd3652211bb44d951a14e51f84524e678ba58b2412e4249a"
+    },
+    {
+      "id": "commit-492c3bce9dfc6cccdad8fc7002db4bec49cfcb35",
+      "commit": "492c3bce9dfc6cccdad8fc7002db4bec49cfcb35",
+      "parent": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+      "integrated_at": "2024-06-03T11:28:21Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Don't run callbacks of requests from get_media_requests(). (#6386)",
+      "pr": {
+        "number": 6386,
+        "url": "https://github.com/scrapy/scrapy/pull/6386",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-01T20:11:06Z",
+        "merged_at": "2024-06-03T11:28:21Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "492c3bce9dfc6cccdad8fc7002db4bec49cfcb35",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/pipelines/media.py",
+        "tests/test_pipeline_media.py"
+      ],
+      "patch_sha256": "9df681bb01eeab79e145d66814b136c01a6f0587ab9671dfb7d3b5b0b97b3f48"
+    },
+    {
+      "id": "commit-2b9e32f1ca491340148e6a1918d1df70443823e6",
+      "commit": "2b9e32f1ca491340148e6a1918d1df70443823e6",
+      "parent": "492c3bce9dfc6cccdad8fc7002db4bec49cfcb35",
+      "integrated_at": "2024-06-03T11:29:39Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6385 from wRAR/typing-generics-collections",
+      "pr": {
+        "number": 6385,
+        "url": "https://github.com/scrapy/scrapy/pull/6385",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-05-31T17:25:38Z",
+        "merged_at": "2024-06-03T11:29:39Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "019f23e3b75a0a481a4fcc22dc93c867ce424b18",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "859a77ee4243f17f338072e45785383f12516308",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "751c91e614b91827dc68cd462b907c4b9d03f071",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "70c56faf4847406de6eb3594758c5531610757e8",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "4164e63725dc19bc8585abbfb0e5009f8eceefcc",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "98c755e5fbc005083a5fde810476f2de610bf912",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "da42e8f124362a5087c50bca7f76dcc573e8194a",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/core/downloader/handlers/__init__.py",
+        "scrapy/core/engine.py",
+        "scrapy/core/http2/agent.py",
+        "scrapy/core/http2/protocol.py",
+        "scrapy/core/http2/stream.py",
+        "scrapy/core/scheduler.py",
+        "scrapy/downloadermiddlewares/cookies.py",
+        "scrapy/downloadermiddlewares/stats.py",
+        "scrapy/extensions/feedexport.py",
+        "scrapy/extensions/httpcache.py",
+        "scrapy/http/request/__init__.py",
+        "scrapy/http/request/form.py",
+        "scrapy/http/request/json_request.py",
+        "scrapy/http/response/__init__.py",
+        "scrapy/http/response/text.py",
+        "scrapy/item.py",
+        "scrapy/logformatter.py",
+        "scrapy/mail.py",
+        "scrapy/pipelines/files.py",
+        "scrapy/settings/__init__.py",
+        "scrapy/spiders/__init__.py",
+        "scrapy/utils/asyncgen.py",
+        "scrapy/utils/conf.py",
+        "scrapy/utils/datatypes.py",
+        "scrapy/utils/ftp.py",
+        "scrapy/utils/log.py",
+        "scrapy/utils/misc.py",
+        "scrapy/utils/python.py",
+        "scrapy/utils/request.py",
+        "scrapy/utils/test.py"
+      ],
+      "patch_sha256": "9dbfbc87f57c410f00a5ce5e6b5fdcc350f84e0d7cf5137abc5f08c04ed990bb"
+    },
+    {
+      "id": "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9",
+      "commit": "e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9",
+      "parent": "2b9e32f1ca491340148e6a1918d1df70443823e6",
+      "integrated_at": "2024-06-05T04:33:45Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Full typing for scrapy/pipelines. (#6387)",
+      "pr": {
+        "number": 6387,
+        "url": "https://github.com/scrapy/scrapy/pull/6387",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-03T12:09:46Z",
+        "merged_at": "2024-06-05T04:33:45Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/pipelines/__init__.py",
+        "scrapy/pipelines/files.py",
+        "scrapy/pipelines/images.py",
+        "scrapy/pipelines/media.py"
+      ],
+      "patch_sha256": "1c46e534069043c42c3c0ed6f64207be328605970cb2e91f3de54a5452570b8c"
+    },
+    {
+      "id": "commit-3f76853bd27d84f53ebaaa97cb819e8a29195a89",
+      "commit": "3f76853bd27d84f53ebaaa97cb819e8a29195a89",
+      "parent": "e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9",
+      "integrated_at": "2024-06-05T04:34:46Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Handle  AttributeError: 'NoneType' in contract parsing (#6388)",
+      "pr": {
+        "number": 6388,
+        "url": "https://github.com/scrapy/scrapy/pull/6388",
+        "author": {
+          "login": "suvanbanerjee",
+          "github_id": 104707806,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-03T12:47:28Z",
+        "merged_at": "2024-06-05T04:34:46Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Suvan Banerjee",
+        "email": "banerjeesuvan@gmail.com"
+      },
+      "contributors": [
+        {
+          "commit": "3f76853bd27d84f53ebaaa97cb819e8a29195a89",
+          "name": "Suvan Banerjee",
+          "email": "banerjeesuvan@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/contracts/__init__.py",
+        "tests/test_contracts.py"
+      ],
+      "patch_sha256": "13a1761cd389cc753f34472b65847831ba9437fd203960753c57a4f146755668"
+    },
+    {
+      "id": "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff",
+      "commit": "d9d7bd170b1dbba539a5ed456afb6653e65a08ff",
+      "parent": "3f76853bd27d84f53ebaaa97cb819e8a29195a89",
+      "integrated_at": "2024-06-06T05:55:56Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6394 from Laerte/master",
+      "pr": {
+        "number": 6394,
+        "url": "https://github.com/scrapy/scrapy/pull/6394",
+        "author": {
+          "login": "Laerte",
+          "github_id": 5853172,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-06T00:10:37Z",
+        "merged_at": "2024-06-06T05:55:56Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "144ff6c756fa58da2bc1a85879aa6f89300030d1",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/dynamic-content.rst",
+        "docs/topics/selectors.rst",
+        "scrapy/selector/unified.py"
+      ],
+      "patch_sha256": "8bac0da739b476d81818611ceb2e4d3d751ea1b4fc61c6788450c7fadbafca58"
+    },
+    {
+      "id": "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f",
+      "commit": "b24ecca4d0ee962a46fa4229c3cb1866d5caee6f",
+      "parent": "d9d7bd170b1dbba539a5ed456afb6653e65a08ff",
+      "integrated_at": "2024-06-06T16:54:16Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6391 from wRAR/typing-generics-iterables",
+      "pr": {
+        "number": 6391,
+        "url": "https://github.com/scrapy/scrapy/pull/6391",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-05T17:04:10Z",
+        "merged_at": "2024-06-06T16:54:16Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "480a11b68bee19162cc0da59e9bed42b29bc9cfe",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "262c10d85bd34732b0c692bdc8d16375d83a178f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "de146ad7cef9e3478290be021129979f69fc6d03",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "2e214210f6707181a863dbceabf2d34e767396cb",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/commands/parse.py",
+        "scrapy/core/engine.py",
+        "scrapy/core/scraper.py",
+        "scrapy/core/spidermw.py",
+        "scrapy/extensions/httpcache.py",
+        "scrapy/http/headers.py",
+        "scrapy/http/response/__init__.py",
+        "scrapy/http/response/text.py",
+        "scrapy/utils/iterators.py",
+        "scrapy/utils/misc.py",
+        "scrapy/utils/python.py",
+        "scrapy/utils/request.py",
+        "scrapy/utils/sitemap.py",
+        "scrapy/utils/spider.py",
+        "tests/test_commands.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "e91580326f01c1c771910488c9dea7743e2eeec0ba2436df9f3d7c5540c4f5fd"
+    },
+    {
+      "id": "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac",
+      "commit": "a4778d2bdff70668405b34b928899a7b0f4fcfac",
+      "parent": "b24ecca4d0ee962a46fa4229c3cb1866d5caee6f",
+      "integrated_at": "2024-06-06T18:58:14Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6143 from wRAR/typing-request-response-cls",
+      "pr": {
+        "number": 6143,
+        "url": "https://github.com/scrapy/scrapy/pull/6143",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2023-11-11T16:01:17Z",
+        "merged_at": "2024-06-06T18:58:14Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "6b75d8f3b3107957f3ae381ce3882ac3778f34c4",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "032e6a091a27b406aa48293f752d4782f8cac159",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "706eb8d4275be993867122e5e41c31321488309e",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "2534a28ef032ae03e567859a498307b07ad34f64",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "f56b5fc39ef3b322b8d0ad17fb424440bd79da0b",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "a72394a388a8c41ab07f4511b096d85e6de168fe",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "1fab844f7dd5fe622899c41ad8a0d28dd27c5089",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "ebdea4037a38bb207f90658b9380fda7a2e3e825",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "db5a73f7bb44704b1751a3d005f53cbcd9846415",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "8776b4a6fb64e87c7baf96ae256e04a09246e360",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "204d6e180a7c8bc59f188230fb001339a5a43476",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "5d55e4f56b77168b961db15e0f03d608fad69e7d",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "a6cee787dd45fabba3f39dbb1752baeef649f5b7",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/downloadermiddlewares/httpcompression.py",
+        "scrapy/downloadermiddlewares/redirect.py",
+        "scrapy/http/request/__init__.py",
+        "scrapy/http/request/json_request.py",
+        "scrapy/http/response/__init__.py",
+        "tests_typing/test_http_request.mypy-testing",
+        "tests_typing/test_http_response.mypy-testing"
+      ],
+      "patch_sha256": "089eddbebb3eacf9218ee8146e70b31d36642143205ab652a91b54ae481ae5d6"
+    },
+    {
+      "id": "commit-163e7d925edf5e5e1be54a83ac3591000100157c",
+      "commit": "163e7d925edf5e5e1be54a83ac3591000100157c",
+      "parent": "a4778d2bdff70668405b34b928899a7b0f4fcfac",
+      "integrated_at": "2024-06-07T07:16:46Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6392 from wRAR/pyupgrade",
+      "pr": {
+        "number": 6392,
+        "url": "https://github.com/scrapy/scrapy/pull/6392",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-05T18:07:21Z",
+        "merged_at": "2024-06-07T07:16:46Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "ed3a7acaf3169ed6b9f9ffbcffed35db63d840f7",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "23b1214e901961057bf43a5fb2548b35dfe19b20",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "feb0b8f7dcb78c3df012085f00b992a7fac81f7a",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        ".pre-commit-config.yaml",
+        "scrapy/__init__.py",
+        "scrapy/core/downloader/contextfactory.py",
+        "scrapy/downloadermiddlewares/retry.py",
+        "scrapy/extensions/debug.py",
+        "scrapy/http/request/rpc.py",
+        "scrapy/settings/__init__.py",
+        "scrapy/utils/benchserver.py",
+        "scrapy/utils/request.py",
+        "tests/mockserver.py",
+        "tests/test_downloadermiddleware_cookies.py",
+        "tests/test_downloadermiddleware_redirect.py",
+        "tests/test_downloadermiddleware_robotstxt.py",
+        "tests/test_feedexport.py",
+        "tests/test_http_response.py",
+        "tests/test_pipeline_crawl.py",
+        "tests/test_pipeline_images.py",
+        "tests/test_responsetypes.py",
+        "tests/test_robotstxt_interface.py"
+      ],
+      "patch_sha256": "60f22ad4d23fe70a7bd2b2f09ec6e54dbb0b67a4f66d94e0d2ec1f756769889b"
+    },
+    {
+      "id": "commit-ddc98fe91b454a0944a8558daa2000da08921b62",
+      "commit": "ddc98fe91b454a0944a8558daa2000da08921b62",
+      "parent": "163e7d925edf5e5e1be54a83ac3591000100157c",
+      "integrated_at": "2024-06-10T08:16:27Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Deprecate scrapy.utils.defer.process_chain_both(). (#6397)",
+      "pr": {
+        "number": 6397,
+        "url": "https://github.com/scrapy/scrapy/pull/6397",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-09T10:13:50Z",
+        "merged_at": "2024-06-10T08:16:27Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "ddc98fe91b454a0944a8558daa2000da08921b62",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/utils/defer.py",
+        "tests/test_utils_defer.py"
+      ],
+      "patch_sha256": "d300b9d0cb5aa4fa782e505e76c1fbba790a4c6c6c744f6d2f0a3f4a1eb670dd"
+    },
+    {
+      "id": "commit-1282ddf8f77299edf613679c2ee0b606e96808ce",
+      "commit": "1282ddf8f77299edf613679c2ee0b606e96808ce",
+      "parent": "ddc98fe91b454a0944a8558daa2000da08921b62",
+      "integrated_at": "2024-06-10T08:27:50Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Add parameters to most Deferred in scrapy/core. (#6395)",
+      "pr": {
+        "number": 6395,
+        "url": "https://github.com/scrapy/scrapy/pull/6395",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-08T19:32:09Z",
+        "merged_at": "2024-06-10T08:27:50Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "1282ddf8f77299edf613679c2ee0b606e96808ce",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/core/downloader/__init__.py",
+        "scrapy/core/downloader/handlers/__init__.py",
+        "scrapy/core/downloader/handlers/ftp.py",
+        "scrapy/core/downloader/handlers/http10.py",
+        "scrapy/core/downloader/handlers/http11.py",
+        "scrapy/core/downloader/handlers/http2.py",
+        "scrapy/core/downloader/handlers/s3.py",
+        "scrapy/core/downloader/middleware.py",
+        "scrapy/core/downloader/webclient.py",
+        "scrapy/core/engine.py",
+        "scrapy/core/scheduler.py",
+        "scrapy/core/scraper.py",
+        "scrapy/core/spidermw.py",
+        "scrapy/pipelines/__init__.py",
+        "scrapy/utils/defer.py",
+        "tests/test_downloadermiddleware.py"
+      ],
+      "patch_sha256": "6b140b2716112abd1cf9850d15dc810f083b370a8181f7f4236c6bbadf905f41"
+    },
+    {
+      "id": "commit-365c9e62ad9e99725eb1898cbd2806c63105cd58",
+      "commit": "365c9e62ad9e99725eb1898cbd2806c63105cd58",
+      "parent": "1282ddf8f77299edf613679c2ee0b606e96808ce",
+      "integrated_at": "2024-06-17T09:37:11Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Removing empty example reference (#6402)",
+      "pr": {
+        "number": 6402,
+        "url": "https://github.com/scrapy/scrapy/pull/6402",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-16T12:06:10Z",
+        "merged_at": "2024-06-17T09:37:11Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "365c9e62ad9e99725eb1898cbd2806c63105cd58",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/link-extractors.rst"
+      ],
+      "patch_sha256": "751a874b12f781c3b41f0993e787708bb1769e2ff292c1dcc3a32c724c2ccb0e"
+    },
+    {
+      "id": "commit-a364560fadbbc0dd7cca78670bbd9d3c00d4d366",
+      "commit": "a364560fadbbc0dd7cca78670bbd9d3c00d4d366",
+      "parent": "365c9e62ad9e99725eb1898cbd2806c63105cd58",
+      "integrated_at": "2024-06-17T09:38:10Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Unpin markupsafe in extra-deps. (#6403)",
+      "pr": {
+        "number": 6403,
+        "url": "https://github.com/scrapy/scrapy/pull/6403",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-16T13:16:33Z",
+        "merged_at": "2024-06-17T09:38:10Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "a364560fadbbc0dd7cca78670bbd9d3c00d4d366",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "tox.ini"
+      ],
+      "patch_sha256": "462e298dbb3602f9af963c71c9085a5d81293cb534564f86215e46ee6ecd8619"
+    },
+    {
+      "id": "commit-0e78ac609df6ba3f02451524d2bcf097a0381956",
+      "commit": "0e78ac609df6ba3f02451524d2bcf097a0381956",
+      "parent": "a364560fadbbc0dd7cca78670bbd9d3c00d4d366",
+      "integrated_at": "2024-06-20T09:34:25Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6406 from wRAR/more-flake8",
+      "pr": {
+        "number": 6406,
+        "url": "https://github.com/scrapy/scrapy/pull/6406",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-19T19:41:52Z",
+        "merged_at": "2024-06-20T09:34:25Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "13d3b1af470bbe7e82fda51017f0f72cb8eed9dd",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "3d8dbd5648406227c9b96736da62046b90c554e5",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "1ef9c337cad36ac6c80eab86622f8ae9fc8d1075",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "1c70d3e60555084b4bec9dfd794adb93b24b2171",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "a617e04d2eb89b64f15df7a6a0326bfaf57f8dde",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "d13219062500eae1a6d5330ceea3502590cd89cb",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        ".flake8",
+        ".pre-commit-config.yaml",
+        "scrapy/extensions/debug.py",
+        "scrapy/extensions/feedexport.py",
+        "scrapy/pipelines/media.py",
+        "scrapy/utils/console.py",
+        "scrapy/utils/defer.py",
+        "scrapy/utils/python.py",
+        "scrapy/utils/signal.py",
+        "tests/test_cmdline/__init__.py",
+        "tests/test_command_version.py",
+        "tests/test_commands.py",
+        "tests/test_downloader_handlers.py",
+        "tests/test_dupefilters.py",
+        "tests/test_engine.py",
+        "tests/test_feedexport.py",
+        "tests/test_linkextractors.py",
+        "tests/test_loader.py",
+        "tests/test_loader_deprecated.py",
+        "tests/test_request_dict.py",
+        "tests/test_scheduler.py",
+        "tests/test_spider.py"
+      ],
+      "patch_sha256": "9f37103eac54cc88388575493d621918a224959a4981b77562bb39f4dde6f27c"
+    },
+    {
+      "id": "commit-326e323e11a7f5fc760250be6eae23d0159f6429",
+      "commit": "326e323e11a7f5fc760250be6eae23d0159f6429",
+      "parent": "0e78ac609df6ba3f02451524d2bcf097a0381956",
+      "integrated_at": "2024-06-21T10:24:10Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Apply grammar fixes (#6411)",
+      "pr": {
+        "number": 6411,
+        "url": "https://github.com/scrapy/scrapy/pull/6411",
+        "author": {
+          "login": "mlawrencesmith",
+          "github_id": 57990458,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-21T09:35:38Z",
+        "merged_at": "2024-06-21T10:24:10Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "mlmsmith",
+        "email": "mlmsmith@hotmail.co.uk"
+      },
+      "contributors": [
+        {
+          "commit": "326e323e11a7f5fc760250be6eae23d0159f6429",
+          "name": "mlmsmith",
+          "email": "mlmsmith@hotmail.co.uk"
+        }
+      ],
+      "changed_paths": [
+        "docs/intro/overview.rst"
+      ],
+      "patch_sha256": "cb6c366effc7060ff9928cdf5bb5fdb46ebd1c317dd0ff31c2f3de7da7a07ca2"
+    },
+    {
+      "id": "commit-d08f559600f0bb45b916be158a06e033753d45f5",
+      "commit": "d08f559600f0bb45b916be158a06e033753d45f5",
+      "parent": "326e323e11a7f5fc760250be6eae23d0159f6429",
+      "integrated_at": "2024-06-25T08:20:59Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Add flake8-type-checking. (#6413)",
+      "pr": {
+        "number": 6413,
+        "url": "https://github.com/scrapy/scrapy/pull/6413",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-22T08:05:26Z",
+        "merged_at": "2024-06-25T08:20:59Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "d08f559600f0bb45b916be158a06e033753d45f5",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        ".flake8",
+        ".pre-commit-config.yaml",
+        "scrapy/addons.py",
+        "scrapy/cmdline.py",
+        "scrapy/commands/__init__.py",
+        "scrapy/commands/bench.py",
+        "scrapy/commands/crawl.py",
+        "scrapy/commands/fetch.py",
+        "scrapy/commands/list.py",
+        "scrapy/commands/parse.py",
+        "scrapy/commands/runspider.py",
+        "scrapy/commands/shell.py",
+        "scrapy/contracts/__init__.py",
+        "scrapy/core/downloader/__init__.py",
+        "scrapy/core/downloader/contextfactory.py",
+        "scrapy/core/downloader/handlers/__init__.py",
+        "scrapy/core/downloader/handlers/datauri.py",
+        "scrapy/core/downloader/handlers/file.py",
+        "scrapy/core/downloader/handlers/ftp.py",
+        "scrapy/core/downloader/handlers/http10.py",
+        "scrapy/core/downloader/handlers/http11.py",
+        "scrapy/core/downloader/handlers/http2.py",
+        "scrapy/core/downloader/handlers/s3.py",
+        "scrapy/core/downloader/middleware.py",
+        "scrapy/core/downloader/webclient.py",
+        "scrapy/core/engine.py",
+        "scrapy/core/http2/agent.py",
+        "scrapy/core/http2/protocol.py",
+        "scrapy/core/http2/stream.py",
+        "scrapy/core/scheduler.py",
+        "scrapy/core/spidermw.py",
+        "scrapy/downloadermiddlewares/ajaxcrawl.py",
+        "scrapy/downloadermiddlewares/cookies.py",
+        "scrapy/downloadermiddlewares/defaultheaders.py",
+        "scrapy/downloadermiddlewares/downloadtimeout.py",
+        "scrapy/downloadermiddlewares/httpauth.py",
+        "scrapy/downloadermiddlewares/httpcache.py",
+        "scrapy/downloadermiddlewares/httpcompression.py",
+        "scrapy/downloadermiddlewares/httpproxy.py",
+        "scrapy/downloadermiddlewares/offsite.py",
+        "scrapy/downloadermiddlewares/redirect.py",
+        "scrapy/downloadermiddlewares/retry.py",
+        "scrapy/downloadermiddlewares/robotstxt.py",
+        "scrapy/downloadermiddlewares/stats.py",
+        "scrapy/downloadermiddlewares/useragent.py",
+        "scrapy/dupefilters.py",
+        "scrapy/extension.py",
+        "scrapy/extensions/closespider.py",
+        "scrapy/extensions/corestats.py",
+        "scrapy/extensions/debug.py",
+        "scrapy/extensions/feedexport.py",
+        "scrapy/extensions/httpcache.py",
+        "scrapy/extensions/logstats.py",
+        "scrapy/extensions/memdebug.py",
+        "scrapy/extensions/memusage.py",
+        "scrapy/extensions/periodic_log.py",
+        "scrapy/extensions/spiderstate.py",
+        "scrapy/extensions/statsmailer.py",
+        "scrapy/extensions/telnet.py",
+        "scrapy/extensions/throttle.py",
+        "scrapy/http/cookies.py",
+        "scrapy/http/request/form.py",
+        "scrapy/http/response/__init__.py",
+        "scrapy/http/response/text.py",
+        "scrapy/linkextractors/lxmlhtml.py",
+        "scrapy/loader/__init__.py",
+        "scrapy/logformatter.py",
+        "scrapy/mail.py",
+        "scrapy/middleware.py",
+        "scrapy/pipelines/__init__.py",
+        "scrapy/pipelines/files.py",
+        "scrapy/pipelines/images.py",
+        "scrapy/pipelines/media.py",
+        "scrapy/resolver.py",
+        "scrapy/robotstxt.py",
+        "scrapy/settings/__init__.py",
+        "scrapy/signalmanager.py",
+        "scrapy/spiderloader.py",
+        "scrapy/spidermiddlewares/depth.py",
+        "scrapy/spidermiddlewares/httperror.py",
+        "scrapy/spidermiddlewares/offsite.py",
+        "scrapy/spidermiddlewares/referer.py",
+        "scrapy/spidermiddlewares/urllength.py",
+        "scrapy/spiders/init.py",
+        "scrapy/squeues.py",
+        "scrapy/statscollectors.py",
+        "scrapy/utils/decorators.py",
+        "scrapy/utils/defer.py",
+        "scrapy/utils/engine.py",
+        "scrapy/utils/gz.py",
+        "scrapy/utils/httpobj.py",
+        "scrapy/utils/job.py",
+        "scrapy/utils/log.py",
+        "scrapy/utils/misc.py",
+        "scrapy/utils/project.py",
+        "scrapy/utils/reactor.py",
+        "scrapy/utils/spider.py",
+        "scrapy/utils/ssl.py",
+        "scrapy/utils/template.py",
+        "scrapy/utils/test.py",
+        "scrapy/utils/testproc.py",
+        "tests/mockserver.py",
+        "tests/test_feedexport.py",
+        "tests/test_http2_client_protocol.py"
+      ],
+      "patch_sha256": "5da87c8207fc3832f352fe3910c0f9b2078a029e92f8a86d8b8ae297338fd303"
+    },
+    {
+      "id": "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3",
+      "commit": "e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3",
+      "parent": "d08f559600f0bb45b916be158a06e033753d45f5",
+      "integrated_at": "2024-06-26T08:01:43Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Add parameteres to most Deferred instances. (#6414)",
+      "pr": {
+        "number": 6414,
+        "url": "https://github.com/scrapy/scrapy/pull/6414",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-25T17:30:59Z",
+        "merged_at": "2024-06-26T08:01:43Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/commands/parse.py",
+        "scrapy/core/downloader/handlers/http10.py",
+        "scrapy/core/http2/agent.py",
+        "scrapy/core/http2/protocol.py",
+        "scrapy/core/http2/stream.py",
+        "scrapy/core/scraper.py",
+        "scrapy/core/spidermw.py",
+        "scrapy/crawler.py",
+        "scrapy/downloadermiddlewares/robotstxt.py",
+        "scrapy/dupefilters.py",
+        "scrapy/extensions/feedexport.py",
+        "scrapy/extensions/statsmailer.py",
+        "scrapy/mail.py",
+        "scrapy/middleware.py",
+        "scrapy/shell.py",
+        "scrapy/signalmanager.py",
+        "scrapy/spiders/__init__.py",
+        "scrapy/utils/defer.py",
+        "scrapy/utils/signal.py",
+        "scrapy/utils/test.py",
+        "scrapy/utils/testproc.py"
+      ],
+      "patch_sha256": "669df9db23b797ba32275902bd64a58906c2d5cca536799536bee9b9af29fa4f"
+    },
+    {
+      "id": "commit-96d6519b25a3d7b02e8efa1180f6f59e5244f977",
+      "commit": "96d6519b25a3d7b02e8efa1180f6f59e5244f977",
+      "parent": "e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3",
+      "integrated_at": "2024-06-26T12:43:59Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Bump twine in twinecheck. (#6416)",
+      "pr": {
+        "number": 6416,
+        "url": "https://github.com/scrapy/scrapy/pull/6416",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-26T11:53:27Z",
+        "merged_at": "2024-06-26T12:43:59Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "96d6519b25a3d7b02e8efa1180f6f59e5244f977",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "tox.ini"
+      ],
+      "patch_sha256": "05b66f0940f300ddb705281b4df08472aa1e8eeae6dc3df980edc5fcbcb74e4d"
+    },
+    {
+      "id": "commit-41e15e93e7459673e93ff2591462b47b7ae01566",
+      "commit": "41e15e93e7459673e93ff2591462b47b7ae01566",
+      "parent": "96d6519b25a3d7b02e8efa1180f6f59e5244f977",
+      "integrated_at": "2024-06-26T12:44:12Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Remove an obsolete import. (#6415)",
+      "pr": {
+        "number": 6415,
+        "url": "https://github.com/scrapy/scrapy/pull/6415",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-26T11:37:38Z",
+        "merged_at": "2024-06-26T12:44:12Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "41e15e93e7459673e93ff2591462b47b7ae01566",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/crawler.py"
+      ],
+      "patch_sha256": "ff48e26998b59830c446dde6bc93dd5e8a3b4bdcf5b9604c4f616b55d1d37134"
+    },
+    {
+      "id": "commit-558b1d11d2f1e3063aba59d444fdb93d42a9ddb9",
+      "commit": "558b1d11d2f1e3063aba59d444fdb93d42a9ddb9",
+      "parent": "41e15e93e7459673e93ff2591462b47b7ae01566",
+      "integrated_at": "2024-07-01T07:30:49Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Use CallbackT for Request.callback. (#6422)",
+      "pr": {
+        "number": 6422,
+        "url": "https://github.com/scrapy/scrapy/pull/6422",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-29T15:38:18Z",
+        "merged_at": "2024-07-01T07:30:49Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "558b1d11d2f1e3063aba59d444fdb93d42a9ddb9",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/commands/parse.py",
+        "scrapy/contracts/__init__.py",
+        "scrapy/http/request/__init__.py",
+        "scrapy/http/response/__init__.py",
+        "scrapy/http/response/text.py",
+        "scrapy/spiders/__init__.py",
+        "scrapy/spiders/crawl.py",
+        "scrapy/spiders/sitemap.py"
+      ],
+      "patch_sha256": "f8a6e9712baae4ec514c803d6ccdc5064c08618b9cb46e5130608eebe6a140b1"
+    },
+    {
+      "id": "commit-d8ecd28c5557e27f42e00bd1223b457468ea2ea7",
+      "commit": "d8ecd28c5557e27f42e00bd1223b457468ea2ea7",
+      "parent": "558b1d11d2f1e3063aba59d444fdb93d42a9ddb9",
+      "integrated_at": "2024-07-04T10:16:26Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Documentation improvements (#6429)",
+      "pr": {
+        "number": 6429,
+        "url": "https://github.com/scrapy/scrapy/pull/6429",
+        "author": {
+          "login": "mlawrencesmith",
+          "github_id": 57990458,
+          "identity_status": "known"
+        },
+        "created_at": "2024-07-04T09:11:50Z",
+        "merged_at": "2024-07-04T10:16:26Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "mlmsmith",
+        "email": "mlmsmith@hotmail.co.uk"
+      },
+      "contributors": [
+        {
+          "commit": "d8ecd28c5557e27f42e00bd1223b457468ea2ea7",
+          "name": "mlmsmith",
+          "email": "mlmsmith@hotmail.co.uk"
+        }
+      ],
+      "changed_paths": [
+        "docs/intro/install.rst",
+        "docs/intro/overview.rst"
+      ],
+      "patch_sha256": "064b32309437828eac9bd0e888c6e255f41e1ee1d52fc8124aa411d2e6578112"
+    },
+    {
+      "id": "commit-ceedb026f8c8ccb049187baa14202f98b2a3a60c",
+      "commit": "ceedb026f8c8ccb049187baa14202f98b2a3a60c",
+      "parent": "d8ecd28c5557e27f42e00bd1223b457468ea2ea7",
+      "integrated_at": "2024-07-09T06:34:58Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Remove top-level imports that install the reactor from scrapy.extensions.telnet. (#6432)",
+      "pr": {
+        "number": 6432,
+        "url": "https://github.com/scrapy/scrapy/pull/6432",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-07-08T16:27:21Z",
+        "merged_at": "2024-07-09T06:34:58Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "ceedb026f8c8ccb049187baa14202f98b2a3a60c",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/extensions/telnet.py",
+        "tests/test_crawler.py",
+        "tests/test_utils_log.py"
+      ],
+      "patch_sha256": "fa54e73cd363a8f16b3a1ff7866a19d13bc4c57bb4dc91c426437feed8a074b0"
+    },
+    {
+      "id": "commit-7a0a34b13650905d21970bdfb4add9d64e1c2d3e",
+      "commit": "7a0a34b13650905d21970bdfb4add9d64e1c2d3e",
+      "parent": "ceedb026f8c8ccb049187baa14202f98b2a3a60c",
+      "integrated_at": "2024-07-11T08:26:04Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6435 from wRAR/update-tools",
+      "pr": {
+        "number": 6435,
+        "url": "https://github.com/scrapy/scrapy/pull/6435",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-07-11T07:26:17Z",
+        "merged_at": "2024-07-11T08:26:04Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "3c9c1a31bcdcced96e87e299689aaa7be8f5bdee",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "435686830cbe86d14aa09c9259157695596be07f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "129dbfa0bf1ad464ab6b50f3dee0da39853de6a1",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        ".github/workflows/checks.yml",
+        ".github/workflows/publish.yml",
+        ".github/workflows/tests-macos.yml",
+        ".github/workflows/tests-ubuntu.yml",
+        ".github/workflows/tests-windows.yml",
+        ".pre-commit-config.yaml",
+        ".readthedocs.yml",
+        "tox.ini"
+      ],
+      "patch_sha256": "90ba50037cb015f5e37d72567caebe744dcf5e21d79273c87c63d7ede4c155be"
+    },
+    {
+      "id": "commit-06f9c289d1c92dbb8e41a837b886e5cadb81a061",
+      "commit": "06f9c289d1c92dbb8e41a837b886e5cadb81a061",
+      "parent": "7a0a34b13650905d21970bdfb4add9d64e1c2d3e",
+      "integrated_at": "2024-07-12T11:31:05Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6434 from guillermo-bondonno/feature/closespider_pagecount_no_item",
+      "pr": {
+        "number": 6434,
+        "url": "https://github.com/scrapy/scrapy/pull/6434",
+        "author": {
+          "login": "guillermo-bondonno",
+          "github_id": 95530227,
+          "identity_status": "known"
+        },
+        "created_at": "2024-07-09T19:09:20Z",
+        "merged_at": "2024-07-12T11:31:05Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "026d6065287e882c244d9b90e0c4fa5e873e29fe",
+          "name": "guillermo-bondonno",
+          "email": "95530227+guillermo-bondonno@users.noreply.github.com"
+        },
+        {
+          "commit": "9cdbcb4f63922f09194fab7d211ba297319b5135",
+          "name": "guillermo-bondonno",
+          "email": "guillermo.bondonno@zyte.com"
+        },
+        {
+          "commit": "5f0fad16f5d86134bcf72964f6e453541031eb06",
+          "name": "guillermo-bondonno",
+          "email": "guillermo.bondonno@zyte.com"
+        },
+        {
+          "commit": "a40d5281cfb8fdaf7d7edce80d3addbddef897a6",
+          "name": "guillermo-bondonno",
+          "email": "guillermo.bondonno@zyte.com"
+        },
+        {
+          "commit": "8646d2ec7bc44ef96f5df015e03ff37ceb5554c0",
+          "name": "guillermo-bondonno",
+          "email": "guillermo.bondonno@zyte.com"
+        },
+        {
+          "commit": "59782d73088e46618d1c042e74ce5197e880536a",
+          "name": "guillermo-bondonno",
+          "email": "guillermo.bondonno@zyte.com"
+        },
+        {
+          "commit": "d6352f9f66f655f11332fe6c52ed71ebb2e55bf4",
+          "name": "guillermo-bondonno",
+          "email": "guillermo.bondonno@zyte.com"
+        },
+        {
+          "commit": "a44818afeacc25cc5e05705bf8ae5804e0545c89",
+          "name": "guillermo-bondonno",
+          "email": "guillermo.bondonno@zyte.com"
+        },
+        {
+          "commit": "0b8604bb5d8bffbbd5c78783022965fa2606c131",
+          "name": "guillermo-bondonno",
+          "email": "guillermo.bondonno@zyte.com"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/extensions.rst",
+        "scrapy/extensions/closespider.py",
+        "tests/spiders.py",
+        "tests/test_closespider.py"
+      ],
+      "patch_sha256": "780c31c09d290b432b6f1502b3b17d67918b62576b13bab8010d804dacc111db"
+    },
+    {
+      "id": "commit-e376c0b31a01cedd8a8c5c1ccd423d72ae1fb169",
+      "commit": "e376c0b31a01cedd8a8c5c1ccd423d72ae1fb169",
+      "parent": "06f9c289d1c92dbb8e41a837b886e5cadb81a061",
+      "integrated_at": "2024-07-24T04:40:01Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Tutorial edits (#6440)",
+      "pr": {
+        "number": 6440,
+        "url": "https://github.com/scrapy/scrapy/pull/6440",
+        "author": {
+          "login": "mlawrencesmith",
+          "github_id": 57990458,
+          "identity_status": "known"
+        },
+        "created_at": "2024-07-19T02:14:44Z",
+        "merged_at": "2024-07-24T04:40:01Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "mlmsmith",
+        "email": "mlmsmith@hotmail.co.uk"
+      },
+      "contributors": [
+        {
+          "commit": "e376c0b31a01cedd8a8c5c1ccd423d72ae1fb169",
+          "name": "mlmsmith",
+          "email": "mlmsmith@hotmail.co.uk"
+        }
+      ],
+      "changed_paths": [
+        "docs/intro/tutorial.rst"
+      ],
+      "patch_sha256": "15061540718cbfa02cd984fe248328d4427829d7eed029993b43505625961ac7"
+    },
+    {
+      "id": "commit-03a15ced4f0a4284c75a917fdfb07c44b21f9ff2",
+      "commit": "03a15ced4f0a4284c75a917fdfb07c44b21f9ff2",
+      "parent": "e376c0b31a01cedd8a8c5c1ccd423d72ae1fb169",
+      "integrated_at": "2024-07-31T09:37:19Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Do not suggest logging dropped items twice (#6448)",
+      "pr": {
+        "number": 6448,
+        "url": "https://github.com/scrapy/scrapy/pull/6448",
+        "author": {
+          "login": "Gallaecio",
+          "github_id": 705211,
+          "identity_status": "known"
+        },
+        "created_at": "2024-07-31T06:04:40Z",
+        "merged_at": "2024-07-31T09:37:19Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Adrián Chaves",
+        "email": "adrian@chaves.io"
+      },
+      "contributors": [
+        {
+          "commit": "03a15ced4f0a4284c75a917fdfb07c44b21f9ff2",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/item-pipeline.rst"
+      ],
+      "patch_sha256": "bcad977c3f6b65c217beb7fb5c484ba602ca689082e2e4ebef11d6e64b145369"
+    },
+    {
+      "id": "commit-b9ef1326a51140f70325609501265300fdac5e9b",
+      "commit": "b9ef1326a51140f70325609501265300fdac5e9b",
+      "parent": "03a15ced4f0a4284c75a917fdfb07c44b21f9ff2",
+      "integrated_at": "2024-08-01T07:29:11Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Proofread the commands documentation (#6449)",
+      "pr": {
+        "number": 6449,
+        "url": "https://github.com/scrapy/scrapy/pull/6449",
+        "author": {
+          "login": "mlawrencesmith",
+          "github_id": 57990458,
+          "identity_status": "known"
+        },
+        "created_at": "2024-07-31T06:05:57Z",
+        "merged_at": "2024-08-01T07:29:11Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "mlmsmith",
+        "email": "mlmsmith@hotmail.co.uk"
+      },
+      "contributors": [
+        {
+          "commit": "b9ef1326a51140f70325609501265300fdac5e9b",
+          "name": "mlmsmith",
+          "email": "mlmsmith@hotmail.co.uk"
+        }
+      ],
+      "changed_paths": [
+        "docs/intro/tutorial.rst",
+        "docs/topics/commands.rst"
+      ],
+      "patch_sha256": "38f26607cb7b6b34eb62c224e5fca2dd17a97a27cecee4b2c0a97fc5927c89bf"
+    },
+    {
+      "id": "commit-af15bd1dadf74b1314b96b1c3b682b41207a1f52",
+      "commit": "af15bd1dadf74b1314b96b1c3b682b41207a1f52",
+      "parent": "b9ef1326a51140f70325609501265300fdac5e9b",
+      "integrated_at": "2024-08-19T11:55:10Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "minor changes to items section of docs (#6462)",
+      "pr": {
+        "number": 6462,
+        "url": "https://github.com/scrapy/scrapy/pull/6462",
+        "author": {
+          "login": "mlawrencesmith",
+          "github_id": 57990458,
+          "identity_status": "known"
+        },
+        "created_at": "2024-08-14T05:38:07Z",
+        "merged_at": "2024-08-19T11:55:10Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "mlmsmith",
+        "email": "mlmsmith@hotmail.co.uk"
+      },
+      "contributors": [
+        {
+          "commit": "af15bd1dadf74b1314b96b1c3b682b41207a1f52",
+          "name": "mlmsmith",
+          "email": "mlmsmith@hotmail.co.uk"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/items.rst"
+      ],
+      "patch_sha256": "21b1d8b28bc2192dd5d4ef88334366ac57f848763fae401c82a4ef43c8d4f455"
+    },
+    {
+      "id": "commit-5794071f9679c89ef4ee75e8a627274b2464b65b",
+      "commit": "5794071f9679c89ef4ee75e8a627274b2464b65b",
+      "parent": "af15bd1dadf74b1314b96b1c3b682b41207a1f52",
+      "integrated_at": "2024-08-23T10:48:01Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Typing fixes and updates. (#6460)",
+      "pr": {
+        "number": 6460,
+        "url": "https://github.com/scrapy/scrapy/pull/6460",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-08-11T17:39:02Z",
+        "merged_at": "2024-08-23T10:48:01Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "5794071f9679c89ef4ee75e8a627274b2464b65b",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/pipelines/media.py",
+        "scrapy/utils/defer.py",
+        "scrapy/utils/log.py",
+        "scrapy/utils/ssl.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "096d438722e15116ab8c74d482691008b83845f0219a5944415278127e2814b7"
+    },
+    {
+      "id": "commit-6ce0342beb1a5b588f353e52fe03d5e0ec84d938",
+      "commit": "6ce0342beb1a5b588f353e52fe03d5e0ec84d938",
+      "parent": "5794071f9679c89ef4ee75e8a627274b2464b65b",
+      "integrated_at": "2024-08-26T18:53:06Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Allow yielding items from start_requests (#6417)",
+      "pr": {
+        "number": 6417,
+        "url": "https://github.com/scrapy/scrapy/pull/6417",
+        "author": {
+          "login": "GeorgeA92",
+          "github_id": 15800727,
+          "identity_status": "known"
+        },
+        "created_at": "2024-06-26T20:09:32Z",
+        "merged_at": "2024-08-26T18:53:06Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Georgiy Zatserklianyi",
+        "email": "GeorgeA92@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "6ce0342beb1a5b588f353e52fe03d5e0ec84d938",
+          "name": "Georgiy Zatserklianyi",
+          "email": "GeorgeA92@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/signals.rst",
+        "docs/topics/spider-middleware.rst",
+        "docs/topics/spiders.rst",
+        "scrapy/core/engine.py",
+        "scrapy/core/scraper.py",
+        "scrapy/logformatter.py",
+        "tests/spiders.py",
+        "tests/test_crawl.py",
+        "tests/test_spidermiddleware.py"
+      ],
+      "patch_sha256": "48174d83a6289d412cd8badf6654088894220aa2f082663af7a1f466d09c8dd8"
+    },
+    {
+      "id": "commit-c9d85faaf2e26b32f770cd51a6cd6a8da0ec252c",
+      "commit": "c9d85faaf2e26b32f770cd51a6cd6a8da0ec252c",
+      "parent": "6ce0342beb1a5b588f353e52fe03d5e0ec84d938",
+      "integrated_at": "2024-08-28T09:53:39Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6469 from Laerte/master",
+      "pr": {
+        "number": 6469,
+        "url": "https://github.com/scrapy/scrapy/pull/6469",
+        "author": {
+          "login": "Laerte",
+          "github_id": 5853172,
+          "identity_status": "known"
+        },
+        "created_at": "2024-08-27T02:22:06Z",
+        "merged_at": "2024-08-28T09:53:39Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "ddbdfeb699a2308ca600781b2d1549cbee62725c",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "3c2a9fa262dd3e63acc58c8f0a2f91cf65c33bc4",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        },
+        {
+          "commit": "f68f29dd1361f427be151b09c99068b292275923",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        },
+        {
+          "commit": "b85e5a66ede0a2255b335ee4869836e9d30c580a",
+          "name": "Laerte Pereira",
+          "email": "laertefbk@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        "docs/topics/contracts.rst",
+        "scrapy/contracts/default.py",
+        "scrapy/settings/default_settings.py",
+        "tests/test_contracts.py"
+      ],
+      "patch_sha256": "d61a7c5c73b449a81b016184ae40b2440a49675568fddc723b608db3b6e28135"
+    },
+    {
+      "id": "commit-67ab8d4650c1e9212c9508803c7b5265e166cbaa",
+      "commit": "67ab8d4650c1e9212c9508803c7b5265e166cbaa",
+      "parent": "c9d85faaf2e26b32f770cd51a6cd6a8da0ec252c",
+      "integrated_at": "2024-08-28T19:07:49Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Refactor genspider slightly so template variables can be overridden (#6470)",
+      "pr": {
+        "number": 6470,
+        "url": "https://github.com/scrapy/scrapy/pull/6470",
+        "author": {
+          "login": "CloCkWeRX",
+          "github_id": 365751,
+          "identity_status": "known"
+        },
+        "created_at": "2024-08-27T11:42:00Z",
+        "merged_at": "2024-08-28T19:07:49Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Daniel O'Connor",
+        "email": "daniel.oconnor@gmail.com"
+      },
+      "contributors": [
+        {
+          "commit": "67ab8d4650c1e9212c9508803c7b5265e166cbaa",
+          "name": "Daniel O'Connor",
+          "email": "daniel.oconnor@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/commands/genspider.py"
+      ],
+      "patch_sha256": "6c0536ab132117e467f3c0bc96fe21a51e1237b3ba5d9aed74289ac0f705bd81"
+    },
+    {
+      "id": "commit-ae967d1c0671b2296e5efd92ef0a9ce02f68f5b3",
+      "commit": "ae967d1c0671b2296e5efd92ef0a9ce02f68f5b3",
+      "parent": "67ab8d4650c1e9212c9508803c7b5265e166cbaa",
+      "integrated_at": "2024-09-10T07:01:37Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6475 from LucasSD/remove-debug-log-message",
+      "pr": {
+        "number": 6475,
+        "url": "https://github.com/scrapy/scrapy/pull/6475",
+        "author": {
+          "login": "LucasSD",
+          "github_id": 71330905,
+          "identity_status": "known"
+        },
+        "created_at": "2024-09-09T19:44:42Z",
+        "merged_at": "2024-09-10T07:01:37Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "f260f819e0794708868ed447ae154caa74d965f7",
+          "name": "LucasSD",
+          "email": "lucas.stonedrake@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/core/engine.py",
+        "tests/test_engine.py"
+      ],
+      "patch_sha256": "3fe0ce983b42eb6c10d2cd63e267133f7865981ea663bf3b9ffad54832ee175a"
+    },
+    {
+      "id": "commit-46cddc6ecfbe9a0750676143ef789acf6c2e637d",
+      "commit": "46cddc6ecfbe9a0750676143ef789acf6c2e637d",
+      "parent": "ae967d1c0671b2296e5efd92ef0a9ce02f68f5b3",
+      "integrated_at": "2024-10-02T08:04:03Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Ignore SyntaxError as well when SPIDER_LOADER_WARN_ONLY is set to True (#6484)",
+      "pr": {
+        "number": 6484,
+        "url": "https://github.com/scrapy/scrapy/pull/6484",
+        "author": {
+          "login": "mmoriniere",
+          "github_id": 26826430,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-01T12:33:12Z",
+        "merged_at": "2024-10-02T08:04:03Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "mmoriniere",
+        "email": "maxime.moriniere@hotmail.fr"
+      },
+      "contributors": [
+        {
+          "commit": "46cddc6ecfbe9a0750676143ef789acf6c2e637d",
+          "name": "mmoriniere",
+          "email": "maxime.moriniere@hotmail.fr"
+        }
+      ],
+      "changed_paths": [
+        "docs/news.rst",
+        "docs/topics/settings.rst",
+        "scrapy/spiderloader.py",
+        "tests/test_spiderloader/__init__.py"
+      ],
+      "patch_sha256": "052b87425d347633341dcebad8e296a46ef695d5faa7548c9775c64e7f78e9f9"
+    },
+    {
+      "id": "commit-7ec6b7e65b6f44740abb6466ef2132ebae8032d6",
+      "commit": "7ec6b7e65b6f44740abb6466ef2132ebae8032d6",
+      "parent": "46cddc6ecfbe9a0750676143ef789acf6c2e637d",
+      "integrated_at": "2024-10-08T11:34:11Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6487 from wRAR/drop-setuptools-dep",
+      "pr": {
+        "number": 6487,
+        "url": "https://github.com/scrapy/scrapy/pull/6487",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-07T18:09:03Z",
+        "merged_at": "2024-10-08T11:34:11Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "87651fdf47403767b5b79f075237e7351ba4853b",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "8c133fcf7e4f19d55d60dc6a090d75dab6db1a72",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "setup.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "61c2825d75802199527c0bb5a1d6ea04539f7fcd8c688f6553527317d26adbee"
+    },
+    {
+      "id": "commit-9736e49b52dae049563b529d7e45016c5e02494e",
+      "commit": "9736e49b52dae049563b529d7e45016c5e02494e",
+      "parent": "7ec6b7e65b6f44740abb6466ef2132ebae8032d6",
+      "integrated_at": "2024-10-10T19:24:31Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6489 from rettinghaus/pypa_action",
+      "pr": {
+        "number": 6489,
+        "url": "https://github.com/scrapy/scrapy/pull/6489",
+        "author": {
+          "login": "rettinghaus",
+          "github_id": 7693447,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-09T18:39:39Z",
+        "merged_at": "2024-10-10T19:24:31Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "5ef54741729739e9a161d80e74d0076dfdb973cc",
+          "name": "Klaus Rettinghaus",
+          "email": "klaus.rettinghaus@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        ".github/workflows/publish.yml"
+      ],
+      "patch_sha256": "15bd9e92f94607198f75498c3379fcbd97bc58b443984251f9816b2466c0be5c"
+    },
+    {
+      "id": "commit-53916630723a86277836053e1c54fe50655f0bd5",
+      "commit": "53916630723a86277836053e1c54fe50655f0bd5",
+      "parent": "9736e49b52dae049563b529d7e45016c5e02494e",
+      "integrated_at": "2024-10-16T08:03:16Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Drop Python 3.8 Support (#6472)",
+      "pr": {
+        "number": 6472,
+        "url": "https://github.com/scrapy/scrapy/pull/6472",
+        "author": {
+          "login": "vsevolodbreus",
+          "github_id": 18011425,
+          "identity_status": "known"
+        },
+        "created_at": "2024-09-01T13:10:42Z",
+        "merged_at": "2024-10-16T08:03:16Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Vsevolod Breus",
+        "email": "vsevolodbreus1@gmail.com"
+      },
+      "contributors": [
+        {
+          "commit": "53916630723a86277836053e1c54fe50655f0bd5",
+          "name": "Vsevolod Breus",
+          "email": "vsevolodbreus1@gmail.com"
+        }
+      ],
+      "changed_paths": [
+        ".github/workflows/checks.yml",
+        ".github/workflows/tests-macos.yml",
+        ".github/workflows/tests-ubuntu.yml",
+        ".github/workflows/tests-windows.yml",
+        ".pre-commit-config.yaml",
+        "README.rst",
+        "docs/intro/install.rst",
+        "scrapy/addons.py",
+        "scrapy/cmdline.py",
+        "scrapy/commands/__init__.py",
+        "scrapy/commands/bench.py",
+        "scrapy/commands/check.py",
+        "scrapy/commands/crawl.py",
+        "scrapy/commands/edit.py",
+        "scrapy/commands/fetch.py",
+        "scrapy/commands/genspider.py",
+        "scrapy/commands/list.py",
+        "scrapy/commands/parse.py",
+        "scrapy/commands/runspider.py",
+        "scrapy/commands/settings.py",
+        "scrapy/commands/shell.py",
+        "scrapy/commands/startproject.py",
+        "scrapy/commands/version.py",
+        "scrapy/contracts/__init__.py",
+        "scrapy/contracts/default.py",
+        "scrapy/core/downloader/__init__.py",
+        "scrapy/core/downloader/contextfactory.py",
+        "scrapy/core/downloader/handlers/__init__.py",
+        "scrapy/core/downloader/handlers/datauri.py",
+        "scrapy/core/downloader/handlers/ftp.py",
+        "scrapy/core/downloader/handlers/http10.py",
+        "scrapy/core/downloader/handlers/http11.py",
+        "scrapy/core/downloader/handlers/s3.py",
+        "scrapy/core/downloader/middleware.py",
+        "scrapy/core/downloader/tls.py",
+        "scrapy/core/downloader/webclient.py",
+        "scrapy/core/engine.py",
+        "scrapy/core/http2/agent.py",
+        "scrapy/core/http2/protocol.py",
+        "scrapy/core/http2/stream.py",
+        "scrapy/core/scheduler.py",
+        "scrapy/core/scraper.py",
+        "scrapy/core/spidermw.py",
+        "scrapy/crawler.py",
+        "scrapy/downloadermiddlewares/cookies.py",
+        "scrapy/downloadermiddlewares/defaultheaders.py",
+        "scrapy/downloadermiddlewares/httpcompression.py",
+        "scrapy/downloadermiddlewares/httpproxy.py",
+        "scrapy/downloadermiddlewares/offsite.py",
+        "scrapy/downloadermiddlewares/redirect.py",
+        "scrapy/downloadermiddlewares/retry.py",
+        "scrapy/downloadermiddlewares/robotstxt.py",
+        "scrapy/downloadermiddlewares/stats.py",
+        "scrapy/dupefilters.py",
+        "scrapy/exporters.py",
+        "scrapy/extension.py",
+        "scrapy/extensions/closespider.py",
+        "scrapy/extensions/feedexport.py",
+        "scrapy/extensions/httpcache.py",
+        "scrapy/extensions/logstats.py",
+        "scrapy/extensions/memusage.py",
+        "scrapy/extensions/periodic_log.py",
+        "scrapy/extensions/postprocessing.py",
+        "scrapy/extensions/statsmailer.py",
+        "scrapy/extensions/telnet.py",
+        "scrapy/extensions/throttle.py",
+        "scrapy/http/cookies.py",
+        "scrapy/http/headers.py",
+        "scrapy/http/request/__init__.py",
+        "scrapy/http/request/form.py",
+        "scrapy/http/request/json_request.py",
+        "scrapy/http/response/__init__.py",
+        "scrapy/http/response/text.py",
+        "scrapy/item.py",
+        "scrapy/linkextractors/__init__.py",
+        "scrapy/linkextractors/lxmlhtml.py",
+        "scrapy/logformatter.py",
+        "scrapy/mail.py",
+        "scrapy/middleware.py",
+        "scrapy/pipelines/__init__.py",
+        "scrapy/pipelines/files.py",
+        "scrapy/pipelines/images.py",
+        "scrapy/pipelines/media.py",
+        "scrapy/pqueues.py",
+        "scrapy/resolver.py",
+        "scrapy/responsetypes.py",
+        "scrapy/selector/unified.py",
+        "scrapy/settings/__init__.py",
+        "scrapy/shell.py",
+        "scrapy/signalmanager.py",
+        "scrapy/spiderloader.py",
+        "scrapy/spidermiddlewares/depth.py",
+        "scrapy/spidermiddlewares/httperror.py",
+        "scrapy/spidermiddlewares/offsite.py",
+        "scrapy/spidermiddlewares/referer.py",
+        "scrapy/spidermiddlewares/urllength.py",
+        "scrapy/spiders/__init__.py",
+        "scrapy/spiders/crawl.py",
+        "scrapy/spiders/feed.py",
+        "scrapy/spiders/init.py",
+        "scrapy/spiders/sitemap.py",
+        "scrapy/squeues.py",
+        "scrapy/statscollectors.py",
+        "scrapy/utils/asyncgen.py",
+        "scrapy/utils/conf.py",
+        "scrapy/utils/console.py",
+        "scrapy/utils/curl.py",
+        "scrapy/utils/datatypes.py",
+        "scrapy/utils/decorators.py",
+        "scrapy/utils/defer.py",
+        "scrapy/utils/deprecate.py",
+        "scrapy/utils/engine.py",
+        "scrapy/utils/iterators.py",
+        "scrapy/utils/log.py",
+        "scrapy/utils/misc.py",
+        "scrapy/utils/ossignal.py",
+        "scrapy/utils/project.py",
+        "scrapy/utils/python.py",
+        "scrapy/utils/reactor.py",
+        "scrapy/utils/request.py",
+        "scrapy/utils/response.py",
+        "scrapy/utils/signal.py",
+        "scrapy/utils/sitemap.py",
+        "scrapy/utils/spider.py",
+        "scrapy/utils/test.py",
+        "scrapy/utils/testproc.py",
+        "scrapy/utils/trackref.py",
+        "scrapy/utils/url.py",
+        "scrapy/utils/versions.py",
+        "setup.py",
+        "tests/mocks/dummydbm.py",
+        "tests/mockserver.py",
+        "tests/test_addons.py",
+        "tests/test_commands.py",
+        "tests/test_crawler.py",
+        "tests/test_downloader_handlers.py",
+        "tests/test_http2_client_protocol.py",
+        "tests/test_http_request.py",
+        "tests/test_pipeline_crawl.py",
+        "tests/test_pipeline_files.py",
+        "tests/test_pipeline_images.py",
+        "tests/test_request_cb_kwargs.py",
+        "tests/test_scheduler_base.py",
+        "tests/test_settings/__init__.py",
+        "tests/test_spidermiddleware.py",
+        "tests/test_spidermiddleware_httperror.py",
+        "tests/test_spidermiddleware_referer.py",
+        "tests/test_utils_datatypes.py",
+        "tests/test_utils_log.py",
+        "tests/test_utils_request.py",
+        "tests_typing/test_http_request.mypy-testing",
+        "tests_typing/test_http_response.mypy-testing",
+        "tox.ini"
+      ],
+      "patch_sha256": "682d62ed9eb49cf7cd395bcdd5c6a4d424eeebf585b1f4e5119671f9ec58b0ab"
+    },
+    {
+      "id": "commit-f65e64a7243d725d35bbf86ca6f5ae4c350dbcc5",
+      "commit": "f65e64a7243d725d35bbf86ca6f5ae4c350dbcc5",
+      "parent": "53916630723a86277836053e1c54fe50655f0bd5",
+      "integrated_at": "2024-10-16T16:38:44Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Misc typing improvements. (#6494)",
+      "pr": {
+        "number": 6494,
+        "url": "https://github.com/scrapy/scrapy/pull/6494",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-13T13:24:23Z",
+        "merged_at": "2024-10-16T16:38:44Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "f65e64a7243d725d35bbf86ca6f5ae4c350dbcc5",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/commands/check.py",
+        "scrapy/commands/genspider.py",
+        "scrapy/commands/parse.py",
+        "scrapy/core/engine.py",
+        "scrapy/core/scraper.py",
+        "scrapy/core/spidermw.py",
+        "scrapy/crawler.py",
+        "scrapy/downloadermiddlewares/httpcompression.py",
+        "scrapy/downloadermiddlewares/robotstxt.py",
+        "scrapy/extensions/feedexport.py",
+        "scrapy/pipelines/files.py",
+        "scrapy/utils/defer.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "19f75f2c88413feb297e4f64a5f80994681e1fedd52fd603be17fb67c203fa5f"
+    },
+    {
+      "id": "commit-c8e87ab21a216c546baa797b9a4e6fe27751a4d3",
+      "commit": "c8e87ab21a216c546baa797b9a4e6fe27751a4d3",
+      "parent": "f65e64a7243d725d35bbf86ca6f5ae4c350dbcc5",
+      "integrated_at": "2024-10-17T15:03:16Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Fixed typos (#6497)",
+      "pr": {
+        "number": 6497,
+        "url": "https://github.com/scrapy/scrapy/pull/6497",
+        "author": {
+          "login": "julian-st",
+          "github_id": 31321934,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-17T12:34:40Z",
+        "merged_at": "2024-10-17T15:03:16Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Julian Ste",
+        "email": "31321934+julian-st@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "c8e87ab21a216c546baa797b9a4e6fe27751a4d3",
+          "name": "Julian Ste",
+          "email": "31321934+julian-st@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "docs/faq.rst"
+      ],
+      "patch_sha256": "2ac0d4a1c9b5d20c1569dad59aa0dbb339c9d4983225064380cbe89a65233094"
+    },
+    {
+      "id": "commit-1138a5cf9945d4346c92da17e002e6da7a5c1883",
+      "commit": "1138a5cf9945d4346c92da17e002e6da7a5c1883",
+      "parent": "c8e87ab21a216c546baa797b9a4e6fe27751a4d3",
+      "integrated_at": "2024-10-17T18:18:23Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6498 from wRAR/remove-runtime-typing",
+      "pr": {
+        "number": 6498,
+        "url": "https://github.com/scrapy/scrapy/pull/6498",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-17T16:26:46Z",
+        "merged_at": "2024-10-17T18:18:23Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "7196a11f5321d05b79c9dedc29398a200d00c911",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "c9095ef927bc42e8f23c5d02c05a7b918f7aa5bf",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        ".pre-commit-config.yaml",
+        "scrapy/cmdline.py",
+        "scrapy/commands/__init__.py",
+        "scrapy/commands/genspider.py",
+        "scrapy/commands/parse.py",
+        "scrapy/commands/runspider.py",
+        "scrapy/commands/startproject.py",
+        "scrapy/contracts/__init__.py",
+        "scrapy/contracts/default.py",
+        "scrapy/core/downloader/__init__.py",
+        "scrapy/core/downloader/contextfactory.py",
+        "scrapy/core/downloader/handlers/__init__.py",
+        "scrapy/core/downloader/handlers/ftp.py",
+        "scrapy/core/downloader/handlers/http11.py",
+        "scrapy/core/downloader/handlers/http2.py",
+        "scrapy/core/downloader/handlers/s3.py",
+        "scrapy/core/downloader/middleware.py",
+        "scrapy/core/downloader/webclient.py",
+        "scrapy/core/engine.py",
+        "scrapy/core/http2/agent.py",
+        "scrapy/core/http2/protocol.py",
+        "scrapy/core/http2/stream.py",
+        "scrapy/core/scheduler.py",
+        "scrapy/core/scraper.py",
+        "scrapy/core/spidermw.py",
+        "scrapy/crawler.py",
+        "scrapy/downloadermiddlewares/ajaxcrawl.py",
+        "scrapy/downloadermiddlewares/cookies.py",
+        "scrapy/downloadermiddlewares/defaultheaders.py",
+        "scrapy/downloadermiddlewares/downloadtimeout.py",
+        "scrapy/downloadermiddlewares/httpauth.py",
+        "scrapy/downloadermiddlewares/httpcache.py",
+        "scrapy/downloadermiddlewares/httpcompression.py",
+        "scrapy/downloadermiddlewares/httpproxy.py",
+        "scrapy/downloadermiddlewares/redirect.py",
+        "scrapy/downloadermiddlewares/retry.py",
+        "scrapy/downloadermiddlewares/robotstxt.py",
+        "scrapy/downloadermiddlewares/stats.py",
+        "scrapy/downloadermiddlewares/useragent.py",
+        "scrapy/dupefilters.py",
+        "scrapy/exporters.py",
+        "scrapy/extensions/corestats.py",
+        "scrapy/extensions/debug.py",
+        "scrapy/extensions/feedexport.py",
+        "scrapy/extensions/httpcache.py",
+        "scrapy/extensions/logstats.py",
+        "scrapy/extensions/periodic_log.py",
+        "scrapy/extensions/spiderstate.py",
+        "scrapy/extensions/statsmailer.py",
+        "scrapy/extensions/throttle.py",
+        "scrapy/http/cookies.py",
+        "scrapy/http/headers.py",
+        "scrapy/http/request/__init__.py",
+        "scrapy/http/request/form.py",
+        "scrapy/http/request/json_request.py",
+        "scrapy/http/request/rpc.py",
+        "scrapy/http/response/__init__.py",
+        "scrapy/http/response/text.py",
+        "scrapy/linkextractors/lxmlhtml.py",
+        "scrapy/loader/__init__.py",
+        "scrapy/logformatter.py",
+        "scrapy/mail.py",
+        "scrapy/middleware.py",
+        "scrapy/pipelines/files.py",
+        "scrapy/pipelines/images.py",
+        "scrapy/pipelines/media.py",
+        "scrapy/pqueues.py",
+        "scrapy/resolver.py",
+        "scrapy/responsetypes.py",
+        "scrapy/robotstxt.py",
+        "scrapy/selector/unified.py",
+        "scrapy/settings/__init__.py",
+        "scrapy/shell.py",
+        "scrapy/spidermiddlewares/httperror.py",
+        "scrapy/spidermiddlewares/referer.py",
+        "scrapy/spiders/__init__.py",
+        "scrapy/spiders/crawl.py",
+        "scrapy/spiders/feed.py",
+        "scrapy/spiders/init.py",
+        "scrapy/spiders/sitemap.py",
+        "scrapy/squeues.py",
+        "scrapy/statscollectors.py",
+        "scrapy/utils/asyncgen.py",
+        "scrapy/utils/conf.py",
+        "scrapy/utils/console.py",
+        "scrapy/utils/curl.py",
+        "scrapy/utils/datatypes.py",
+        "scrapy/utils/defer.py",
+        "scrapy/utils/deprecate.py",
+        "scrapy/utils/httpobj.py",
+        "scrapy/utils/iterators.py",
+        "scrapy/utils/job.py",
+        "scrapy/utils/log.py",
+        "scrapy/utils/misc.py",
+        "scrapy/utils/ossignal.py",
+        "scrapy/utils/project.py",
+        "scrapy/utils/python.py",
+        "scrapy/utils/reactor.py",
+        "scrapy/utils/request.py",
+        "scrapy/utils/response.py",
+        "scrapy/utils/sitemap.py",
+        "scrapy/utils/spider.py",
+        "scrapy/utils/ssl.py",
+        "scrapy/utils/template.py",
+        "scrapy/utils/test.py",
+        "scrapy/utils/testproc.py",
+        "scrapy/utils/url.py",
+        "tests/CrawlerProcess/asyncio_deferred_signal.py",
+        "tests/spiders.py",
+        "tests/test_commands.py",
+        "tests/test_downloader_handlers.py",
+        "tests/test_feedexport.py",
+        "tests/test_linkextractors.py",
+        "tests/test_loader.py",
+        "tests/test_pipeline_crawl.py",
+        "tests/test_pipeline_images.py",
+        "tests/test_pipeline_media.py",
+        "tests/test_scheduler.py",
+        "tests/test_scheduler_base.py",
+        "tests/test_spidermiddleware.py",
+        "tests/test_spidermiddleware_referer.py",
+        "tests/test_utils_request.py"
+      ],
+      "patch_sha256": "2d3bf46379592477d4176b65a7fb5bf7d72c1c3954d7d44cf48c8b0d5aa94988"
+    },
+    {
+      "id": "commit-6d65708cb7f7b49b72fc17486fecfc1caf62e0af",
+      "commit": "6d65708cb7f7b49b72fc17486fecfc1caf62e0af",
+      "parent": "1138a5cf9945d4346c92da17e002e6da7a5c1883",
+      "integrated_at": "2024-10-17T19:08:11Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6499 from wRAR/3.8-cleanup",
+      "pr": {
+        "number": 6499,
+        "url": "https://github.com/scrapy/scrapy/pull/6499",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-17T18:23:23Z",
+        "merged_at": "2024-10-17T19:08:11Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "677e9772070ec8a92033f66dff45d7c421763203",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "5759b3f0f2b0a45588e7ae7cd455ee5e7d4f531c",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "7e07d48cc5bfb4e07e1319334884ab420a2616c0",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "docs/news.rst",
+        "docs/topics/downloader-middleware.rst",
+        "scrapy/robotstxt.py",
+        "scrapy/utils/reactor.py",
+        "tests/CrawlerProcess/asyncio_enabled_reactor.py",
+        "tests/CrawlerProcess/asyncio_enabled_reactor_different_loop.py",
+        "tests/CrawlerProcess/asyncio_enabled_reactor_same_loop.py",
+        "tests/test_downloadermiddleware_robotstxt.py",
+        "tests/test_robotstxt_interface.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "d8106294e8b8f1962f9b8a3acc192ea00b0fd3c8dae17892a2ac9e963ce96284"
+    },
+    {
+      "id": "commit-04d0411bf7538ebe8e81771ecf9c6792c71c863b",
+      "commit": "04d0411bf7538ebe8e81771ecf9c6792c71c863b",
+      "parent": "6d65708cb7f7b49b72fc17486fecfc1caf62e0af",
+      "integrated_at": "2024-10-21T10:30:49Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Filter test-time warnings. (#6501)",
+      "pr": {
+        "number": 6501,
+        "url": "https://github.com/scrapy/scrapy/pull/6501",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-19T08:31:21Z",
+        "merged_at": "2024-10-21T10:30:49Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "04d0411bf7538ebe8e81771ecf9c6792c71c863b",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "tests/test_crawl.py",
+        "tests/test_crawler.py",
+        "tests/test_downloadermiddleware_offsite.py",
+        "tests/test_dupefilters.py",
+        "tests/test_pipeline_crawl.py",
+        "tests/test_scheduler.py",
+        "tests/test_spiderloader/__init__.py",
+        "tests/test_utils_asyncio.py",
+        "tests/test_utils_datatypes.py",
+        "tests/test_utils_misc/__init__.py"
+      ],
+      "patch_sha256": "74898ed0935e2fbd87ca64457c2a5e9dadf47e4369db489d8629550546ff6a48"
+    },
+    {
+      "id": "commit-b4bad97eae6bcce790a626d244c63589f4134408",
+      "commit": "b4bad97eae6bcce790a626d244c63589f4134408",
+      "parent": "04d0411bf7538ebe8e81771ecf9c6792c71c863b",
+      "integrated_at": "2024-10-22T15:05:56Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Merge pull request #6166 from Gallaecio/py313",
+      "pr": {
+        "number": 6166,
+        "url": "https://github.com/scrapy/scrapy/pull/6166",
+        "author": {
+          "login": "Gallaecio",
+          "github_id": 705211,
+          "identity_status": "known"
+        },
+        "created_at": "2023-12-01T09:36:50Z",
+        "merged_at": "2024-10-22T15:05:56Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "d10c58ff38b88bf1cb67503645e9cb00a59d970f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "9bd5e5bcdbad47aee3e5d141c74e5d029502904c",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "29bb8692841491db388d4fa71f28b453a79bdab9",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "df6c51af0f518724151b69bd2d958a0c3fb18ff3",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "e139d22db9f3becc0a7e19e79daa1da3bb65383f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "ee9ee2d12d386764044ac7c73f5062548bd1157d",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "b3f562d6a5265a7879a9dde3a3dde231bb3970c7",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "c21c4a18509ec9657bfe6e6f99bd913bba7ea41d",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "70756fd57cff61a1806317127f7dfcd0e77bf1f0",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "1be8aee09c3fe532d42be9b22cae914f29c11f2e",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "5755e224d5f29b1d6b8b9caca1e208e84ae00822",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "e6e9fd75db251c274df37b0493e0305473fa6536",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "42347de53f8704c835cd0c25290245d73355d6f5",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "d9b5538e3c758d9835fd97a0a60ab2dff810e984",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "04bc1e6e2a51e874cc6d676ccb111b0793e2776e",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "b6d3d9076fe4c089a278e0a18bd05f1c0796418f",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "534a66e9548142a71b118c82e328a08c6e0350b4",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        },
+        {
+          "commit": "c66b51770637d3d72347ab41a201f672618aeaf2",
+          "name": "Adrián Chaves",
+          "email": "adrian@chaves.io"
+        }
+      ],
+      "changed_paths": [
+        ".github/workflows/checks.yml",
+        ".github/workflows/publish.yml",
+        ".github/workflows/tests-macos.yml",
+        ".github/workflows/tests-ubuntu.yml",
+        ".github/workflows/tests-windows.yml",
+        "setup.py",
+        "tests/test_utils_python.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "a97c2f4fc5c699b1c8ff305a2b3b1d6c626f66cd5786431c0934b65aa2e2d83c"
+    },
+    {
+      "id": "commit-0523e1616d32182499a2dcd3fb98b38bd3c74041",
+      "commit": "0523e1616d32182499a2dcd3fb98b38bd3c74041",
+      "parent": "b4bad97eae6bcce790a626d244c63589f4134408",
+      "integrated_at": "2024-10-29T09:16:03Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Explictly set html_baseurl on RTD. (#6507)",
+      "pr": {
+        "number": 6507,
+        "url": "https://github.com/scrapy/scrapy/pull/6507",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-25T18:51:58Z",
+        "merged_at": "2024-10-29T09:16:03Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "0523e1616d32182499a2dcd3fb98b38bd3c74041",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "docs/conf.py"
+      ],
+      "patch_sha256": "7f6b0d99272f61794b5f9741e61d3134fa18dca6f4b4f41635882747f43c0c4d"
+    },
+    {
+      "id": "commit-fcb5ab6cffa8cec7c731bbd81419635fa2f2ece0",
+      "commit": "fcb5ab6cffa8cec7c731bbd81419635fa2f2ece0",
+      "parent": "0523e1616d32182499a2dcd3fb98b38bd3c74041",
+      "integrated_at": "2024-10-29T09:21:07Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Remove code for unsupported Twisted. (#6510)",
+      "pr": {
+        "number": 6510,
+        "url": "https://github.com/scrapy/scrapy/pull/6510",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-26T08:42:19Z",
+        "merged_at": "2024-10-29T09:21:07Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "fcb5ab6cffa8cec7c731bbd81419635fa2f2ece0",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/mail.py",
+        "tests/test_mail.py"
+      ],
+      "patch_sha256": "1f5f359fae80f823a92224dad87154fba94b78ca749544aff0eb8f5992717a9f"
+    },
+    {
+      "id": "commit-5bbf8124ac6785b824b005ad1380039c963c2af1",
+      "commit": "5bbf8124ac6785b824b005ad1380039c963c2af1",
+      "parent": "fcb5ab6cffa8cec7c731bbd81419635fa2f2ece0",
+      "integrated_at": "2024-10-29T09:28:00Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Updated deprecated ast.NameConstant with ast.Constant #6305 (#6463)",
+      "pr": {
+        "number": 6463,
+        "url": "https://github.com/scrapy/scrapy/pull/6463",
+        "author": {
+          "login": "ThunderMind2019",
+          "github_id": 46158218,
+          "identity_status": "known"
+        },
+        "created_at": "2024-08-15T16:01:52Z",
+        "merged_at": "2024-10-29T09:28:00Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "ThunderMind",
+        "email": "46158218+ThunderMind2019@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "5bbf8124ac6785b824b005ad1380039c963c2af1",
+          "name": "ThunderMind",
+          "email": "46158218+ThunderMind2019@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/utils/misc.py"
+      ],
+      "patch_sha256": "f76e3b95266a0d8e66a2e202dce0dbc71a039960e683db815320915c7441c9b9"
+    },
+    {
+      "id": "commit-65ecd5d5287491cb0c44541252a127144438da01",
+      "commit": "65ecd5d5287491cb0c44541252a127144438da01",
+      "parent": "5bbf8124ac6785b824b005ad1380039c963c2af1",
+      "integrated_at": "2024-10-29T18:08:38Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Fixes for Twisted Version Check and Typing Issues (#6511)",
+      "pr": {
+        "number": 6511,
+        "url": "https://github.com/scrapy/scrapy/pull/6511",
+        "author": {
+          "login": "Rohitkr117",
+          "github_id": 145501871,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-26T19:13:49Z",
+        "merged_at": "2024-10-29T18:08:38Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Rohitkr117",
+        "email": "145501871+Rohitkr117@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "65ecd5d5287491cb0c44541252a127144438da01",
+          "name": "Rohitkr117",
+          "email": "145501871+Rohitkr117@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/pipelines/media.py"
+      ],
+      "patch_sha256": "2b42c996f912e829894b5e6f72ba922936bf062d1f25faf33c47b7dfa26a89e0"
+    },
+    {
+      "id": "commit-12b087b0f23d91a16c7382baeba96d5bf32ab946",
+      "commit": "12b087b0f23d91a16c7382baeba96d5bf32ab946",
+      "parent": "65ecd5d5287491cb0c44541252a127144438da01",
+      "integrated_at": "2024-10-29T18:30:33Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Added ignore statements for Windows specific typing issues (#6516)",
+      "pr": {
+        "number": 6516,
+        "url": "https://github.com/scrapy/scrapy/pull/6516",
+        "author": {
+          "login": "Rohitkr117",
+          "github_id": 145501871,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-28T18:39:23Z",
+        "merged_at": "2024-10-29T18:30:33Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Rohitkr117",
+        "email": "145501871+Rohitkr117@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "12b087b0f23d91a16c7382baeba96d5bf32ab946",
+          "name": "Rohitkr117",
+          "email": "145501871+Rohitkr117@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/extensions/debug.py",
+        "scrapy/utils/console.py"
+      ],
+      "patch_sha256": "c01ae99e19d0d95d238bb26a2e2b386fe0e3973eabc5832ba3bd20e5dd6dbf41"
+    },
+    {
+      "id": "commit-d2bdbad8c8cc5e5b4b9d3a79c94e2411a44e94be",
+      "commit": "d2bdbad8c8cc5e5b4b9d3a79c94e2411a44e94be",
+      "parent": "12b087b0f23d91a16c7382baeba96d5bf32ab946",
+      "integrated_at": "2024-10-29T19:28:35Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Deprecate `scrapy.twisted_version` (#6512)",
+      "pr": {
+        "number": 6512,
+        "url": "https://github.com/scrapy/scrapy/pull/6512",
+        "author": {
+          "login": "Laerte",
+          "github_id": 5853172,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-26T19:42:19Z",
+        "merged_at": "2024-10-29T19:28:35Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Laerte Pereira",
+        "email": "5853172+Laerte@users.noreply.github.com"
+      },
+      "contributors": [
+        {
+          "commit": "d2bdbad8c8cc5e5b4b9d3a79c94e2411a44e94be",
+          "name": "Laerte Pereira",
+          "email": "5853172+Laerte@users.noreply.github.com"
+        }
+      ],
+      "changed_paths": [
+        "scrapy/__init__.py",
+        "tests/test_scrapy__getattr__.py"
+      ],
+      "patch_sha256": "2fd86fa18119cbfebcdcf04a2005fa99e78f1976af29d3927d82831e8ba8f697"
+    },
+    {
+      "id": "commit-d85c39f5bcd728915fccece86f2b2e4ef37c0e53",
+      "commit": "d85c39f5bcd728915fccece86f2b2e4ef37c0e53",
+      "parent": "d2bdbad8c8cc5e5b4b9d3a79c94e2411a44e94be",
+      "integrated_at": "2024-10-31T13:06:22Z",
+      "timestamp_basis": "github_merged_at",
+      "subject": "Deprecation removals. (#6500)",
+      "pr": {
+        "number": 6500,
+        "url": "https://github.com/scrapy/scrapy/pull/6500",
+        "author": {
+          "login": "wRAR",
+          "github_id": 241039,
+          "identity_status": "known"
+        },
+        "created_at": "2024-10-18T19:22:18Z",
+        "merged_at": "2024-10-31T13:06:22Z",
+        "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+      },
+      "commit_author": {
+        "name": "Andrey Rakhmatullin",
+        "email": "wrar@wrar.name"
+      },
+      "contributors": [
+        {
+          "commit": "d85c39f5bcd728915fccece86f2b2e4ef37c0e53",
+          "name": "Andrey Rakhmatullin",
+          "email": "wrar@wrar.name"
+        }
+      ],
+      "changed_paths": [
+        "conftest.py",
+        "docs/topics/commands.rst",
+        "extras/scrapy_zsh_completion",
+        "pytest.ini",
+        "scrapy/commands/__init__.py",
+        "scrapy/crawler.py",
+        "scrapy/downloadermiddlewares/httpcompression.py",
+        "scrapy/downloadermiddlewares/retry.py",
+        "scrapy/extensions/feedexport.py",
+        "scrapy/pipelines/images.py",
+        "scrapy/utils/conf.py",
+        "scrapy/utils/reactor.py",
+        "scrapy/utils/request.py",
+        "tests/test_crawler.py",
+        "tests/test_downloader_handlers.py",
+        "tests/test_downloadermiddleware_httpcompression.py",
+        "tests/test_downloadermiddleware_retry.py",
+        "tests/test_feedexport.py",
+        "tests/test_pipeline_files.py",
+        "tests/test_pipeline_images.py",
+        "tests/test_utils_conf.py",
+        "tox.ini"
+      ],
+      "patch_sha256": "c39492b2c562fa2c44dd0e1dbfbb2057f710ee4bf6da407437f6b9da9b905b85"
+    }
+  ],
+  "corpus_sha256": "6f5205c01e2f8c515eedcb6df0239519877e77a7a5aba4f914d8cd1694d57c64"
+}

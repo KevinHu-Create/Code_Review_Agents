@@ -31,9 +31,23 @@ class GitHubAIReviewGraph:
     def run(self) -> GraphResult:
         """Run the selected graph branch."""
         if self.args.review:
+            provider = getattr(self.args, "llm_provider", "openai")
             llm_client = OpenAIReviewClient(
-                api_key=self.args.openai_api_key,
+                api_key=getattr(
+                    self.args,
+                    "llm_api_key",
+                    getattr(self.args, "openai_api_key", None) if provider == "openai" else None,
+                ),
                 model=self.args.review_model,
+                provider=provider,
+                base_url=getattr(self.args, "llm_base_url", None),
+                reasoning_effort=getattr(self.args, "llm_reasoning_effort", None),
+                max_output_tokens=getattr(self.args, "llm_max_output_tokens", None),
+                timeout_seconds=getattr(self.args, "llm_timeout_seconds", 300),
+                max_concurrency=getattr(self.args, "llm_max_concurrency", 0),
+                requests_per_minute=getattr(self.args, "llm_requests_per_minute", 0),
+                backoff_base_seconds=getattr(self.args, "llm_backoff_base_seconds", 2),
+                backoff_max_seconds=getattr(self.args, "llm_backoff_max_seconds", 60),
                 input_cost_per_1m=getattr(self.args, "openai_input_cost_per_1m", 0.0),
                 output_cost_per_1m=getattr(self.args, "openai_output_cost_per_1m", 0.0),
             )

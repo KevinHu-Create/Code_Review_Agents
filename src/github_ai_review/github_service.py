@@ -11,6 +11,7 @@ from typing import Any, ContextManager
 import requests
 
 from github_ai_review.models import LineInfo, PullRequestFile
+from github_ai_review.pr_discovery import CompletePRDiscovery
 from github_ai_review.tracing import ReviewRunTrace
 
 LOGGER = logging.getLogger(__name__)
@@ -90,39 +91,29 @@ class GitHubChangeService:
 
         return " ".join(parts)
 
-    def search_changes(self, query_params: dict[str, Any], limit: int) -> list[dict[str, Any]]:
-        """Search pull requests and return normalized lightweight metadata only."""
+    def search_changes(self, query_params: dict[str, Any], limit: int | None = None) -> list[dict[str, Any]]:
+        """Return every matching PR; an explicit limit is a fail-closed budget."""
+        query_params = {"repo": self.repo, **query_params}
         query = self.build_search_query(query_params)
         LOGGER.info("Searching GitHub PRs: %s", query)
         with self._github_span("search_changes", {"query": query, "limit": limit}):
-            raw_items = self._search_pull_requests(query, limit)
+            raw_items = self._search_pull_requests(query_params, limit)
             changes = [self._normalize_pr(item) for item in raw_items]
+            for change in changes:
+                change["repo"] = query_params["repo"]
             if query_params.get("status") and query_params.get("status") != "all":
                 for change in changes:
                     change["status"] = query_params["status"]
         LOGGER.info("Search returned %s normalized PRs", len(changes))
         return changes
 
-    def _search_pull_requests(self, query: str, limit: int) -> list[dict[str, Any]]:
-        items: list[dict[str, Any]] = []
-        page = 1
-        remaining = max(limit, 0)
-        while remaining > 0:
-            per_page = min(100, remaining)
-            response = self.session.get(
-                f"{self.api_url}/search/issues",
-                params={"q": query, "per_page": per_page, "page": page},
-                timeout=60,
-            )
-            response.raise_for_status()
-            payload = response.json()
-            page_items = payload.get("items", [])
-            items.extend(page_items)
-            if len(page_items) < per_page:
-                break
-            remaining -= len(page_items)
-            page += 1
-        return items[:limit]
+    def _search_pull_requests(self, query_params: dict[str, Any], limit: int | None) -> list[dict[str, Any]]:
+        discovery = CompletePRDiscovery(self.session, self.api_url, query_params, self.build_search_query)
+        items = discovery.run(limit)
+        if self.trace:
+            self.trace.record_event(category="github", name="pr_discovery_complete", status="success",
+                                    latency_ms=0, metadata=discovery.stats)
+        return items
 
     def get_pull_request(self, pr_number: int) -> dict[str, Any]:
         """Fetch one pull request and normalize it to the common change schema."""
@@ -185,7 +176,7 @@ class GitHubChangeService:
             enriched.append(item)
         return enriched
 
-    def discover_users(self, query_params: dict[str, Any], limit: int) -> list[str]:
+    def discover_users(self, query_params: dict[str, Any], limit: int | None = None) -> list[str]:
         """Discover PR authors for a repo and period."""
         params = dict(query_params)
         params.pop("owner", None)

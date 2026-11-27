@@ -10,9 +10,11 @@ from pathlib import Path
 from typing import Any
 
 from github_ai_review.context_builder import build_pr_review_context
-from github_ai_review.chunking import build_review_chunks
+from github_ai_review.config import DEEPSEEK_MAX_OUTPUT_TOKENS, LLM_BASE_URLS
+from github_ai_review.chunking import CHUNK_ID_CONTRACT, CHUNKING_CONTRACT, build_review_chunks, index_review_chunks
 from github_ai_review.exporters import export_changes_to_csv, export_json, export_markdown, export_summary_to_csv
 from github_ai_review.github_service import GitHubChangeService
+from github_ai_review.pr_discovery import PR_DISCOVERY_CONTRACT
 from github_ai_review.openai_client import OpenAIReviewClient
 from github_ai_review.persistence import (
     CheckpointRun,
@@ -56,6 +58,9 @@ from github_ai_review.workflow_utils import (
 
 LOGGER = logging.getLogger(__name__)
 
+# Bind payload/plan changes independently of chunk identity and splitting rules.
+REVIEW_INPUT_CONTRACT = "full-review-no-chunk-ranking-v1"
+
 
 @dataclass
 class SinglePRContextNode:
@@ -75,8 +80,6 @@ class SinglePRContextNode:
             files,
             max_patch_chars=self.args.max_patch_chars,
             max_chunk_chars=self.args.max_chunk_chars,
-            max_subchunks_per_hunk=self.args.max_subchunks_per_hunk,
-            max_file_chunks=self.args.max_file_chunks,
         )
         output_path = Path(self.args.output_dir) / "contexts" / f"{safe_repo(self.args.repo)}_pr_{self.args.pr}_context.md"
         return export_markdown(context, output_path)
@@ -211,7 +214,9 @@ class ReviewPlanNode:
                 "priority_score_reference": "deprecated_no_filtering",
                 "scoring_method": "deterministic_pr_metadata",
                 "llm_scoring": False,
-                "candidate_limit": self.args.limit,
+                "candidate_safety_limit": self.args.limit,
+                "discovery_contract": PR_DISCOVERY_CONTRACT,
+                "discovery_scope": "all_matching_prs",
                 "selection": "review_all_candidates_deterministic_priority",
                 "thread_pool": _fanout_summary(fanout),
             },
@@ -248,37 +253,21 @@ class ReviewPlanNode:
         }
 
 
-@dataclass
-class MetadataTriageNode:
-    """Build deterministic chunk priority summaries for one PR."""
-
-    args: argparse.Namespace
-
-    def run(
-        self,
-        change: dict[str, Any],
-        repo_context: dict[str, Any],
-        file_summary: list[dict[str, Any]],
-        chunk_summary: list[dict[str, Any]],
-        chunks_by_id: dict[str, dict[str, Any]],
-        chunk_warnings: list[str],
-    ) -> dict[str, Any]:
-        ranked_chunk_summaries = _rank_chunk_summaries_deterministically(chunk_summary, chunks_by_id)
-        selected_ids = _select_all_reviewable_chunk_ids(ranked_chunk_summaries, chunks_by_id)
-        return {
-            "ranked_chunk_summaries": ranked_chunk_summaries,
-            "final_selected_chunk_ids": selected_ids,
-            "selection_policy": {
-                "priority_score_reference": "deprecated_no_filtering",
-                "scoring_method": "deterministic_chunk_metadata",
-                "llm_scoring": False,
-                "generated_chunk_count": len(chunk_summary),
-                "selected_chunk_count": len(selected_ids),
-                "selection": "review_all_generated_chunks_deterministic_priority",
-            },
-            "failed_chunk_scores": [],
-            "chunk_warnings": chunk_warnings,
-        }
+def _build_chunk_plan(chunks_by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Schedule every validated chunk in generation order, without pre-scoring."""
+    selected_ids = list(chunks_by_id)
+    return {
+        "selected_chunk_ids": selected_ids,
+        "selection_policy": {
+            "generated_chunk_count": len(selected_ids),
+            "selected_chunk_count": len(selected_ids),
+            "chunk_id_contract": CHUNK_ID_CONTRACT,
+            "chunking_contract": CHUNKING_CONTRACT,
+            "review_input_contract": REVIEW_INPUT_CONTRACT,
+            "selection": "review_all_generated_chunks",
+            "order": "generation_order",
+        },
+    }
 
 
 @dataclass
@@ -293,7 +282,6 @@ class ChunkReviewNode:
         change: dict[str, Any],
         repo_context: dict[str, Any],
         file_summary: list[dict[str, Any]],
-        ranked_chunk_summaries: list[dict[str, Any]],
         chunk: dict[str, Any],
     ) -> dict[str, Any]:
         chunk_id = str(chunk.get("chunk_id") or "")
@@ -306,8 +294,6 @@ class ChunkReviewNode:
                 "pull_request": _pr_metadata(change),
                 "repository_context": repo_context,
                 "file_summary": file_summary,
-                "ranked_chunk_summaries": ranked_chunk_summaries,
-                "chunk_priority": _find_ranked_item(ranked_chunk_summaries, "chunk_id", chunk_id),
                 "chunk": chunk,
             },
             max_output_tokens=2500,
@@ -327,7 +313,7 @@ class PRAggregationNode:
         repo_context: dict[str, Any],
         file_summary: list[dict[str, Any]],
         chunk_warnings: list[str],
-        triage_result: dict[str, Any],
+        chunk_plan: dict[str, Any],
         chunk_reviews: list[dict[str, Any]],
         failed_chunk_reviews: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
@@ -343,9 +329,7 @@ class PRAggregationNode:
                 "repository_context": repo_context,
                 "file_summary": file_summary,
                 "chunk_warnings": chunk_warnings,
-                "ranked_chunk_summaries": triage_result.get("ranked_chunk_summaries", []),
-                "chunk_selection_policy": triage_result.get("selection_policy", {}),
-                "failed_chunk_scores": triage_result.get("failed_chunk_scores", []),
+                "chunk_selection_policy": chunk_plan["selection_policy"],
                 "chunk_reviews": chunk_reviews,
                 "failed_chunk_reviews": _stable_failures(failed_chunk_reviews or []),
             },
@@ -368,6 +352,7 @@ class PRReviewNode:
     checkpoint_id: str | None = None
 
     def run(self, candidate: dict[str, Any], repo_context: dict[str, Any]) -> dict[str, Any]:
+        _validate_llm_identity(self.args, self.llm_client)
         versions = self.checkpoint_run.versions if self.checkpoint_run else None
         with versions.lease() if versions else nullcontext():
             return self._run(candidate, repo_context)
@@ -387,21 +372,10 @@ class PRReviewNode:
             files,
             pr_number=pr_number,
             max_chunk_chars=self.args.max_chunk_chars,
-            max_subchunks_per_hunk=self.args.max_subchunks_per_hunk,
-            max_chunks_per_file=self.args.max_file_chunks,
         )
         file_summary = candidate.get("file_summary") or [_file_summary(item) for item in files]
-        chunk_summary = [_chunk_summary(item) for item in chunks]
-        chunks_by_id = {str(item["chunk_id"]): item for item in chunks}
-
-        triage_result = MetadataTriageNode(self.args).run(
-            change=change,
-            repo_context=repo_context,
-            file_summary=file_summary,
-            chunk_summary=chunk_summary,
-            chunks_by_id=chunks_by_id,
-            chunk_warnings=chunk_warnings,
-        )
+        chunks_by_id = index_review_chunks(chunks)
+        chunk_plan = _build_chunk_plan(chunks_by_id)
 
         chunk_tasks = [
             ThreadPoolTask(
@@ -410,7 +384,6 @@ class PRReviewNode:
                     change=change,
                     repo_context=repo_context,
                     file_summary=file_summary,
-                    ranked_chunk_summaries=triage_result["ranked_chunk_summaries"],
                     chunk=chunks_by_id[chunk_id],
                 ),
                 metadata={
@@ -421,14 +394,15 @@ class PRReviewNode:
                             "change": change,
                             "repo_context": repo_context,
                             "file_summary": file_summary,
-                            "ranked_chunk_summaries": triage_result["ranked_chunk_summaries"],
+                            "review_input_contract": REVIEW_INPUT_CONTRACT,
                             "chunk": chunks_by_id[chunk_id],
                             "model": getattr(self.args, "review_model", None),
+                            **_llm_identity_fields(self.args),
                         }
                     ),
                 },
             )
-            for chunk_id in triage_result["final_selected_chunk_ids"]
+            for chunk_id in chunk_plan["selected_chunk_ids"]
         ]
         checkpoint_options = _fanout_checkpoint_options(
             self.checkpoint_run,
@@ -440,7 +414,7 @@ class PRReviewNode:
         chunk_fanout = run_thread_pool_tasks(
             tasks=chunk_tasks,
             task_group="chunk_review",
-            max_workers=getattr(self.args, "chunk_review_workers", 1),
+            max_workers=getattr(self.args, "chunk_review_workers", 0),
             max_retries=self.args.max_review_retries,
             max_failed_tasks=self.args.max_failed_review_tasks,
             retry_base_seconds=self.args.review_retry_base_seconds,
@@ -450,7 +424,7 @@ class PRReviewNode:
         successful_chunks = {envelope["task_id"]: envelope["result"] for envelope in chunk_fanout["successes"]}
         chunk_reviews = [
             successful_chunks[chunk_id]
-            for chunk_id in triage_result["final_selected_chunk_ids"]
+            for chunk_id in chunk_plan["selected_chunk_ids"]
             if chunk_id in successful_chunks
         ]
         failed_chunk_reviews = _public_failures(chunk_fanout)
@@ -460,7 +434,7 @@ class PRReviewNode:
             repo_context=repo_context,
             file_summary=file_summary,
             chunk_warnings=chunk_warnings,
-            triage_result=triage_result,
+            chunk_plan=chunk_plan,
             chunk_reviews=chunk_reviews,
             failed_chunk_reviews=failed_chunk_reviews,
         )
@@ -469,7 +443,7 @@ class PRReviewNode:
             "pull_request_priority": candidate.get("pull_request_priority"),
             "file_summary": file_summary,
             "chunk_warnings": chunk_warnings,
-            "triage_result": triage_result,
+            "chunk_plan": chunk_plan,
             "chunk_reviews": chunk_reviews,
             "failed_chunk_reviews": failed_chunk_reviews,
             "chunk_review_thread_pool": _fanout_summary(chunk_fanout),
@@ -546,6 +520,7 @@ class UserLLMReviewNode:
         raise WorkflowRevisionChanged("Inputs changed repeatedly; resume when source updates settle")
 
     def _run(self, resources: ExitStack) -> dict[str, Any]:
+        _validate_llm_identity(self.args, self.llm_client)
         initial_query_params = build_query_params(self.args, owner=self.args.owner, period=_period_from_args(self.args))
         thread_id = _review_thread_id(
             args=self.args,
@@ -726,9 +701,10 @@ class UserLLMReviewNode:
                         "candidate": candidate,
                         "repo_context": repo_context,
                         "model": getattr(self.args, "review_model", None),
+                        **_llm_identity_fields(self.args),
                         "max_chunk_chars": self.args.max_chunk_chars,
-                        "max_subchunks_per_hunk": self.args.max_subchunks_per_hunk,
-                        "max_file_chunks": self.args.max_file_chunks,
+                        "chunking_contract": CHUNKING_CONTRACT,
+                        "review_input_contract": REVIEW_INPUT_CONTRACT,
                     }
                 )
                 pr_tasks.append(
@@ -894,6 +870,7 @@ class UserLLMReviewBatchNode:
     trace: ReviewRunTrace | None = None
 
     def run(self) -> dict[str, Any]:
+        _validate_llm_identity(self.args, self.llm_client)
         period = _period_from_args(self.args)
         query_params = build_query_params(self.args, owner=None, period=period)
         trace = self.trace or _new_review_trace(
@@ -1079,6 +1056,7 @@ def _new_review_trace(
             "before": query_params.get("before"),
             "status": args.status,
             "model": getattr(args, "review_model", None),
+            **_llm_identity_fields(args),
             "thread_id": thread_id,
         },
         input_cost_per_1m=getattr(args, "openai_input_cost_per_1m", 0.0),
@@ -1099,7 +1077,56 @@ def _review_thread_id(
     after = query_params.get("after") or "latest"
     before = query_params.get("before") or "open"
     owner_part = owner or "all_users"
-    return f"github:{safe_repo(args.repo)}:{owner_part}:{after}:{before}:{mode}"
+    identity = _llm_identity_fields(args)
+    suffix = ""
+    if identity:
+        suffix = ":llm:" + request_digest(
+            {**identity, "model": getattr(args, "review_model", None)}
+        )[:20]
+    return f"github:{safe_repo(args.repo)}:{owner_part}:{after}:{before}:{mode}{suffix}"
+
+
+def _llm_identity_fields(args: argparse.Namespace) -> dict[str, Any]:
+    """Separate provider experiments without invalidating legacy OpenAI runs.
+
+    Credentials never enter persisted configuration. A new independent trial
+    (or provider account) should additionally use a fresh explicit thread ID.
+    """
+    provider = getattr(args, "llm_provider", "openai") or "openai"
+    base_url = (getattr(args, "llm_base_url", None) or LLM_BASE_URLS[provider]).rstrip("/")
+    reasoning = getattr(args, "llm_reasoning_effort", None)
+    tokens = getattr(args, "llm_max_output_tokens", None)
+    if provider in {"nvidia", "deepseek"}:
+        reasoning = reasoning or ("max" if provider == "nvidia" else "high")
+        tokens = tokens if tokens is not None else (DEEPSEEK_MAX_OUTPUT_TOKENS if provider == "deepseek" else 16384)
+    if (provider == "openai" and base_url == "https://api.openai.com/v1"
+            and reasoning is None and tokens is None):
+        return {}
+    config = {
+        "provider": provider,
+        "base_url": base_url,
+        "api_mode": "responses" if provider == "openai" else "chat_completions",
+        "reasoning_effort": reasoning,
+        "max_output_tokens": tokens,
+    }
+    if getattr(args, "review_source_tools", False):
+        from github_ai_review.tool_review import TOOL_POLICY
+        config["source_tools"] = TOOL_POLICY
+    if provider == "deepseek":
+        from github_ai_review.config import deepseek_output_contract
+        config["structured_output"] = deepseek_output_contract(base_url)
+    return {"llm_config": config}
+
+
+def _validate_llm_identity(args: argparse.Namespace, llm_client: Any) -> None:
+    """Fail before checkpoint access if a caller supplies a mismatched client."""
+    actual = getattr(llm_client, "identity_config", None)
+    # Older test/embedding clients do not expose this provider contract.
+    if actual is None:
+        return
+    expected = _llm_identity_fields(args).get("llm_config", {})
+    if actual != expected or getattr(llm_client, "model", None) != getattr(args, "review_model", None):
+        raise ValueError("Review client configuration differs from workflow identity; align model/provider settings before resuming")
 
 
 def _workflow_frozen_request(
@@ -1113,12 +1140,17 @@ def _workflow_frozen_request(
     return {
         "workflow": "github_ai_review",
         "version": 1,
+        "pr_discovery_contract": PR_DISCOVERY_CONTRACT,
+        "chunk_id_contract": CHUNK_ID_CONTRACT,
+        "chunking_contract": CHUNKING_CONTRACT,
+        "review_input_contract": REVIEW_INPUT_CONTRACT,
         "mode": mode,
         "repo": args.repo,
         "owner": owner,
         "query_params": query_params,
         "limit": args.limit,
         "review_model": getattr(args, "review_model", None),
+        **_llm_identity_fields(args),
         "review_contract_digest": request_digest(
             {
                 "chunk_instructions": CHUNK_REVIEW_INSTRUCTIONS,
@@ -1132,8 +1164,6 @@ def _workflow_frozen_request(
         "include_readme_context": args.include_readme_context,
         "max_readme_chars": args.max_readme_chars,
         "max_chunk_chars": args.max_chunk_chars,
-        "max_subchunks_per_hunk": args.max_subchunks_per_hunk,
-        "max_file_chunks": args.max_file_chunks,
     }
 
 
@@ -1268,7 +1298,7 @@ def _build_user_review_metrics(state: dict[str, Any], trace: ReviewRunTrace) -> 
     failed_prs = len(failed_pr_reviews)
     reviewed_chunks = sum(len(item.get("chunk_reviews") or []) for item in pr_reviews)
     planned_chunks = sum(
-        int(((item.get("triage_result") or {}).get("selection_policy") or {}).get("selected_chunk_count") or 0)
+        int(((item.get("chunk_plan") or {}).get("selection_policy") or {}).get("selected_chunk_count") or 0)
         for item in pr_reviews
     )
     chunk_warnings = [warning for item in pr_reviews for warning in item.get("chunk_warnings", [])]
@@ -1437,6 +1467,9 @@ def _versioned_completion(llm_client: Any, checkpoint_run: CheckpointRun | None,
             )]
     sources = versions.sources(source_ids)
     inputs = {"request": request, "model": getattr(llm_client, "model", None)}
+    identity = getattr(llm_client, "identity_config", None)
+    if identity:
+        inputs["llm_config"] = identity
     return versions.call(task_id, inputs, sources, evidence,
                          lambda frozen: llm_client.complete_json(**frozen["request"]))
 
@@ -1594,63 +1627,12 @@ def _deterministic_pr_priority_summary(change: dict[str, Any], file_summary: lis
     }
 
 
-def _deterministic_chunk_priority_summary(summary: dict[str, Any], chunk: dict[str, Any]) -> dict[str, Any]:
-    path_flags = summary.get("path_classification") or {}
-    chars = int(summary.get("chars") or 0)
-    added_count = int(summary.get("added_line_count") or 0)
-    deleted_count = int(summary.get("deleted_line_count") or 0)
-    is_oversized = bool(summary.get("is_oversized"))
-
-    score = 0.08
-    score += min(chars / 18_000, 0.22)
-    score += min((added_count + deleted_count) / 250, 0.18)
-    if path_flags.get("is_source"):
-        score += 0.28
-    if path_flags.get("is_test"):
-        score += 0.08
-    if path_flags.get("is_config"):
-        score += 0.08
-    if is_oversized:
-        score += 0.10
-    if _chunk_has_risk_terms(summary):
-        score += 0.10
-    if path_flags.get("is_docs") and not path_flags.get("is_source"):
-        score = min(score, 0.35)
-
-    score = round(min(1.0, max(0.05, score)), 2)
-    risk_level = "high" if score >= 0.70 else "medium" if score >= 0.35 else "low"
-    file_path = str(summary.get("file") or chunk.get("file") or "")
-    chunk_id = str(summary.get("chunk_id") or chunk.get("chunk_id") or "")
-    hunk = summary.get("hunk_header") or "no hunk header"
-    return {
-        "chunk_id": chunk_id,
-        "summary": f"{file_path} {summary.get('chunk_type') or 'chunk'} around {hunk}.",
-        "score": score,
-        "risk_level": risk_level,
-        "reason": _chunk_priority_reason(summary, path_flags, is_oversized),
-        "focus_areas": _chunk_focus_areas(file_path, path_flags, summary),
-        "scoring_method": "deterministic_chunk_metadata",
-    }
-
-
 def _classified_count(file_summary: list[dict[str, Any]], key: str) -> int:
     return sum(1 for item in file_summary if (item.get("path_classification") or {}).get(key))
 
 
 def _change_text_has_risk_terms(change: dict[str, Any]) -> bool:
     text = f"{change.get('title') or ''} {change.get('description') or ''}".lower()
-    terms = ("security", "auth", "permission", "unsafe", "url", "parser", "cache", "retry", "timeout", "race")
-    return any(term in text for term in terms)
-
-
-def _chunk_has_risk_terms(summary: dict[str, Any]) -> bool:
-    text = " ".join(
-        [
-            str(summary.get("hunk_header") or ""),
-            " ".join(str(item) for item in summary.get("added_line_samples") or []),
-            " ".join(str(item) for item in summary.get("deleted_line_samples") or []),
-        ]
-    ).lower()
     terms = ("security", "auth", "permission", "unsafe", "url", "parser", "cache", "retry", "timeout", "race")
     return any(term in text for term in terms)
 
@@ -1701,39 +1683,6 @@ def _pr_focus_areas(source_count: int, test_count: int, docs_count: int, config_
     if key_files:
         focus.append("Prioritize high-change files: " + ", ".join(key_files[:3]))
     return focus or ["Review changed files for correctness and test coverage."]
-
-
-def _chunk_priority_reason(summary: dict[str, Any], path_flags: dict[str, Any], is_oversized: bool) -> str:
-    reasons: list[str] = []
-    if path_flags.get("is_source"):
-        reasons.append("source code")
-    if path_flags.get("is_test"):
-        reasons.append("test code")
-    if path_flags.get("is_config"):
-        reasons.append("configuration")
-    if path_flags.get("is_docs") and not reasons:
-        reasons.append("documentation")
-    if is_oversized:
-        reasons.append("oversized hunk/subchunk")
-    reasons.append(f"{summary.get('chars') or 0} chars")
-    return "Priority is based on " + ", ".join(reasons) + "."
-
-
-def _chunk_focus_areas(file_path: str, path_flags: dict[str, Any], summary: dict[str, Any]) -> list[str]:
-    focus: list[str] = []
-    if path_flags.get("is_source"):
-        focus.append("Behavioral correctness")
-    if path_flags.get("is_test"):
-        focus.append("Regression coverage")
-    if path_flags.get("is_config"):
-        focus.append("Configuration/runtime impact")
-    if path_flags.get("is_docs") and not focus:
-        focus.append("Documentation accuracy")
-    if summary.get("hunk_header"):
-        focus.append(f"Hunk context: {summary['hunk_header']}")
-    if file_path:
-        focus.append(f"Changed file: {file_path}")
-    return focus or ["Patch correctness"]
 
 
 def _rank_pr_candidates(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1794,55 +1743,6 @@ def _fallback_pr_priority_summary(change: dict[str, Any], failure: dict[str, Any
     }
 
 
-def _rank_chunk_summaries_deterministically(
-    chunk_summaries: list[dict[str, Any]],
-    chunks_by_id: dict[str, dict[str, Any]],
-) -> list[dict[str, Any]]:
-    valid_reviews = [
-        _deterministic_chunk_priority_summary(item, chunks_by_id[str(item.get("chunk_id") or "")])
-        for item in chunk_summaries
-        if str(item.get("chunk_id") or "") in chunks_by_id
-    ]
-    ranked = sorted(
-        valid_reviews,
-        key=lambda item: (
-            -float(item.get("score") or 0),
-            str(item.get("chunk_id") or ""),
-        ),
-    )
-    output: list[dict[str, Any]] = []
-    for rank, item in enumerate(ranked, start=1):
-        ranked_item = dict(item)
-        ranked_item["rank"] = rank
-        chunk = chunks_by_id[str(ranked_item["chunk_id"])]
-        ranked_item["file"] = chunk.get("file")
-        ranked_item["chars"] = chunk.get("chars")
-        ranked_item["chunk_type"] = chunk.get("chunk_type")
-        output.append(ranked_item)
-    return output
-
-
-def _select_all_reviewable_chunk_ids(ranked_items: list[dict[str, Any]], chunks_by_id: dict[str, dict[str, Any]]) -> list[str]:
-    selected: list[str] = []
-    seen: set[str] = set()
-    for item in ranked_items:
-        chunk_id = str(item.get("chunk_id") or "")
-        if chunk_id in chunks_by_id and chunk_id not in seen:
-            selected.append(chunk_id)
-            seen.add(chunk_id)
-    for chunk_id in chunks_by_id:
-        if chunk_id not in seen:
-            selected.append(chunk_id)
-    return selected
-
-
-def _find_ranked_item(items: list[dict[str, Any]], key: str, value: str) -> dict[str, Any] | None:
-    for item in items:
-        if str(item.get(key) or "") == value:
-            return item
-    return None
-
-
 def _public_review_plan(plan: dict[str, Any]) -> dict[str, Any]:
     return {
         "query_params": plan.get("query_params"),
@@ -1866,23 +1766,6 @@ def _file_summary(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _chunk_summary(item: dict[str, Any]) -> dict[str, Any]:
-    patch = str(item.get("patch") or "")
-    diff_signal = _diff_signal(patch)
-    return {
-        "chunk_id": item.get("chunk_id"),
-        "file": item.get("file"),
-        "status": item.get("status"),
-        "hunk_index": item.get("hunk_index"),
-        "subchunk_index": item.get("subchunk_index"),
-        "chunk_type": item.get("chunk_type"),
-        "chars": item.get("chars"),
-        "is_oversized": item.get("is_oversized"),
-        "path_classification": _classify_path(str(item.get("file") or "")),
-        **diff_signal,
-    }
-
-
 def _classify_path(path: str) -> dict[str, bool]:
     lowered = path.lower()
     return {
@@ -1890,43 +1773,6 @@ def _classify_path(path: str) -> dict[str, bool]:
         "is_docs": lowered.startswith("doc") or lowered.startswith("docs/") or lowered.endswith(".md") or lowered.endswith(".rst"),
         "is_config": any(lowered.endswith(suffix) for suffix in (".toml", ".ini", ".cfg", ".yaml", ".yml", ".json")),
         "is_source": lowered.endswith(".py") and not (lowered.startswith("tests/") or "/test" in lowered),
-    }
-
-
-def _diff_signal(patch: str) -> dict[str, Any]:
-    header = ""
-    added: list[str] = []
-    deleted: list[str] = []
-    context: list[str] = []
-    added_count = 0
-    deleted_count = 0
-    context_count = 0
-    for line in patch.splitlines():
-        if line.startswith("@@ ") and not header:
-            header = _truncate_line(line)
-            continue
-        if line.startswith("+++") or line.startswith("---"):
-            continue
-        if line.startswith("+"):
-            added_count += 1
-            if len(added) < 6:
-                added.append(_truncate_line(line))
-        elif line.startswith("-"):
-            deleted_count += 1
-            if len(deleted) < 4:
-                deleted.append(_truncate_line(line))
-        elif line and not line.startswith(("+", "-")):
-            context_count += 1
-            if len(context) < 3:
-                context.append(_truncate_line(line))
-    return {
-        "hunk_header": header,
-        "added_line_count": added_count,
-        "deleted_line_count": deleted_count,
-        "context_line_count": context_count,
-        "added_line_samples": added,
-        "deleted_line_samples": deleted,
-        "context_line_samples": context,
     }
 
 

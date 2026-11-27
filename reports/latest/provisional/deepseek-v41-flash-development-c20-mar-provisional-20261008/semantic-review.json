@@ -1,0 +1,293 @@
+{
+  "schema_version": "provisional-reference-review-v1",
+  "status": "provisional_current_session_semantic_review",
+  "judge_provenance": "Current assistant reviewed all 74 final window concerns and all 104 PR concerns against all 22 frozen reference concerns. Not a fresh independent or blind judge session; official pending scores remain unchanged.",
+  "run": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514",
+  "window": "dev-mar",
+  "reference_release": "findings-development-v2",
+  "gold_release_sha256": "db11c65872056c702eda59d01710679679e585e91457054cc4946a0bc15aecbf",
+  "output_artifact_sha256": "0870fb8626a2d520ff2ae9051a1e0668eb3e8f9e1a8f37adf0b0c2cc95c36ca5",
+  "output_file_sha256": "c9898dabd60811749e4f0beb130c0aca12dc2a1d39aab547e8129b7410e018d4",
+  "integrity_verified": true,
+  "reference_finding_count": 22,
+  "window_candidate_finding_count": 74,
+  "pr_candidate_finding_count": 104,
+  "reference_finding_coverage": {
+    "numerator": 16,
+    "denominator": 22,
+    "value": 0.7272727272727273
+  },
+  "pr_reference_finding_coverage": {
+    "numerator": 16,
+    "denominator": 22,
+    "value": 0.7272727272727273
+  },
+  "matched": [
+    {
+      "reference_id": "dev-mar:F001",
+      "window_finding_id": "W004",
+      "window_pointer": "result.json#/report/findings/3",
+      "pr_pointer": "event-0001.json#/result/pr_report/findings/1",
+      "rationale": "同一环境共装 brotlipy/brotli，命名空间冲突使兼容分支可能未被测试。"
+    },
+    {
+      "reference_id": "dev-mar:F004",
+      "window_finding_id": "W016",
+      "window_pointer": "result.json#/report/findings/15",
+      "pr_pointer": "event-0002.json#/result/pr_report/findings/6",
+      "rationale": "nosec 仅抑制静态检查，没有改变受限环境下 MD5 的运行时安全用途设置。"
+    },
+    {
+      "reference_id": "dev-mar:F005",
+      "window_finding_id": "W020",
+      "window_pointer": "result.json#/report/findings/19",
+      "pr_pointer": "event-0003.json#/result/pr_report/findings/3",
+      "rationale": "复用 response.selector.root 后 XmlResponse 按 XML 解析，与下游 HTML form 接口假设不一致。"
+    },
+    {
+      "reference_id": "dev-mar:F006",
+      "window_finding_id": "W019",
+      "window_pointer": "result.json#/report/findings/18",
+      "pr_pointer": "event-0003.json#/result/pr_report/findings/2",
+      "rationale": "禁用实体解析后，子树序列化再解析会丢失内部实体贡献的内容。"
+    },
+    {
+      "reference_id": "dev-mar:F007",
+      "window_finding_id": "W029",
+      "window_pointer": "result.json#/report/findings/28",
+      "pr_pointer": "event-0004.json#/result/pr_report/findings/13",
+      "rationale": "view 拒绝非文本响应后仍退出 0，关闭日志时失败不可见。"
+    },
+    {
+      "reference_id": "dev-mar:F008",
+      "window_finding_id": "W041",
+      "window_pointer": "result.json#/report/findings/40",
+      "pr_pointer": "event-0006.json#/result/pr_report/findings/0",
+      "rationale": "首个空 item 推导出空字段列表，新增 truthiness assert 错误拒绝合法空集合。"
+    },
+    {
+      "reference_id": "dev-mar:F009",
+      "window_finding_id": "W042",
+      "window_pointer": "result.json#/report/findings/41",
+      "pr_pointer": "event-0006.json#/result/pr_report/findings/2",
+      "rationale": "BytesIO 注解收窄了实际支持普通二进制流的 exporter 契约。"
+    },
+    {
+      "reference_id": "dev-mar:F010",
+      "window_finding_id": "W049",
+      "window_pointer": "result.json#/report/findings/48",
+      "pr_pointer": "event-0007.json#/result/pr_report/findings/6",
+      "rationale": "信号处理器先安装、engine 后创建，初始化阶段的诊断信号会被新 assert 阻断。"
+    },
+    {
+      "reference_id": "dev-mar:F011",
+      "window_finding_id": "W045",
+      "window_pointer": "result.json#/report/findings/44",
+      "pr_pointer": "event-0007.json#/result/pr_report/findings/0",
+      "rationale": "LogStats 读取 finished_time，而 CoreStats 写入 finish_time。"
+    },
+    {
+      "reference_id": "dev-mar:F012",
+      "window_finding_id": "W046",
+      "window_pointer": "result.json#/report/findings/45",
+      "pr_pointer": "event-0007.json#/result/pr_report/findings/1",
+      "rationale": "timedelta.seconds 丢失天数和小数，产生除零或错误速率；触发前提仍保留。"
+    },
+    {
+      "reference_id": "dev-mar:F013",
+      "window_finding_id": "W048",
+      "window_pointer": "result.json#/report/findings/47",
+      "pr_pointer": "event-0009.json#/result/pr_report/findings/0",
+      "rationale": "显式 False 配置产生 None，其他日志分区启用后通过 activation guard，却在初始化 assert 失败。"
+    },
+    {
+      "reference_id": "dev-mar:F015",
+      "window_finding_id": "W055",
+      "window_pointer": "result.json#/report/findings/54",
+      "pr_pointer": "event-0009.json#/result/pr_report/findings/3",
+      "rationale": "倒序端口范围使 listen_tcp 隐式返回 None，telnet 调用方再解引用。"
+    },
+    {
+      "reference_id": "dev-mar:F017",
+      "window_finding_id": "W061",
+      "window_pointer": "result.json#/report/findings/60",
+      "pr_pointer": "event-0010.json#/result/pr_report/findings/5",
+      "rationale": "测试未真正同时启用 AutoThrottle 并验证 DOWNLOAD_SLOTS 到真实 Slot 再到响应处理的路径。"
+    },
+    {
+      "reference_id": "dev-mar:F018",
+      "window_finding_id": "W066",
+      "window_pointer": "result.json#/report/findings/65",
+      "pr_pointer": "event-0012.json#/result/pr_report/findings/1",
+      "rationale": "brotlicffi 的 PyPy marker 被放入 CPython 环境，PyPy 测试缺依赖导致 fallback 未覆盖。"
+    },
+    {
+      "reference_id": "dev-mar:F019",
+      "window_finding_id": "W068",
+      "window_pointer": "result.json#/report/findings/67",
+      "pr_pointer": "event-0012.json#/result/pr_report/findings/3",
+      "rationale": "uvloop importability 不能替代移除的 Twisted 等已知兼容性 guard。"
+    },
+    {
+      "reference_id": "dev-mar:F021",
+      "window_finding_id": "W070",
+      "window_pointer": "result.json#/report/findings/69",
+      "pr_pointer": "event-0013.json#/result/pr_report/findings/0",
+      "rationale": "stdout 在断言后才恢复且恢复为 sys.__stdout__，异常和测试捕获环境下清理错误。"
+    }
+  ],
+  "unmatched": [
+    {
+      "reference_id": "dev-mar:F002",
+      "rationale": "W003 报告的是完成后再送空输入可能抛错，不是中间无输出导致提前退出或缺失完成性检查造成静默截断。"
+    },
+    {
+      "reference_id": "dev-mar:F003",
+      "rationale": "没有指出单次解压先产生大输出/CPU 消耗、随后才检查 max_size 的资源边界问题。"
+    },
+    {
+      "reference_id": "dev-mar:F014",
+      "rationale": "没有指出 downloader 可存在 None-keyed slot，而 AutoThrottle 将 None 当作缺失直接返回。"
+    },
+    {
+      "reference_id": "dev-mar:F016",
+      "rationale": "W060 仅讨论配置在创建时读取与实时修改的差别，没有 slot 回收重建后 override 丢失机制。"
+    },
+    {
+      "reference_id": "dev-mar:F020",
+      "rationale": "W067 只担心老版本安装或 import 失败，没有将 zstandard==0.1 与所需 stream_reader API 契约关联。"
+    },
+    {
+      "reference_id": "dev-mar:F022",
+      "rationale": "W071 检查的是非 list 模式应调用 crawl 和 verbose 分支，不是 list 模式应禁止 crawl/start。"
+    }
+  ],
+  "unmatched_window_candidate_ids": [
+    "W001",
+    "W002",
+    "W003",
+    "W005",
+    "W006",
+    "W007",
+    "W008",
+    "W009",
+    "W010",
+    "W011",
+    "W012",
+    "W013",
+    "W014",
+    "W015",
+    "W017",
+    "W018",
+    "W021",
+    "W022",
+    "W023",
+    "W024",
+    "W025",
+    "W026",
+    "W027",
+    "W028",
+    "W030",
+    "W031",
+    "W032",
+    "W033",
+    "W034",
+    "W035",
+    "W036",
+    "W037",
+    "W038",
+    "W039",
+    "W040",
+    "W043",
+    "W044",
+    "W047",
+    "W050",
+    "W051",
+    "W052",
+    "W053",
+    "W054",
+    "W056",
+    "W057",
+    "W058",
+    "W059",
+    "W060",
+    "W062",
+    "W063",
+    "W064",
+    "W065",
+    "W067",
+    "W069",
+    "W071",
+    "W072",
+    "W073",
+    "W074"
+  ],
+  "scope_and_execution": {
+    "scope_coverage": {
+      "pr_coverage": {
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1
+      },
+      "pr_report_presence": {
+        "numerator": 14,
+        "denominator": 14,
+        "value": 1
+      },
+      "file_coverage": {
+        "numerator": 71,
+        "denominator": 71,
+        "value": 1
+      },
+      "file_identity": "integration_id + path; all planned chunks, no truncation",
+      "missed_prs": [],
+      "missed_files": [],
+      "direct_integration_count": 0
+    },
+    "execution_coverage": {
+      "chunk_completion": {
+        "numerator": 242,
+        "denominator": 242,
+        "value": 1
+      },
+      "failed_chunk_count": 0,
+      "omitted_chunk_count": 0,
+      "unfinished_chunk_count": 0,
+      "failed_chunks": [],
+      "omitted_chunks": [],
+      "unfinished_chunks": [],
+      "truncated_files": [],
+      "files_without_text_review": [],
+      "omission_definition": "planned generated chunks never attempted; pre-generation truncation reported separately"
+    }
+  },
+  "usage": {
+    "event_count": 6838,
+    "node_latency_ms": 0,
+    "github_latency_ms": 0,
+    "llm_latency_ms": 65228859,
+    "provider_http_call_count": 1494,
+    "provider_http_429_count": 0,
+    "provider_http_error_count": 0,
+    "provider_http_latency_ms": 11867462,
+    "provider_queue_wait_ms": 11011866.507,
+    "github_call_count": 0,
+    "llm_call_count": 1495,
+    "llm_error_count": 1,
+    "github_error_count": 0,
+    "input_tokens": 32645165,
+    "output_tokens": 2360482,
+    "total_tokens": 35005647,
+    "estimated_cost_usd": null
+  },
+  "wall_seconds": 1944.811,
+  "limitations": [
+    "Core mechanism/scenario coverage, not proof of defects or precision; unverified conditional concerns participate normally.",
+    "F005 matches the XML/form-interface subcase, not every cached-selector mutation subcase. F008 matches the initial empty-item assertion, not every catch-and-continue consequence.",
+    "Some candidate statements overgeneralize (e.g. all FIPS environments or all custom stats producers). Matching does not certify every incidental statement or recommendation.",
+    "All 16 reference-matched PR concerns survive into the window report. This is not a semantic retention score for all 104 PR concerns.",
+    "The remaining 58 window candidates are unmatched to this reference inventory, not automatically false positives.",
+    "F002 failed to repeat in this full run; preceding two local hits did not establish stable detection.",
+    "Other development windows continue running with frozen configuration unchanged."
+  ]
+}

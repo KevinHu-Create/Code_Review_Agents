@@ -1,0 +1,8 @@
+{
+  "kind": "user_requested_window_boundary_fence",
+  "run_id": "deepseek-v41-flash-development-call-contract-c20-20261008-0514",
+  "stop_after": "dev-jun",
+  "blocked_window": "dev-mar-apr",
+  "reason": "User requested completing May and June only, then stopping before all combined windows.",
+  "note": "This is a deliberate regular-file boundary fence, NOT a prepared window or evaluation result. The currently running legacy runner has no hot stop-after control. Its next-window input preparation must fail before PostgreSQL or provider initialization. Preserve all monthly artifacts; do not remove this fence or resume without renewed authorization."
+}

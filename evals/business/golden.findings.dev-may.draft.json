@@ -1,0 +1,2240 @@
+{
+  "schema_version": "finding-reference-1",
+  "dataset_id": "scrapy-windows-2024-v1",
+  "split": "development",
+  "status": "draft",
+  "release_version": "findings-dev-may-draft-1",
+  "release_sha256": "",
+  "corpus_sha256": "6f5205c01e2f8c515eedcb6df0239519877e77a7a5aba4f914d8cd1694d57c64",
+  "provenance": {
+    "annotator": "Codex, model-generated source review",
+    "system_model_identity": "GPT-6",
+    "requested_model": "gpt-6-astra",
+    "exact_serving_model": null,
+    "model_identity_limitation": "The task requested gpt-6-astra; this session exposes GPT-6 system identity but no independently verifiable exact serving-model identifier. No human annotation or separate paid model call is claimed.",
+    "session_id": null,
+    "session_description": "Fresh packet-only conversation; local workspace label scrapy-dev-may-xew3cj5a. Actual platform session identifier not exposed.",
+    "annotation_date_utc": "2026-10-05",
+    "packet_contract": "single-window-source-cutoff-1",
+    "input_sha256": "a4d1dfb8d04a0ad4677b850ab357f755f18e60e622e156a6e96132f8c0ffaac2",
+    "prompt_sha256": "c343fa54cc98fc456fe001aca20ac340a24d0735b5b7d31ce71e5c40972a215d",
+    "source_bundle_sha256": "84eefe2ca5a45828fc482cea3d6b473965344675906c34234c2f6f83ab5e4e6d",
+    "baseline_commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+    "cutoff_commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+    "exclusive_cutoff": "2024-06-01T00:00:00Z",
+    "source_access": {
+      "git_available": true,
+      "bundle_verified_complete_history": true,
+      "new_repository_cloned_only_from_packet_bundle": true,
+      "all_changed_path_full_blobs_readable_at_each_integration": true,
+      "checkout_head_equals_cutoff": true,
+      "production_source_modified": false
+    },
+    "method": "Complete chronological patch review for all 24 integrations and all changed paths; bounded full-source/context reads, revisiting truncated sections; caller/test/configuration and cross-integration tracing; breadth and deduplication/guard passes; isolated standard-library execution of selected extracted source functions and syntax parsing. No contestant run, network source lookup, sibling packet or prior-answer access.",
+    "passes_completed": [
+      "inventory complete",
+      "chronological local review complete",
+      "cross-file/cross-integration interaction review complete",
+      "breadth review complete",
+      "deduplication and guard check complete"
+    ],
+    "reviewed_integration_ids": [
+      "commit-aa025d7eacb461ccb0c724584532d402bb400bd1",
+      "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8",
+      "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+      "commit-d338982580b54404b609cd09eea8425fe3bce5d0",
+      "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+      "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+      "commit-4300a1d240c7c2c21a4ef0c1c60c3d844493e516",
+      "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc",
+      "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06",
+      "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+      "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b",
+      "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+      "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af",
+      "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+      "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+      "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e",
+      "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29",
+      "commit-f9a98603066240bcb7065f3058018b8cb068a656",
+      "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+      "commit-986d1ee1dd5b2efba0f787af8ee510450b4af3b4",
+      "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+      "commit-469e8a23f819b51781ed95c7d103f2a1b704c062",
+      "commit-a011fa6f78a214e002b0367935669d2ae29d4b55",
+      "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+    ],
+    "reviewed_changed_paths": [
+      ".bumpversion.cfg",
+      ".coveragerc",
+      ".flake8",
+      ".github/workflows/checks.yml",
+      ".github/workflows/tests-macos.yml",
+      "MANIFEST.in",
+      "docs/faq.rst",
+      "docs/news.rst",
+      "docs/topics/benchmarking.rst",
+      "docs/topics/downloader-middleware.rst",
+      "docs/topics/practices.rst",
+      "docs/topics/request-response.rst",
+      "docs/topics/settings.rst",
+      "docs/topics/signals.rst",
+      "docs/topics/spider-middleware.rst",
+      "docs/topics/spiders.rst",
+      "scrapy/VERSION",
+      "scrapy/cmdline.py",
+      "scrapy/commands/bench.py",
+      "scrapy/contracts/__init__.py",
+      "scrapy/contracts/default.py",
+      "scrapy/core/downloader/__init__.py",
+      "scrapy/core/downloader/contextfactory.py",
+      "scrapy/core/downloader/handlers/file.py",
+      "scrapy/core/downloader/handlers/ftp.py",
+      "scrapy/core/downloader/handlers/http10.py",
+      "scrapy/core/downloader/handlers/http11.py",
+      "scrapy/core/downloader/handlers/http2.py",
+      "scrapy/core/downloader/handlers/s3.py",
+      "scrapy/core/engine.py",
+      "scrapy/core/http2/agent.py",
+      "scrapy/core/http2/protocol.py",
+      "scrapy/core/http2/stream.py",
+      "scrapy/core/scheduler.py",
+      "scrapy/core/scraper.py",
+      "scrapy/core/spidermw.py",
+      "scrapy/crawler.py",
+      "scrapy/downloadermiddlewares/cookies.py",
+      "scrapy/downloadermiddlewares/httpcompression.py",
+      "scrapy/downloadermiddlewares/httpproxy.py",
+      "scrapy/downloadermiddlewares/offsite.py",
+      "scrapy/downloadermiddlewares/redirect.py",
+      "scrapy/extension.py",
+      "scrapy/extensions/feedexport.py",
+      "scrapy/http/cookies.py",
+      "scrapy/http/request/__init__.py",
+      "scrapy/http/response/text.py",
+      "scrapy/item.py",
+      "scrapy/linkextractors/__init__.py",
+      "scrapy/linkextractors/lxmlhtml.py",
+      "scrapy/loader/__init__.py",
+      "scrapy/mail.py",
+      "scrapy/pipelines/files.py",
+      "scrapy/pipelines/images.py",
+      "scrapy/pipelines/media.py",
+      "scrapy/pqueues.py",
+      "scrapy/resolver.py",
+      "scrapy/robotstxt.py",
+      "scrapy/selector/unified.py",
+      "scrapy/settings/default_settings.py",
+      "scrapy/shell.py",
+      "scrapy/spidermiddlewares/offsite.py",
+      "scrapy/spidermiddlewares/referer.py",
+      "scrapy/spiders/__init__.py",
+      "scrapy/spiders/crawl.py",
+      "scrapy/spiders/feed.py",
+      "scrapy/spiders/init.py",
+      "scrapy/spiders/sitemap.py",
+      "scrapy/squeues.py",
+      "scrapy/utils/_compression.py",
+      "scrapy/utils/benchserver.py",
+      "scrapy/utils/curl.py",
+      "scrapy/utils/datatypes.py",
+      "scrapy/utils/decorators.py",
+      "scrapy/utils/defer.py",
+      "scrapy/utils/log.py",
+      "scrapy/utils/python.py",
+      "scrapy/utils/reactor.py",
+      "scrapy/utils/request.py",
+      "scrapy/utils/response.py",
+      "scrapy/utils/sitemap.py",
+      "scrapy/utils/testsite.py",
+      "tests/CrawlerRunner/change_reactor.py",
+      "tests/spiders.py",
+      "tests/test_crawler.py",
+      "tests/test_downloadermiddleware.py",
+      "tests/test_downloadermiddleware_cookies.py",
+      "tests/test_downloadermiddleware_offsite.py",
+      "tests/test_downloadermiddleware_redirect.py",
+      "tests/test_engine.py",
+      "tests/test_pipeline_media.py",
+      "tests/test_scheduler.py",
+      "tests/test_spidermiddleware_referer.py",
+      "tests/test_utils_log.py",
+      "tests/test_utils_project.py",
+      "tests_typing/test_spiders.mypy-testing",
+      "tox.ini"
+    ],
+    "changed_path_occurrences_reviewed": 129,
+    "unique_changed_paths_reviewed": 97,
+    "reviewed_scope_by_integration": [
+      {
+        "event_id": "commit-aa025d7eacb461ccb0c724584532d402bb400bd1",
+        "commit": "aa025d7eacb461ccb0c724584532d402bb400bd1",
+        "changed_paths": [
+          "scrapy/selector/unified.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8",
+        "commit": "07e31b9c93a0c05c9da531729c7f1578ff40c3f8",
+        "changed_paths": [
+          "scrapy/http/cookies.py",
+          "scrapy/http/response/text.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+        "commit": "8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+        "changed_paths": [
+          "scrapy/commands/bench.py",
+          "scrapy/linkextractors/__init__.py",
+          "scrapy/linkextractors/lxmlhtml.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-d338982580b54404b609cd09eea8425fe3bce5d0",
+        "commit": "d338982580b54404b609cd09eea8425fe3bce5d0",
+        "changed_paths": [
+          ".coveragerc",
+          "scrapy/core/downloader/contextfactory.py",
+          "scrapy/core/downloader/handlers/ftp.py",
+          "scrapy/core/downloader/handlers/http10.py",
+          "scrapy/core/downloader/handlers/http11.py",
+          "scrapy/core/downloader/handlers/http2.py",
+          "scrapy/core/downloader/handlers/s3.py",
+          "scrapy/http/request/__init__.py",
+          "scrapy/pipelines/files.py",
+          "scrapy/pipelines/images.py",
+          "scrapy/pipelines/media.py",
+          "scrapy/spiders/crawl.py",
+          "scrapy/spiders/sitemap.py",
+          "scrapy/utils/request.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "commit": "563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "changed_paths": [
+          "scrapy/cmdline.py",
+          "scrapy/core/downloader/__init__.py",
+          "scrapy/core/scheduler.py",
+          "scrapy/extension.py",
+          "scrapy/item.py",
+          "scrapy/mail.py",
+          "scrapy/pqueues.py",
+          "scrapy/resolver.py",
+          "scrapy/robotstxt.py",
+          "scrapy/squeues.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "changed_paths": [
+          "scrapy/core/downloader/contextfactory.py",
+          "scrapy/core/downloader/handlers/file.py",
+          "scrapy/core/downloader/handlers/ftp.py",
+          "scrapy/core/downloader/handlers/http10.py",
+          "scrapy/core/downloader/handlers/http11.py",
+          "scrapy/core/downloader/handlers/http2.py",
+          "scrapy/core/downloader/handlers/s3.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-4300a1d240c7c2c21a4ef0c1c60c3d844493e516",
+        "commit": "4300a1d240c7c2c21a4ef0c1c60c3d844493e516",
+        "changed_paths": [
+          "MANIFEST.in"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc",
+        "commit": "10a843ac1d7105d1503ab367e3113da20a2d36fc",
+        "changed_paths": [
+          "docs/topics/downloader-middleware.rst",
+          "scrapy/settings/default_settings.py",
+          "tests/test_downloadermiddleware_redirect.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06",
+        "commit": "ae7bb849f50af0b91eea4f022d93ad201e545c06",
+        "changed_paths": [
+          "scrapy/core/downloader/handlers/http11.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+        "commit": "c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+        "changed_paths": [
+          "docs/news.rst",
+          "scrapy/core/downloader/__init__.py",
+          "scrapy/pqueues.py",
+          "tests/test_scheduler.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b",
+        "commit": "93f06285309bd46e96fd147bf41e564c94b5bf2b",
+        "changed_paths": [
+          ".github/workflows/checks.yml",
+          "scrapy/commands/bench.py",
+          "scrapy/spiders/__init__.py",
+          "tests_typing/test_spiders.mypy-testing",
+          "tox.ini"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "changed_paths": [
+          "scrapy/cmdline.py",
+          "scrapy/core/downloader/handlers/ftp.py",
+          "scrapy/core/engine.py",
+          "scrapy/core/scraper.py",
+          "scrapy/core/spidermw.py",
+          "scrapy/mail.py",
+          "scrapy/pipelines/files.py",
+          "scrapy/pipelines/media.py",
+          "scrapy/shell.py",
+          "scrapy/utils/decorators.py",
+          "scrapy/utils/defer.py",
+          "scrapy/utils/python.py",
+          "scrapy/utils/reactor.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af",
+        "commit": "b8e333c8ce78c195e265fa453e7bc0b11c5ca4af",
+        "changed_paths": [
+          "scrapy/spiders/__init__.py",
+          "scrapy/spiders/crawl.py",
+          "scrapy/spiders/feed.py",
+          "scrapy/spiders/init.py",
+          "scrapy/spiders/sitemap.py",
+          "scrapy/utils/sitemap.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+        "commit": "b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+        "changed_paths": [
+          "scrapy/spiders/__init__.py",
+          "scrapy/utils/log.py",
+          "tests/spiders.py",
+          "tests/test_utils_log.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+        "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+        "changed_paths": [
+          ".bumpversion.cfg",
+          "docs/faq.rst",
+          "docs/news.rst",
+          "docs/topics/benchmarking.rst",
+          "docs/topics/downloader-middleware.rst",
+          "docs/topics/settings.rst",
+          "docs/topics/signals.rst",
+          "docs/topics/spider-middleware.rst",
+          "docs/topics/spiders.rst",
+          "scrapy/VERSION",
+          "scrapy/core/engine.py",
+          "scrapy/downloadermiddlewares/httpproxy.py",
+          "scrapy/downloadermiddlewares/offsite.py",
+          "scrapy/downloadermiddlewares/redirect.py",
+          "scrapy/settings/default_settings.py",
+          "scrapy/spidermiddlewares/offsite.py",
+          "scrapy/utils/python.py",
+          "tests/test_downloadermiddleware.py",
+          "tests/test_downloadermiddleware_offsite.py",
+          "tests/test_downloadermiddleware_redirect.py",
+          "tests/test_engine.py",
+          "tests/test_utils_project.py",
+          "tox.ini"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e",
+        "commit": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+        "changed_paths": [
+          "docs/topics/request-response.rst",
+          "scrapy/downloadermiddlewares/cookies.py",
+          "scrapy/utils/_compression.py",
+          "tests/test_downloadermiddleware_cookies.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29",
+        "commit": "631fc65fadb874629787ae5f7fdd876b9ec96a29",
+        "changed_paths": [
+          "tests/test_downloadermiddleware_cookies.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-f9a98603066240bcb7065f3058018b8cb068a656",
+        "commit": "f9a98603066240bcb7065f3058018b8cb068a656",
+        "changed_paths": [
+          ".flake8",
+          "docs/topics/practices.rst",
+          "scrapy/crawler.py",
+          "tests/CrawlerRunner/change_reactor.py",
+          "tests/test_crawler.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+        "commit": "9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+        "changed_paths": [
+          "scrapy/core/downloader/handlers/s3.py",
+          "scrapy/extensions/feedexport.py",
+          "tox.ini"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-986d1ee1dd5b2efba0f787af8ee510450b4af3b4",
+        "commit": "986d1ee1dd5b2efba0f787af8ee510450b4af3b4",
+        "changed_paths": [
+          ".github/workflows/tests-macos.yml"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+        "commit": "cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+        "changed_paths": [
+          "scrapy/pipelines/media.py",
+          "tests/test_pipeline_media.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-469e8a23f819b51781ed95c7d103f2a1b704c062",
+        "commit": "469e8a23f819b51781ed95c7d103f2a1b704c062",
+        "changed_paths": [
+          "scrapy/spidermiddlewares/referer.py",
+          "tests/test_spidermiddleware_referer.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-a011fa6f78a214e002b0367935669d2ae29d4b55",
+        "commit": "a011fa6f78a214e002b0367935669d2ae29d4b55",
+        "changed_paths": [
+          "scrapy/contracts/__init__.py",
+          "scrapy/contracts/default.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      },
+      {
+        "event_id": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "changed_paths": [
+          "scrapy/core/http2/agent.py",
+          "scrapy/core/http2/protocol.py",
+          "scrapy/core/http2/stream.py",
+          "scrapy/downloadermiddlewares/httpcompression.py",
+          "scrapy/downloadermiddlewares/offsite.py",
+          "scrapy/loader/__init__.py",
+          "scrapy/utils/benchserver.py",
+          "scrapy/utils/curl.py",
+          "scrapy/utils/datatypes.py",
+          "scrapy/utils/request.py",
+          "scrapy/utils/response.py",
+          "scrapy/utils/testsite.py"
+        ],
+        "review": "complete patch/local review plus relevant full-source and interaction context"
+      }
+    ],
+    "context_read_ledger": "review-ledger.json in the same local output directory; lightweight source-range record, not an exhaustive command transcript",
+    "context_read_ranges": [
+      {
+        "event": "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8",
+        "commit": "07e31b9c93a0c05c9da531729c7f1578ff40c3f8",
+        "path": "scrapy/http/cookies.py",
+        "start": 1,
+        "end": 224
+      },
+      {
+        "event": "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+        "commit": "8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+        "path": "scrapy/linkextractors/lxmlhtml.py",
+        "start": 1,
+        "end": 287
+      },
+      {
+        "event": "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "commit": "563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "path": "scrapy/pqueues.py",
+        "start": 1,
+        "end": 293
+      },
+      {
+        "event": "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "commit": "563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "path": "scrapy/squeues.py",
+        "start": 1,
+        "end": 165
+      },
+      {
+        "event": "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "commit": "563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "path": "scrapy/core/scheduler.py",
+        "start": 175,
+        "end": 374
+      },
+      {
+        "event": "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+        "commit": "c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+        "path": "scrapy/core/downloader/__init__.py",
+        "start": 80,
+        "end": 200
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/core/spidermw.py",
+        "start": 1,
+        "end": 335
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/utils/defer.py",
+        "start": 75,
+        "end": 145
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/utils/defer.py",
+        "start": 260,
+        "end": 307
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/shell.py",
+        "start": 200,
+        "end": 239
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/core/scraper.py",
+        "start": 175,
+        "end": 305
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/core/spidermw.py",
+        "start": 260,
+        "end": 309
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/utils/defer.py",
+        "start": 260,
+        "end": 310
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/shell.py",
+        "start": 200,
+        "end": 239
+      },
+      {
+        "event": "commit-4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+        "path": "scrapy/core/scraper.py",
+        "start": 175,
+        "end": 305
+      },
+      {
+        "event": "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "commit": "563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "path": "scrapy/squeues.py",
+        "start": 125,
+        "end": 165
+      },
+      {
+        "event": "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "path": "scrapy/core/downloader/handlers/http11.py",
+        "start": 1,
+        "end": 110
+      },
+      {
+        "event": "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "path": "scrapy/core/downloader/handlers/http11.py",
+        "start": 330,
+        "end": 400
+      },
+      {
+        "event": "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "path": "scrapy/core/downloader/handlers/http10.py",
+        "start": 1,
+        "end": 57
+      },
+      {
+        "event": "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "path": "scrapy/core/downloader/handlers/http2.py",
+        "start": 1,
+        "end": 131
+      },
+      {
+        "event": "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "path": "scrapy/core/downloader/handlers/file.py",
+        "start": 1,
+        "end": 19
+      },
+      {
+        "event": "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "path": "scrapy/core/downloader/handlers/ftp.py",
+        "start": 75,
+        "end": 141
+      },
+      {
+        "event": "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e",
+        "commit": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+        "path": "scrapy/downloadermiddlewares/cookies.py",
+        "start": 1,
+        "end": 186
+      },
+      {
+        "event": "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e",
+        "commit": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+        "path": "scrapy/http/request/__init__.py",
+        "start": 60,
+        "end": 195
+      },
+      {
+        "event": "commit-f9a98603066240bcb7065f3058018b8cb068a656",
+        "commit": "f9a98603066240bcb7065f3058018b8cb068a656",
+        "path": "scrapy/utils/log.py",
+        "start": 165,
+        "end": 195
+      },
+      {
+        "event": "commit-469e8a23f819b51781ed95c7d103f2a1b704c062",
+        "commit": "469e8a23f819b51781ed95c7d103f2a1b704c062",
+        "path": "scrapy/spidermiddlewares/referer.py",
+        "start": 1,
+        "end": 105
+      },
+      {
+        "event": "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+        "commit": "b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+        "path": "scrapy/utils/log.py",
+        "start": 240,
+        "end": 263
+      },
+      {
+        "event": "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+        "commit": "9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406",
+        "path": "scrapy/extensions/feedexport.py",
+        "start": 183,
+        "end": 311
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/http2/agent.py",
+        "start": 104,
+        "end": 169
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/http2/stream.py",
+        "start": 118,
+        "end": 165
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/http2/protocol.py",
+        "start": 417,
+        "end": 442
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/loader/__init__.py",
+        "start": 69,
+        "end": 102
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/cmdline.py",
+        "start": 1,
+        "end": 217
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/item.py",
+        "start": 1,
+        "end": 135
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/mail.py",
+        "start": 1,
+        "end": 241
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/decorators.py",
+        "start": 1,
+        "end": 65
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/resolver.py",
+        "start": 1,
+        "end": 146
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/robotstxt.py",
+        "start": 1,
+        "end": 148
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/extension.py",
+        "start": 1,
+        "end": 19
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/downloader/contextfactory.py",
+        "start": 1,
+        "end": 196
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/spiders/crawl.py",
+        "start": 1,
+        "end": 206
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/spiders/sitemap.py",
+        "start": 1,
+        "end": 151
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/contracts/__init__.py",
+        "start": 1,
+        "end": 215
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/contracts/default.py",
+        "start": 1,
+        "end": 111
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/python.py",
+        "start": 1,
+        "end": 205
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/python.py",
+        "start": 206,
+        "end": 389
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/downloadermiddlewares/httpcompression.py",
+        "start": 1,
+        "end": 187
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/_compression.py",
+        "start": 1,
+        "end": 125
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/curl.py",
+        "start": 1,
+        "end": 125
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/datatypes.py",
+        "start": 1,
+        "end": 203
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/request.py",
+        "start": 1,
+        "end": 252
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/response.py",
+        "start": 1,
+        "end": 110
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/testsite.py",
+        "start": 1,
+        "end": 55
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/benchserver.py",
+        "start": 1,
+        "end": 48
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/http/request/__init__.py",
+        "start": 196,
+        "end": 270
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "docs/topics/signals.rst",
+        "start": 340,
+        "end": 383
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/engine.py",
+        "start": 286,
+        "end": 320
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/downloader/webclient.py",
+        "start": 1,
+        "end": 90
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/downloadermiddlewares/httpproxy.py",
+        "start": 1,
+        "end": 106
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_engine.py",
+        "start": 175,
+        "end": 240
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_engine.py",
+        "start": 474,
+        "end": 509
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/downloadermiddlewares/redirect.py",
+        "start": 1,
+        "end": 202
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/signalmanager.py",
+        "start": 1,
+        "end": 71
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/spidermiddlewares/referer.py",
+        "start": 321,
+        "end": 412
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_spidermiddleware_referer.py",
+        "start": 878,
+        "end": 974
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/pipelines/media.py",
+        "start": 100,
+        "end": 223
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/spidermw.py",
+        "start": 175,
+        "end": 309
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/log.py",
+        "start": 240,
+        "end": 263
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/pqueues.py",
+        "start": 47,
+        "end": 113
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/pipelines/files.py",
+        "start": 377,
+        "end": 506
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/pipelines/files.py",
+        "start": 531,
+        "end": 571
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/downloader/handlers/ftp.py",
+        "start": 1,
+        "end": 139
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/shell.py",
+        "start": 205,
+        "end": 239
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/scraper.py",
+        "start": 180,
+        "end": 240
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "docs/topics/practices.rst",
+        "start": 112,
+        "end": 151
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "docs/topics/practices.rst",
+        "start": 206,
+        "end": 248
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": ".github/workflows/tests-macos.yml",
+        "start": 1,
+        "end": 30
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_utils_python.py",
+        "start": 115,
+        "end": 143
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_downloadermiddleware_redirect.py",
+        "start": 1220,
+        "end": 1263
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/crawler.py",
+        "start": 97,
+        "end": 142
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_downloadermiddleware_httpproxy.py",
+        "start": 1,
+        "end": 160
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_utils_response.py",
+        "start": 1,
+        "end": 104
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/pqueues.py",
+        "start": 110,
+        "end": 125
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/spidermiddlewares/referer.py",
+        "start": 296,
+        "end": 321
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/utils/misc.py",
+        "start": 49,
+        "end": 77
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/http2/agent.py",
+        "start": 1,
+        "end": 108
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/http2/stream.py",
+        "start": 325,
+        "end": 440
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/http2/agent.py",
+        "start": 111,
+        "end": 169
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_pipeline_media.py",
+        "start": 180,
+        "end": 246
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tox.ini",
+        "start": 41,
+        "end": 105
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_pipeline_media.py",
+        "start": 17,
+        "end": 100
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/downloader/handlers/s3.py",
+        "start": 30,
+        "end": 99
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/downloader/handlers/http11.py",
+        "start": 340,
+        "end": 387
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/downloader/handlers/http11.py",
+        "start": 213,
+        "end": 246
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/downloader/handlers/http10.py",
+        "start": 16,
+        "end": 40
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/logformatter.py",
+        "start": 1,
+        "end": 125
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/http/request/json_request.py",
+        "start": 1,
+        "end": 61
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_pipeline_media.py",
+        "start": 287,
+        "end": 390
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/test_downloader_handlers_http2.py",
+        "start": 1,
+        "end": 107
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "tests/spiders.py",
+        "start": 328,
+        "end": 359
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/core/spidermw.py",
+        "start": 131,
+        "end": 175
+      },
+      {
+        "event": "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+        "path": "scrapy/http/request/__init__.py",
+        "start": 137,
+        "end": 190
+      }
+    ],
+    "unreviewed_integration_ids": [],
+    "unreviewed_changed_paths": [],
+    "scope_boundary": "All packet integrations and changed paths were reviewed. Relevant unchanged callers/tests/configuration were followed; this is not a claim that all unchanged repository history/files or third-party dependency implementations were reviewed.",
+    "access_limitations": [
+      "Git and full packet source access were available. Twisted, pytest and jsonschema were not installed in the selected local Python runtime. Third-party dependency implementations are not part of the permitted packet source and were not fetched or inspected."
+    ],
+    "checks_performed": [
+      "Read ANNOTATE.en.md completely and followed annotation-task.json; inspected finding.schema.json.",
+      "Verified input canonical SHA256 excluding input_sha256, raw prompt SHA256 and raw source.bundle SHA256 against the task.",
+      "git bundle verify; inspected the sole window-cutoff bundle ref; cloned source.bundle into a new repository and confirmed cutoff HEAD.",
+      "Verified each integration is an ancestor of cutoff, each integration timestamp is within the window, changed_paths match parent/commit diff, and every input patch SHA256 matches its UTF-8 text.",
+      "Read full changed-path blobs at every integration for access verification; semantic review used complete patches and bounded relevant full-source contexts.",
+      "Parsed all changed Python blobs at every integration with the local interpreter AST parser; not a Python-version matrix or runtime test.",
+      "Ran source-checks.py for extracted logger, queue, referrer loader, memoizer and global-name functions, and the port normalization expression. Referrer import failure was synthetic, not an external import.",
+      "Checked the cloned source worktree remains clean.",
+      "Validated all supplied JSON-schema keywords with only the two task-required draft constraints adapted in memory; checked IDs, actual source paths, observation times, complete integration coverage and immutable packet/source state."
+    ],
+    "isolated_check_results": [
+      {
+        "check": "SpiderLoggerAdapter extracted class",
+        "observed": "mutates caller dict and discards immutable mapping metadata"
+      },
+      {
+        "check": "ScrapyPriorityQueue.init_prios extracted method",
+        "observed": "iterator exhausted before min; raises ValueError"
+      },
+      {
+        "check": "referrer loader extracted functions with synthetic import failure",
+        "observed": "trailing empty token selects legacy default; dotted unknown bypasses fallback"
+      },
+      {
+        "check": "memoizemethod_noargs extracted function",
+        "observed": "accepted arguments are absent from cache key"
+      },
+      {
+        "check": "global_object_name extracted function",
+        "observed": "functools.partial raises AttributeError"
+      },
+      {
+        "check": "redirect port normalization expression using stdlib urlparse",
+        "observed": "explicit zero port conflated with default port; downloader source separately retains zero"
+      },
+      {
+        "check": "AST syntax parse",
+        "observed": "all changed Python blobs at all 24 integrations parse with this Python interpreter; not a supported-version or runtime test"
+      }
+    ],
+    "runtime_tests_performed": [],
+    "runtime_validation_limitations": "No Scrapy/Twisted test suite, crawl, network request, sdist build, CI job or type-checker run was performed. Dependency-conditional concerns state their premise explicitly and do not claim reproduction.",
+    "observation_time_basis": "Observation at values are copied from packet event integrated_at (github_merged_at); they identify inspected source versions, not the annotation date.",
+    "future_source_or_previous_answer_exposure": false,
+    "independence": "Only this packet and its cutoff-restricted Git history were used; no sibling packets, other checkouts, prior findings, golden sets, contestant outputs, scores, saved conversation memories or live upstream sources were read. This session continued across conversation compaction using its own review notes.",
+    "publication": "Single-window development draft only; no split assembly/freeze/release hash.",
+    "schema_validation": {
+      "state": "passed with the two required draft exceptions",
+      "validator": "Local standard-library recursive validator, covering every keyword present in finding.schema.json; jsonschema library was unavailable",
+      "original_schema_errors": [
+        "$.status: const 'frozen' required",
+        "$.release_sha256: minLength 1 required"
+      ],
+      "draft_schema_errors": [],
+      "schema_file_modified": false,
+      "intentional_draft_exceptions": [
+        "status=draft replaces the schema frozen const in memory only",
+        "release_sha256=\"\" replaces the minimum-length constraint in memory only"
+      ],
+      "semantic_checks": [
+        "single exact task window",
+        "dataset/split/corpus and three packet hashes match",
+        "24 in-window integration IDs and patch/path/ancestry checks",
+        "all finding IDs unique",
+        "every cited path exists at cutoff",
+        "every finding links at least one changed path in its cited integrations",
+        "observation commits/times copied accurately and within exclusive cutoff",
+        "reviewed scope covers all packet integrations",
+        "source repository clean at cutoff"
+      ],
+      "counts": {
+        "integrations": 24,
+        "unique_changed_paths": 97,
+        "findings": 36
+      }
+    },
+    "finding_count": 36
+  },
+  "windows": [
+    {
+      "window_id": "dev-may",
+      "start": "2024-05-01T00:00:00Z",
+      "end": "2024-06-01T00:00:00Z",
+      "findings": [
+        {
+          "finding_id": "dev-may:F001",
+          "title": "The new JSON-selector documentation needs a dependency-version boundary",
+          "concern": "Selector now documents type=\"json\" as an unconditional supported choice, but setup.py still allows parsel>=1.5.0 and tox retains a parsel==1.5.0 environment. Selector.__init__ forwards the requested type to Parsel without a capability check. Users on a permitted older dependency may follow the new documentation and encounter an unsupported selector type. Clarify the required Parsel capability/version or align the dependency contract and tests with the documented promise.",
+          "notes": [
+            "The repository guards JSON/JMESPath tests with PARSEL_18_PLUS. Parsel implementations are not included in the packet; no exact external-version failure is asserted or externally verified. This is a concrete documentation/dependency compatibility concern."
+          ],
+          "event_ids": [
+            "commit-aa025d7eacb461ccb0c724584532d402bb400bd1"
+          ],
+          "paths": [
+            "scrapy/selector/unified.py",
+            "setup.py",
+            "tox.ini",
+            "tests/test_selector.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-06T09:29:35Z",
+              "commit": "aa025d7eacb461ccb0c724584532d402bb400bd1",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F002",
+          "title": "The benchmark parser asserts against the Response class instead of its argument",
+          "concern": "BenchmarkSpider.parse adds assert isinstance(Response, TextResponse). Response here is the imported class, not the response parameter, so ordinary execution with assertions enabled raises AssertionError before extracting or yielding any follow-up links. The benchmark may download its initial page but cannot exercise its intended crawl. The command smoke test only requires an INFO: Crawled line and absence of the text Unhandled Error, which does not protect successful parsing or link expansion.",
+          "notes": [
+            "The second typing integration retains the assertion. Python optimization can remove the assertion, so this concern is specifically normal execution with assertions enabled; the benchmark was not run."
+          ],
+          "event_ids": [
+            "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+            "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+          ],
+          "paths": [
+            "scrapy/commands/bench.py",
+            "tests/test_commands.py",
+            "scrapy/utils/benchserver.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-06T10:02:03Z",
+              "commit": "8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+              "note": "parse checks the imported Response class before LinkExtractor.extract_links(response)."
+            },
+            {
+              "at": "2024-05-13T09:55:45Z",
+              "commit": "93f06285309bd46e96fd147bf41e564c94b5bf2b",
+              "note": "The later parse-signature change leaves the wrong assertion in place."
+            },
+            {
+              "at": "2024-05-31T06:50:36Z",
+              "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+              "note": "The cutoff still contains the assertion; BenchCommandTest.test_run checks download logging rather than parsed links."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F003",
+          "title": "Typing changes remove previously accepted handler and agent constructor forms",
+          "concern": "HTTP/1.0, HTTP/1.1, HTTP/2 and S3 handlers now require a crawler where constructors previously allowed omission. The agent changes also require contextFactory/crawler and make all TunnelingAgent and ScrapyAgent arguments keyword-only. Direct users or custom handler/agent subclasses calling the former settings-only, default-context or positional super constructor forms will fail at construction. These are runtime compatibility changes within typing-oriented integrations and need a migration/deprecation strategy or explicit compatibility coverage.",
+          "notes": [
+            "Normal framework construction through from_crawler/build_from_crawler supplies the crawler, and in-tree agent calls use keywords. The concern is direct construction and subclass compatibility, not an assertion that stock HTTP crawling fails."
+          ],
+          "event_ids": [
+            "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+            "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06"
+          ],
+          "paths": [
+            "scrapy/core/downloader/handlers/http10.py",
+            "scrapy/core/downloader/handlers/http11.py",
+            "scrapy/core/downloader/handlers/http2.py",
+            "scrapy/core/downloader/handlers/s3.py",
+            "scrapy/core/downloader/handlers/__init__.py",
+            "scrapy/utils/misc.py",
+            "tests/test_downloader_handlers.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-07T08:24:25Z",
+              "commit": "c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            },
+            {
+              "at": "2024-05-10T09:43:49Z",
+              "commit": "ae7bb849f50af0b91eea4f022d93ad201e545c06",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F004",
+          "title": "Priority-queue initialization cannot honor its new Iterable annotation",
+          "concern": "ScrapyPriorityQueue.from_crawler, __init__ and init_prios now accept Iterable[int], but init_prios first consumes startprios to create buckets and then calls min(startprios). A single-use iterator is exhausted and raises ValueError, including an empty iterator that is truthy and bypasses the emptiness guard. DownloaderAwarePriorityQueue passes its supplied per-slot priority collections into this same initializer. Materialize the iterable once or constrain the advertised interface to reusable collections.",
+          "notes": [
+            "The normal scheduler restoration path supplies JSON/list collections, which are reusable. This is a newly explicit type-contract mismatch exposing latent runtime behavior. An isolated execution of the extracted init_prios method with iter([1, 2]) raised ValueError; no scheduler crawl was run."
+          ],
+          "event_ids": [
+            "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+          ],
+          "paths": [
+            "scrapy/pqueues.py",
+            "scrapy/core/scheduler.py",
+            "tests/test_scheduler.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-06T10:04:16Z",
+              "commit": "563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F005",
+          "title": "The slot-key rename bypasses subclasses overriding the old hook",
+          "concern": "Downloader._get_slot and DownloaderAwarePriorityQueue now call get_slot_key directly. The retained deprecated _get_slot_key wrapper only forwards calls to the new method; it does not preserve dispatch to an existing subclass override of _get_slot_key(request, spider). Such overrides can silently stop controlling tenant/session grouping, download delays or concurrency, and their users may see no deprecation warning because the old hook is never called. Preserve or detect the old override during transition and cover subclass dispatch.",
+          "notes": [
+            "The explicit request.meta[download_slot] override and standard hostname/IP fallback remain guarded. The changed mock simply adopts get_slot_key and does not exercise the old subclass hook."
+          ],
+          "event_ids": [
+            "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591"
+          ],
+          "paths": [
+            "scrapy/core/downloader/__init__.py",
+            "scrapy/pqueues.py",
+            "tests/test_scheduler.py",
+            "docs/news.rst"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-10T12:26:46Z",
+              "commit": "c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F006",
+          "title": "Meta-refresh caching ignores the changed ignore-tags configuration",
+          "concern": "The window changes the middleware default to ignore noscript, while get_meta_refresh still caches solely by Response identity. If another middleware or caller first parses the same Response with different ignore_tags, later parsing reuses that first result regardless of METAREFRESH_IGNORE_TAGS. For example, a preliminary parse allowing noscript can cause the default middleware to follow a refresh it is meant to ignore; the reverse order can suppress an explicitly enabled refresh. Cache the parsing option together with the response or otherwise avoid sharing results across policies.",
+          "notes": [
+            "The existing cache behavior predates the default change, but directly affects the configuration being changed and documented in this window. Inspected tests use fresh responses and do not parse one response under two policies. Actual HTML parsing depends on unbundled w3lib; the missing cache-key dimension is directly visible in source."
+          ],
+          "event_ids": [
+            "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc",
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+            "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+          ],
+          "paths": [
+            "scrapy/utils/response.py",
+            "scrapy/downloadermiddlewares/redirect.py",
+            "scrapy/settings/default_settings.py",
+            "tests/test_utils_response.py",
+            "tests/test_downloadermiddleware_redirect.py",
+            "docs/topics/downloader-middleware.rst"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-10T07:47:40Z",
+              "commit": "10a843ac1d7105d1503ab367e3113da20a2d36fc",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            },
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            },
+            {
+              "at": "2024-05-31T06:50:36Z",
+              "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F007",
+          "title": "Splitting paired Deferred callbacks changes the error boundary",
+          "concern": "The ParamSpec integration replaces paired addCallbacks(cb, eb) registrations with separate addCallback(cb) and addErrback(eb) calls. Under the normal Deferred contract, failures raised by cb can now reach its own eb instead of proceeding to the next callback/errback pair. This changes process_chain_both recovery ordering and shell request callbacks, whose docstring still describes a first pair. It also routes FTP response-building exceptions through _failed, which reconstructs the exception, and mail success-hook/logging exceptions through Unable to send mail handling even after delivery succeeded. Preserve paired semantics or deliberately document and test the new boundary.",
+          "notes": [
+            "Twisted source is not in the bundle and no Deferred runtime test was executed. The registration change is observed; the behavioral implication uses standard paired-versus-sequential Deferred semantics. The process_chain_both tests do not cover a raising callback with its own non-None errback and a subsequent pair. Media/file and spider-middleware consequences are recorded separately because they have distinct affected behavior."
+          ],
+          "event_ids": [
+            "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+          ],
+          "paths": [
+            "scrapy/utils/defer.py",
+            "scrapy/shell.py",
+            "scrapy/core/downloader/handlers/ftp.py",
+            "scrapy/mail.py",
+            "tests/test_utils_defer.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-13T10:01:52Z",
+              "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F008",
+          "title": "File stat callback errors are now silently turned into cache misses",
+          "concern": "FilesPipeline.media_to_download now registers _onsuccess and the lambda returning None sequentially. Errors inside _onsuccess, such as malformed last_modified metadata or an exception in inc_stats, therefore reach the suppressing errback and trigger a new download. The following logging errback cannot see those errors once they have become None. Previously the paired stat-error handler did not consume _onsuccess failures, allowing the logging errback to report them. This can hide store/schema or stats failures and repeatedly fetch otherwise cached files and images.",
+          "notes": [
+            "A stat_file failure intentionally returning None was already supported; the concern is the broadened suppression of success-callback errors. It is conditional on such an error and the normal Deferred contract, not a claim that every cache lookup fails."
+          ],
+          "event_ids": [
+            "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+          ],
+          "paths": [
+            "scrapy/pipelines/files.py",
+            "scrapy/pipelines/images.py",
+            "scrapy/pipelines/media.py",
+            "tests/test_pipeline_files.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-13T10:01:52Z",
+              "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F009",
+          "title": "Media processing failures are reclassified and can lose their reason",
+          "concern": "MediaPipeline._check_media_to_download now attaches media_failed after media_downloaded as a separate errback. Consequently a failure from processing a successful response also enters the download-failure hook. FilesPipeline.media_downloaded can raise FileException(\"download-error\"), \"empty-content\", or a processing-specific exception; media_failed then raises a fresh bare FileException, losing the useful reason in the failure delivered to item results and caches. Custom media_failed hooks may instead recover an item from a processing error that previously propagated. Request callbacks on cached and waiting results likewise now feed their own errbacks if they raise. Test and define these boundaries separately from transport failures.",
+          "notes": [
+            "The cache cleanup and waiter notification path still runs through addBoth; no unconditional waiter leak is claimed. Ordinary spider parsing only registers the request errback on the Failure path, so the new media callback behavior also differs from that caller contract. Twisted-dependent propagation was source-reviewed, not reproduced."
+          ],
+          "event_ids": [
+            "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+          ],
+          "paths": [
+            "scrapy/pipelines/media.py",
+            "scrapy/pipelines/files.py",
+            "scrapy/pipelines/images.py",
+            "scrapy/core/scraper.py",
+            "tests/test_pipeline_media.py",
+            "tests/test_pipeline_files.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-13T10:01:52Z",
+              "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F010",
+          "title": "Spider-output failures can restart exception middleware from the beginning",
+          "concern": "scrape_response now registers process_callback_output followed by a separate process_spider_exception errback. _process_spider_output already offers direct output-middleware failures to exception handlers starting at method_index+1 and re-raises when none recover. The new outer errback can then run the exception chain again from index zero. An earlier middleware may handle an error it should not see, and later handlers may run twice, causing repeated logging, recovery or side effects. Add a regression covering an ordinary exception from an output middleware and the order/count of exception-handler calls.",
+          "notes": [
+            "_process_spider_exception explicitly bypasses _InvalidOutput, so invalid-output tests do not establish this ordinary-exception behavior and are not alleged to lose their guard. As with other Deferred boundaries, the integration structure is observed and Twisted execution was not performed."
+          ],
+          "event_ids": [
+            "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+          ],
+          "paths": [
+            "scrapy/core/spidermw.py",
+            "tests/test_spidermiddleware.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-13T10:01:52Z",
+              "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F011",
+          "title": "Scraper output typing casts a recovered download Failure into a Response",
+          "concern": "The ParamSpec cleanup narrows handle_spider_output to Response and casts the original result to Response when registering it. On the download-error path, _scrape2 calls the request errback with a Failure; if that errback returns items or requests successfully, handle_spider_output still receives the original Failure as its response argument. cast does not convert the object. Extensions/subclasses using the new annotation can wrongly assume response-only attributes are safe on recovered error output. Keep the actual Union contract and cover an errback returning output.",
+          "notes": [
+            "This is a static interface/extension risk; the existing runtime path is not newly converted to a Response. Request errbacks are a supported branch visible in call_spider, and successful errback output is the condition."
+          ],
+          "event_ids": [
+            "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+          ],
+          "paths": [
+            "scrapy/core/scraper.py",
+            "scrapy/logformatter.py",
+            "tests/spiders.py",
+            "tests/test_engine.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-13T10:01:52Z",
+              "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F012",
+          "title": "The memoization annotation preserves parameters that the cache ignores",
+          "concern": "memoizemethod_noargs now advertises a Callable[Concatenate[Self, P], T] to the same callable type, accepting arbitrary typed positional and keyword parameters. Its cache key remains only self. A method with a typed argument is accepted by this new signature but returns the first call result for later, different argument values. Constrain the decorator signature to a self-only callable, or implement argument-aware caching if parameterized use is intended.",
+          "notes": [
+            "The function name/docstring says without arguments, and inspected in-tree TextResponse uses are no-argument methods. The concern is the newly precise public type promise for other callers. An extracted-function check showed cached(1) and cached(2) both return 1."
+          ],
+          "event_ids": [
+            "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+          ],
+          "paths": [
+            "scrapy/utils/python.py",
+            "scrapy/http/response/text.py",
+            "tests/test_utils_python.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-13T10:01:52Z",
+              "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F013",
+          "title": "The deprecated decorator type describes only the factory form",
+          "concern": "deprecated retains a callable(use_instead) branch supporting bare @deprecated, but its new annotation always returns a decorator that takes another Callable. For the bare form, Python instead returns the wrapped original function. Type checkers following this signature can infer the decorated function as a decorator, reject legitimate calls, or infer a wrong result type. Provide overloads for bare decoration and the deprecated(\"replacement\") factory form, with a typing test for both paths.",
+          "notes": [
+            "The runtime callable branch is present in allowed source; this finding concerns the static API introduced by the annotation, not a demonstrated runtime failure. The new typing-test asset exercises Spider.parse rather than these decorators."
+          ],
+          "event_ids": [
+            "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+          ],
+          "paths": [
+            "scrapy/utils/decorators.py",
+            "tests_typing/test_spiders.mypy-testing",
+            "tox.ini"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-13T10:01:52Z",
+              "commit": "4ed5c5ae91318768efa338680df67337ed0f67fd",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F014",
+          "title": "Logger extra merging mutates caller metadata and drops immutable mappings",
+          "concern": "SpiderLoggerAdapter.process merges by updating kwargs[\"extra\"] in place when it is a MutableMapping. A caller reusing its metadata dictionary now acquires a Spider reference and has an existing spider value overwritten, which can contaminate later records and retain the spider. When extra is a valid read-only mapping such as MappingProxyType, the else branch replaces it entirely, losing caller fields even though the new behavior is intended to preserve extra. Merge into a fresh mapping and test both ownership and immutable input.",
+          "notes": [
+            "An isolated execution of the extracted adapter class confirmed caller-dictionary mutation and MappingProxyType field loss. This did not execute the Scrapy logging pipeline. Existing equality-based merge tests do not protect caller ownership."
+          ],
+          "event_ids": [
+            "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3"
+          ],
+          "paths": [
+            "scrapy/utils/log.py",
+            "scrapy/spiders/__init__.py",
+            "tests/test_utils_log.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-13T12:33:24Z",
+              "commit": "b88f22c6c5de4ca8828b2abe860516c2468c4fe3",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F015",
+          "title": "Moving offsite filtering changes the configuration needed to disable or replace it",
+          "concern": "The default offsite middleware moves from SPIDER_MIDDLEWARES_BASE to DOWNLOADER_MIDDLEWARES_BASE. A project that previously disabled scrapy.spidermiddlewares.offsite.OffsiteMiddleware with None, or replaced it with a custom spider middleware policy, still gets the new stock downloader filter. Requests can be rejected before a custom spider policy is reached. Disabling the old entry with None does not import that module and therefore does not trigger its deprecation warning. Make the migration explicit for old overrides and test settings that disable or replace the former component.",
+          "notes": [
+            "The new setting location is documented, but inherited project overrides are a distinct compatibility hazard. Empty/missing allowed_domains and dont_filter=True still bypass restriction; this concern requires a restrictive allowed_domains policy."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+          ],
+          "paths": [
+            "scrapy/settings/default_settings.py",
+            "scrapy/spidermiddlewares/offsite.py",
+            "scrapy/downloadermiddlewares/offsite.py",
+            "scrapy/middleware.py",
+            "docs/faq.rst",
+            "docs/topics/downloader-middleware.rst",
+            "docs/news.rst"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F016",
+          "title": "The new offsite downloader filter can silently remove media assets",
+          "concern": "FilesPipeline and ImagesPipeline download media through engine.download and create Requests without dont_filter=True. Those direct downloads now encounter OffsiteMiddleware. With a spider allowed_domains limited to its page domain, assets on a CDN are rejected; hostless file:/// or data: media also fail the hostname regex. Previously this engine.download path bypassed the spider-output offsite filter. FilesPipeline.media_failed suppresses the warning for IgnoreRequest, and item_completed keeps only successful results, so items can silently lose all affected media. Cover media/offsite integration and document or provide an intentional media policy/opt-out.",
+          "notes": [
+            "The concern is conditional on restrictive allowed_domains and unmodified built-in media requests. dont_filter=True and no allowed_domains are actual bypasses. It does not assert that all media is blocked or that the domain-policy tightening is intrinsically wrong."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+            "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+          ],
+          "paths": [
+            "scrapy/downloadermiddlewares/offsite.py",
+            "scrapy/pipelines/media.py",
+            "scrapy/pipelines/files.py",
+            "scrapy/pipelines/images.py",
+            "scrapy/core/engine.py",
+            "scrapy/core/downloader/handlers/file.py",
+            "scrapy/core/downloader/handlers/datauri.py",
+            "tests/test_downloadermiddleware_offsite.py",
+            "tests/test_pipeline_media.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            },
+            {
+              "at": "2024-05-31T06:50:36Z",
+              "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F017",
+          "title": "Early signal-based request drops have no terminal lifecycle notification",
+          "concern": "ExecutionEngine._schedule_request now lets request_scheduled handlers return IgnoreRequest and immediately returns. Other request_scheduled observers have already seen the attempt, but the request does not enter the scheduler and produces neither request_dropped nor a download result/errback. With offsite filtering newly using this route, an extension tracking queued work from request_scheduled and releasing it on completion/drop can retain stale work or wait indefinitely. Define and test the lifecycle of this new drop branch, or emit a distinct observable terminal event.",
+          "notes": [
+            "request_dropped is currently documented specifically for scheduler rejection, so this is an operational API/observability concern about the new pre-scheduler branch, not a claim that it violates that existing definition. No guarantee that request_scheduled handlers run in a particular order or that every extension waits is assumed."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+          ],
+          "paths": [
+            "scrapy/core/engine.py",
+            "scrapy/downloadermiddlewares/offsite.py",
+            "docs/topics/signals.rst",
+            "tests/test_engine.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F018",
+          "title": "Logging a signal-based drop assumes every receiver has a qualified name",
+          "concern": "The new early-drop branch evaluates global_object_name(handler) inside an f-string before logger.debug is called. The helper directly reads __module__ and __qualname__, although SignalManager.connect documents a callable receiver. A functools.partial or callable instance that raises IgnoreRequest may have no __qualname__, causing AttributeError in the engine outside send_catch_log and preventing the intended clean drop even when DEBUG logging is disabled. Use a safe receiver description and add a non-function receiver test.",
+          "notes": [
+            "The extracted helper raised AttributeError on functools.partial. PyDispatcher implementation is not supplied; acceptance/invocation of such a receiver is the conditional dependency premise. The engine formatting and missing attribute guard are directly observed."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+          ],
+          "paths": [
+            "scrapy/core/engine.py",
+            "scrapy/utils/python.py",
+            "scrapy/signalmanager.py",
+            "scrapy/utils/signal.py",
+            "tests/test_engine.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F019",
+          "title": "Redirect target construction happens before rejection guards",
+          "concern": "RedirectMiddleware builds a Request before checking whether the destination scheme is HTTP/HTTPS. Real unsupported targets such as mailto:person@example.org or javascript:... lack :// and can fail Request._set_url before the new scheme-rejection guard returns the original response. MetaRefreshMiddleware likewise constructs the request before checking both scheme and METAREFRESH_MAXDELAY; a refresh that should be ignored for a long interval can now invoke a custom constructor or raise on an invalid target. Validate the joined URL and delay before replacing the request, and cover realistic unsupported URL syntax and ignored long-delay targets.",
+          "notes": [
+            "dont_redirect, handled HTTP statuses, HEAD and the meta-refresh source-scheme guard still return early. Unsupported-location tests manufacture scheme://example.org targets, which pass Request URL validation and miss the opaque-scheme case. w3lib normalization/parsing is unbundled; the Request constructor rejection and guard order are visible, while preservation of a particular external parser output is conditional."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+          ],
+          "paths": [
+            "scrapy/downloadermiddlewares/redirect.py",
+            "scrapy/http/request/__init__.py",
+            "tests/test_downloadermiddleware_redirect.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F020",
+          "title": "302/303 redirect handling now constructs the replacement request twice",
+          "concern": "For 302/303 redirects on non-HEAD requests, RedirectMiddleware first calls _build_redirect_request with the original method/body to check the scheme and then calls _redirect_request_using_get, which replaces the source a second time. Request.replace dispatches to the source request subclass constructor, so this doubles copying/construction and any custom constructor work. A subclass that only supports the final body-cleared GET form can also fail during the now-unused preliminary clone. Determine the final redirect method first and construct once; cover subclass replace/constructor call count.",
+          "notes": [
+            "301/307/308 and HEAD reuse the first replacement and do not have this double-construction path. The extra construction is observed; a costly or restrictive custom constructor is a conditional compatibility/performance scenario."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+          ],
+          "paths": [
+            "scrapy/downloadermiddlewares/redirect.py",
+            "scrapy/http/request/__init__.py",
+            "scrapy/http/request/json_request.py",
+            "tests/test_downloadermiddleware_redirect.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F021",
+          "title": "Authorization origin comparison conflates port zero with the default port",
+          "concern": "_build_redirect_request normalizes ports using parsed.port or default_ports[scheme]. An explicit :0 is falsey and is therefore compared as :80 for HTTP or :443 for HTTPS. A redirect between those distinct ports on the same scheme/host can retain Authorization despite the new cross-origin stripping policy. The in-repository HTTP/1.0 parser only substitutes a default when port is None and preserves zero, so the origin calculation is not aligned with every supported downloader path. Normalize only absent ports and cover zero in the origin matrix.",
+          "notes": [
+            "A stdlib check confirmed urlparse retains explicit port zero and the new or expression replaces it with the default. No real connection to port zero or dependency URL normalization was tested; credential transmission is conditional on the request retaining that URL and the selected handler using the distinct port."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+          ],
+          "paths": [
+            "scrapy/downloadermiddlewares/redirect.py",
+            "scrapy/core/downloader/webclient.py",
+            "scrapy/core/downloader/handlers/http10.py",
+            "tests/test_downloadermiddleware_redirect.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F022",
+          "title": "The automatic-proxy marker survives a later explicit proxy override",
+          "concern": "HttpProxyMiddleware sets request.meta[\"_scheme_proxy\"] when selecting an environment proxy but never clears it when a later middleware or reused request explicitly supplies a proxy, or explicitly sets proxy=None. Redirect construction treats the stale marker as proof of automatic selection and removes proxy/_auth_proxy/Proxy-Authorization on a scheme change. A deliberate proxy route or opt-out can consequently be discarded and replaced by the destination scheme environment proxy. Track the current selection source, clear stale markers for explicit overrides, and test automatic-selection to explicit-selection transitions.",
+          "notes": [
+            "Initial explicit proxies without the marker are preserved, and existing auth cleanup tracks proxy URL changes. The concern specifically requires a request/copy that was previously marked as automatically proxied and later overridden."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+          ],
+          "paths": [
+            "scrapy/downloadermiddlewares/httpproxy.py",
+            "scrapy/downloadermiddlewares/redirect.py",
+            "tests/test_downloadermiddleware_httpproxy.py",
+            "tests/test_downloadermiddleware_redirect.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F023",
+          "title": "Same-scheme redirects still bypass destination-host no_proxy decisions",
+          "concern": "The new proxy redirect handling resets an automatically selected proxy only when the URL scheme changes. A same-scheme redirect to a hostname covered by no_proxy retains both the automatic marker and proxy meta. HttpProxyMiddleware then takes its explicit-meta branch and never reevaluates proxy_bypass for the destination host, so a host intended to bypass the proxy can still be routed through it. Include hostname changes and bypass rules in the automatic-proxy redirect policy and integration tests.",
+          "notes": [
+            "This routing gap predates the scheme-specific fix but is directly adjacent to the automatic-proxy policy being revised. An intentionally explicit proxy still legitimately takes precedence over no_proxy; the scenario here starts with automatic selection. The OS/env proxy_bypass implementation was not inspected or executed."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+          ],
+          "paths": [
+            "scrapy/downloadermiddlewares/redirect.py",
+            "scrapy/downloadermiddlewares/httpproxy.py",
+            "tests/test_downloadermiddleware_redirect.py",
+            "tests/test_downloadermiddleware_httpproxy.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F024",
+          "title": "HTTPS-injected cookies acquire a new secure default without a migration explanation",
+          "concern": "CookiesMiddleware now defaults missing secure fields to True for Request.cookies used on HTTPS, for both mapping and list forms. The synthesized jar cookie will then not accompany a later HTTP request, unlike the former non-secure default. This deliberately safer default can change authentication/session behavior for existing mixed-scheme crawls; explicitly secure=False cookies have different subsequent jar behavior. The Request documentation only adds an example with secure=True, rather than explaining the automatic default, downgrade effect or explicit override. Document this behavioral migration and its interaction with redirect header stripping.",
+          "notes": [
+            "This is a compatibility/documentation concern, not a recommendation to weaken the secure default. dont_merge_cookies skips jar processing; explicit secure values are respected; new tests intentionally cover downgrade/upgrade behavior."
+          ],
+          "event_ids": [
+            "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e",
+            "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29"
+          ],
+          "paths": [
+            "scrapy/downloadermiddlewares/cookies.py",
+            "docs/topics/request-response.rst",
+            "tests/test_downloadermiddleware_cookies.py",
+            "scrapy/downloadermiddlewares/redirect.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-15T09:48:43Z",
+              "commit": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            },
+            {
+              "at": "2024-05-16T14:42:09Z",
+              "commit": "631fc65fadb874629787ae5f7fdd876b9ec96a29",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F025",
+          "title": "Deriving secure defaults mutates caller-owned cookie dictionaries",
+          "concern": "For list-form Request.cookies, _get_request_cookies calls setdefault(\"secure\", request_is_secure) on each original cookie dictionary. Request.__init__ stores the supplied cookie collection without copying it, and replace reuses it. Reusing one cookie list across requests or cookie jars therefore makes the first processed scheme persistently decide the default: an HTTP-first cookie acquires secure=False and remains non-secure on a later HTTPS request; an HTTPS-first cookie unexpectedly stays secure when explicitly supplied later on HTTP. Derive defaults on copies instead of changing caller data, and test reuse across both scheme orders and jars.",
+          "notes": [
+            "Dict-form cookies are converted into fresh entries, so that form avoids this particular ownership failure. Explicit secure values are intentionally preserved; the concern requires omitted secure on reused list dictionaries. No CookieJar runtime test was run."
+          ],
+          "event_ids": [
+            "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+          ],
+          "paths": [
+            "scrapy/downloadermiddlewares/cookies.py",
+            "scrapy/http/request/__init__.py",
+            "tests/test_downloadermiddleware_cookies.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-15T09:48:43Z",
+              "commit": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F026",
+          "title": "The secure-cookie integration initially adds contradictory redirect tests",
+          "concern": "The secure-cookie integration expects the redirected Cookie header to remain present in three HTTPS-to-HTTP cases, even though the preceding 2.11.2 merge makes _build_redirect_request strip that header on downgrade. Its test helper asserts header presence before the redirected request reaches CookiesMiddleware. Thus the new tests conflict with the source already in the window and would fail under the intended combined behavior. Review security-related tests against prior integrations rather than only the local cookies change.",
+          "notes": [
+            "No test suite was run. The contradiction is in directly inspected assertions and redirect logic. The next integration corrects cookies2 from True to False; the earlier concern is retained as window evolution rather than reported as still failing at cutoff."
+          ],
+          "event_ids": [
+            "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+            "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e",
+            "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29"
+          ],
+          "paths": [
+            "tests/test_downloadermiddleware_cookies.py",
+            "scrapy/downloadermiddlewares/redirect.py",
+            "scrapy/downloadermiddlewares/cookies.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-14T16:54:12Z",
+              "commit": "d2f1e00a6afa46c26a334a24217d5bf605bab9fb",
+              "note": "Redirect construction now strips Cookie for HTTPS-to-HTTP downgrade."
+            },
+            {
+              "at": "2024-05-15T09:48:43Z",
+              "commit": "812fd2368f705d033f5f39c152130b12a0fe9b1e",
+              "note": "The three new downgrade tests still assert cookies2=True, with comments that expectations need updating."
+            },
+            {
+              "at": "2024-05-16T14:42:09Z",
+              "commit": "631fc65fadb874629787ae5f7fdd876b9ec96a29",
+              "note": "The follow-up changes those three expectations to cookies2=False, resolving this test mismatch within the window."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F027",
+          "title": "The sequential CrawlerRunner recipe still installs the reactor too early",
+          "concern": "The practices documentation moves the reactor import lower in the sequential recipe, but it still imports twisted.internet.reactor before calling crawl(). CrawlerRunner(settings) does not install the configured reactor, and Crawler._apply_settings later verifies TWISTED_REACTOR. For a project using the shipped asyncio reactor setting, or a spider selecting a non-default reactor, following this recipe can install the default reactor and then fail verification on the first crawl. Install the chosen reactor before the import, as the new non-default example does, and exercise the sequential project-settings recipe.",
+          "notes": [
+            "With TWISTED_REACTOR=None the default-reactor recipe need not fail. The explicit new install_reactor example is guarded correctly and is not alleged to conflict with the default setting. Import/installation effects depend on Twisted, whose implementation was not accessed."
+          ],
+          "event_ids": [
+            "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+          ],
+          "paths": [
+            "docs/topics/practices.rst",
+            "scrapy/crawler.py",
+            "scrapy/utils/reactor.py",
+            "scrapy/templates/project/module/settings.py.tmpl",
+            "tests/CrawlerRunner/change_reactor.py",
+            "tests/test_crawler.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-27T10:36:34Z",
+              "commit": "f9a98603066240bcb7065f3058018b8cb068a656",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F028",
+          "title": "New reactor diagnostics are skipped for one runner path and duplicated for process startup",
+          "concern": "Crawler._apply_settings adds log_reactor_info inside if reactor_class. A CrawlerRunner using default settings has _init_reactor=False and TWISTED_REACTOR=None, so it still gets no reactor diagnostic despite the change targeting CrawlerRunner logging. Conversely a CrawlerProcess with an explicit reactor runs the existing _init_reactor logging and the new logging again, producing duplicate messages for the first crawler. Move the diagnostic to a single common point after installation/verification and cover both unset and configured reactor paths.",
+          "notes": [
+            "This concerns log completeness and duplication, not reactor selection correctness. _init_reactor and reactor_class guards were inspected; no assertion is made that logging occurs at INFO rather than DEBUG."
+          ],
+          "event_ids": [
+            "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+          ],
+          "paths": [
+            "scrapy/crawler.py",
+            "scrapy/utils/log.py",
+            "tests/test_crawler.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-27T10:36:34Z",
+              "commit": "f9a98603066240bcb7065f3058018b8cb068a656",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F029",
+          "title": "The floating macOS runner adds an untested platform/toolchain compatibility boundary",
+          "concern": "The macOS workflow changes from a fixed image to macos-latest while retaining Python 3.8 through 3.12 and actions/setup-python@v4. An image/architecture/SDK transition can remove compatible older-Python binaries or alter builds of Scrapy native/optional dependencies, failing the oldest matrix leg without a repository change. It also removes stable coverage of the former image. Verify this matrix on the chosen image and consider a fixed supported image alongside any moving latest-image job.",
+          "notes": [
+            "Only the allowed workflow/source was inspected. No current GitHub image mapping, binary availability or external dependency compatibility was fetched; an image transition is a conditional operational risk, not a claimed known CI failure."
+          ],
+          "event_ids": [
+            "commit-986d1ee1dd5b2efba0f787af8ee510450b4af3b4"
+          ],
+          "paths": [
+            ".github/workflows/tests-macos.yml",
+            "setup.py",
+            "tox.ini"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-28T08:37:19Z",
+              "commit": "986d1ee1dd5b2efba0f787af8ee510450b4af3b4",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F030",
+          "title": "Making every media hook abstract breaks usable custom pipelines",
+          "concern": "MediaPipeline becomes an ABC and marks media_to_download, get_media_requests, media_downloaded, media_failed and file_path abstract. Previously media_to_download could return None by default and media_failed propagated the failure. A custom pipeline implementing its request generation and processing while relying on those defaults now fails to instantiate, before processing any item. file_path is also mandatory even though the base orchestration never uses it and non-file media consumers need no path. Retain useful defaults, restrict mandatory hooks to the actual interface, or provide a documented migration with compatibility tests.",
+          "notes": [
+            "Built-in FilesPipeline/ImagesPipeline implement the abstract hooks and remain concrete. The tests replace base/default users with a five-hook UserDefinedPipeline, hiding rather than preserving the former custom-subclass contract."
+          ],
+          "event_ids": [
+            "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+          ],
+          "paths": [
+            "scrapy/pipelines/media.py",
+            "scrapy/pipelines/files.py",
+            "scrapy/pipelines/images.py",
+            "tests/test_pipeline_media.py",
+            "docs/topics/media-pipeline.rst"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-28T08:42:59Z",
+              "commit": "cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F031",
+          "title": "The new media test stub makes cache assertions unable to distinguish responses",
+          "concern": "UserDefinedPipeline.media_downloaded always returns {}, and cache tests are changed from response-sensitive results to assertions against identical empty dictionaries. If completed-request caching regressed and downloaded/processed the same fingerprint again, those assertions could still pass because either response maps to {}. Preserve distinguishable result identity or assert download/processing call counts for cache reuse within an item and across items, including failures.",
+          "notes": [
+            "The concurrent/in-flight test still has a second response callable that fails if invoked, so this finding does not claim all coalescing protection was removed. It concerns completed-cache cases whose result discrimination was weakened by this integration."
+          ],
+          "event_ids": [
+            "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+          ],
+          "paths": [
+            "tests/test_pipeline_media.py",
+            "scrapy/pipelines/media.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-28T08:42:59Z",
+              "commit": "cadb0dd707fc54670cb0eab06f0af65dcaa99354",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F032",
+          "title": "Empty entries in a referrer-policy list override a valid strict policy",
+          "concern": "_load_policy_class now scans comma-separated tokens backwards but reuses _policy_classes, where the empty string maps to NoReferrerWhenDowngradePolicy for legacy single-value behavior. A header such as \"no-referrer,\" or \"no-referrer, ,unknown\" therefore selects the empty-token default instead of ignoring empty entries and retaining no-referrer. Requests can gain a Referer containing a path/query that the valid strict policy meant to omit. Preserve whole-empty-header compatibility separately from list token recognition and cover empty entries.",
+          "notes": [
+            "An isolated loader check selected the legacy default for no-referrer,. This uses the source token table rather than an external specification fetch. The existing empty-header test covers the legacy whole-empty value, not this new list interaction."
+          ],
+          "event_ids": [
+            "commit-469e8a23f819b51781ed95c7d103f2a1b704c062"
+          ],
+          "paths": [
+            "scrapy/spidermiddlewares/referer.py",
+            "tests/test_spidermiddleware_referer.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-29T13:13:09Z",
+              "commit": "469e8a23f819b51781ed95c7d103f2a1b704c062",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F033",
+          "title": "A dotted unknown referrer token can prevent valid fallback parsing",
+          "concern": "_load_policy_class attempts load_object on the entire policy string before splitting tokens and catches only ValueError. An otherwise usable list containing a dotted unknown value, for example \"vendor.example, no-referrer\", enters load_object's import path; a missing module raises ModuleNotFoundError/ImportError outside the caught branch. Even warning_only=True cannot fall back, so response-header processing can abort instead of using the valid no-referrer token. Parse header lists before class-path loading, or handle expected class-load failures while preserving intended custom-class errors.",
+          "notes": [
+            "The new unknown-token tests use only hyphenated names without dots. Extracted source functions with a synthetic import failure confirmed that it escapes rather than reaching token fallback; no external module import or actual request was executed."
+          ],
+          "event_ids": [
+            "commit-469e8a23f819b51781ed95c7d103f2a1b704c062"
+          ],
+          "paths": [
+            "scrapy/spidermiddlewares/referer.py",
+            "scrapy/utils/misc.py",
+            "tests/test_spidermiddleware_referer.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-29T13:13:09Z",
+              "commit": "469e8a23f819b51781ed95c7d103f2a1b704c062",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F034",
+          "title": "Repeated Referrer-Policy header fields do not use the new list fallback",
+          "concern": "RefererMiddleware.policy reads resp_or_url.headers.get(\"Referrer-Policy\"), while Headers.get returns only the last stored value. A response storing repeated fields [\"no-referrer\", \"unknown\"] therefore loses the earlier valid policy and falls back to the spider default, even though the new comma-list parser would retain no-referrer for the combined values. Join/getlist the header values in their order before applying the new fallback algorithm, and test real Response-header and request-meta precedence rather than only the REFERRER_POLICY setting.",
+          "notes": [
+            "The header representation and last-value behavior are visible in packet source. This gap predates the parser change but limits its advertised multi-value behavior; existing new list tests all set REFERRER_POLICY in Settings. Meta policy still takes precedence and is not alleged to be bypassed."
+          ],
+          "event_ids": [
+            "commit-469e8a23f819b51781ed95c7d103f2a1b704c062"
+          ],
+          "paths": [
+            "scrapy/spidermiddlewares/referer.py",
+            "scrapy/http/headers.py",
+            "tests/test_spidermiddleware_referer.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-29T13:13:09Z",
+              "commit": "469e8a23f819b51781ed95c7d103f2a1b704c062",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F035",
+          "title": "The new typing-test assets have no source-distribution inclusion rule",
+          "concern": "The window adds tests_typing/test_spiders.mypy-testing and a tox environment that executes pytest tests_typing, but MANIFEST.in includes tests recursively and has no rule for tests_typing. setup.py discovers Python packages; the new directory is a custom-extension test asset rather than a package. A source distribution can therefore ship tox.ini advertising this environment without the asset needed to run it. Explicitly include the typing-test directory and check the sdist contents/runability alongside twine metadata checks.",
+          "notes": [
+            "The README removal itself is not asserted to break packaging. No sdist was built, and setuptools file-list behavior was not externally inspected; the missing explicit inclusion and the tox path dependency are observed, while artifact omission depends on the build backend/file discovery."
+          ],
+          "event_ids": [
+            "commit-4300a1d240c7c2c21a4ef0c1c60c3d844493e516",
+            "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+          ],
+          "paths": [
+            "MANIFEST.in",
+            "setup.py",
+            "tox.ini",
+            "tests_typing/test_spiders.mypy-testing",
+            ".github/workflows/checks.yml"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-08T04:46:29Z",
+              "commit": "4300a1d240c7c2c21a4ef0c1c60c3d844493e516",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            },
+            {
+              "at": "2024-05-13T09:55:45Z",
+              "commit": "93f06285309bd46e96fd147bf41e564c94b5bf2b",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        },
+        {
+          "finding_id": "dev-may:F036",
+          "title": "The new HTTP/2 endpoint return annotation assumes a concrete dependency type",
+          "concern": "H2Agent.get_endpoint and ScrapyProxyH2Agent.get_endpoint now promise HostnameEndpoint but directly return _StandardEndpointFactory.endpointForURI for HTTP/HTTPS or the proxy URI. If Twisted supplies a TLS-wrapped endpoint for HTTPS, or an endpoint factory/subclass supplies another implementation of the client-endpoint interface, that concrete promise is too narrow. The pool only needs endpoint.connect(factory); an interface/protocol return contract would preserve valid implementations and avoid misleading subclass/consumer type checking. Cover both HTTP and HTTPS endpoint types in the typing review.",
+          "notes": [
+            "The direct dependency-factory return and pool usage were inspected. Twisted factory implementation is not included, so the TLS-wrapper concrete type is an explicitly unverified dependency premise; no runtime break is asserted solely from an annotation."
+          ],
+          "event_ids": [
+            "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+          ],
+          "paths": [
+            "scrapy/core/http2/agent.py",
+            "scrapy/core/downloader/handlers/http2.py",
+            "tests/test_downloader_handlers_http2.py",
+            "tests/test_http2_client_protocol.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-05-31T06:50:36Z",
+              "commit": "b4293e8f9efac5046f92e4ebfd744be443b858b0",
+              "note": "Inspected this integration and the named source paths and relevant callers/tests; the concern describes this source version."
+            }
+          ],
+          "annotation_source": "Codex (GPT-6 system identity; exact serving model not exposed), packet-only session workspace scrapy-dev-may-xew3cj5a"
+        }
+      ]
+    }
+  ]
+}

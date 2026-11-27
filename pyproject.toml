@@ -10,6 +10,8 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "openai>=1.0",
+    "httpx>=0.23,<1",
+    "jsonschema>=4.18,<5",
     "requests>=2.31",
     "psycopg[binary]>=3.2,<4",
     "psycopg-pool>=3.2,<4",
@@ -22,6 +24,7 @@ dev = [
 
 [project.scripts]
 github-ai-review = "github_ai_review.main:main"
+github-ai-review-tools = "github_ai_review.tools_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -34,7 +37,12 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "--strict-markers"
 markers = [
+    "eval_system: system recovery contract checks",
+    "eval_tools: fixed-query tool contract checks",
+    "eval_trajectory: execution trace diagnostics checks",
+    "eval_business: finding matching and review coverage checks",
     "unit: fast tests with no database or paid external services",
     "integration: PostgreSQL persistence and workflow contract tests",
     "reliability: opt-in, process-kill and database-fault recovery trials",
+    "business: business-layer implementation checks, not model-quality scores",
 ]

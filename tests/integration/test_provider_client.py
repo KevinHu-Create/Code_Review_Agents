@@ -5,12 +5,15 @@ import pytest
 
 from github_ai_review.openai_client import OpenAIReviewClient
 from github_ai_review.persistence import SideEffectStore
+from github_ai_review.provider_transport import ProviderGate
+from tests.support.provider_fakes import RawResponses
 
 
 class _FakeResponses:
     def __init__(self) -> None:
         self.create_calls: list[dict] = []
         self.retrieve_calls: list[str] = []
+        self.with_raw_response = RawResponses(self)
 
     def create(self, **kwargs):  # type: ignore[no-untyped-def]
         self.create_calls.append(kwargs)
@@ -40,7 +43,9 @@ def test_openai_side_effect_freezes_request_and_replays_completed_result(
         side_effect_store=side_effect_store,
         thread_id="thread",
         run_id="run-1",
+        admission_gate=ProviderGate(requests_per_minute=1e9),
     )
+    client.client.close()
     client.client = SimpleNamespace(responses=responses)  # type: ignore[assignment]
     request = {
         "name": "chunk_review",
@@ -89,6 +94,7 @@ def test_openai_side_effect_reconciles_provider_response_after_local_parse_failu
         def __init__(self) -> None:
             self.create_count = 0
             self.retrieve_count = 0
+            self.with_raw_response = RawResponses(self)
 
         def create(self, **kwargs):  # type: ignore[no-untyped-def]
             self.create_count += 1
@@ -116,7 +122,9 @@ def test_openai_side_effect_reconciles_provider_response_after_local_parse_failu
         side_effect_store=side_effect_store,
         thread_id="thread",
         run_id="run-1",
+        admission_gate=ProviderGate(requests_per_minute=1e9),
     )
+    client.client.close()
     client.client = SimpleNamespace(responses=responses)  # type: ignore[assignment]
     request = {
         "name": "chunk_review",

@@ -13,7 +13,6 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator
 
-import psycopg
 from psycopg.types.json import Jsonb
 
 from github_ai_review.persistence import (
@@ -352,15 +351,11 @@ class TaskVersions:
 
     @contextmanager
     def lease(self) -> Iterator[None]:
-        # Session lock: not a transaction or a pooled connection held over I/O.
-        # Process death closes the session; GC uses a non-blocking exclusive lock.
-        with psycopg.connect(self.store._pool.conninfo, autocommit=True, connect_timeout=5) as connection:
-            connection.execute("SELECT pg_advisory_lock_shared(%s)", (self._lease_key,))
-            try:
-                self.check_current()
-                yield
-            finally:
-                connection.execute("SELECT pg_advisory_unlock_shared(%s)", (self._lease_key,))
+        # Ref-counted session lock: no connection per descendant or transaction
+        # held over I/O. Process death still releases all reader leases.
+        with self.store._session_locks.shared(self._lease_key):
+            self.check_current()
+            yield
 
     @contextmanager
     def publication_guard(self) -> Iterator[None]:

@@ -102,9 +102,9 @@ def test_user_llm_review_node_writes_markdown_and_json(tmp_path, postgres_store,
     assert output_json["state"]["plan"]["review_plan"] == output_json["review_plan"]
     assert output_json["pr_reviews"][0]["pr_report"]["risk_level"] == "high"
     assert output_json["pr_reviews"][0]["pr_report"]["recommendation"] == "needs_human_review"
-    assert output_json["pr_reviews"][0]["triage_result"]["selection_policy"]["selection"] == "review_all_generated_chunks_deterministic_priority"
-    assert output_json["pr_reviews"][0]["triage_result"]["selection_policy"]["llm_scoring"] is False
-    assert output_json["pr_reviews"][0]["triage_result"]["ranked_chunk_summaries"][0]["rank"] == 1
+    assert output_json["pr_reviews"][0]["chunk_plan"]["selection_policy"]["selection"] == "review_all_generated_chunks"
+    assert output_json["pr_reviews"][0]["chunk_plan"]["selection_policy"]["order"] == "generation_order"
+    assert "triage_result" not in output_json["pr_reviews"][0]
     trace_json = json.loads(result["outputs"][2].read_text(encoding="utf-8"))
     assert trace_json["metrics"]["total_prs"] == 1
     assert trace_json["metrics"]["reviewed_prs"] == 1

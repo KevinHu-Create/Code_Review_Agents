@@ -1,7 +1,39 @@
 import threading
 import time
 
+import pytest
+
 from github_ai_review.thread_pool import ThreadPoolTask, run_thread_pool_tasks
+
+
+def test_task_sized_nested_fanout_has_no_hidden_pr_or_chunk_cap():
+    barrier = threading.Barrier(12)
+
+    def chunk():
+        barrier.wait(timeout=5)
+        return "ok"
+
+    def pr():
+        return run_thread_pool_tasks(
+            tasks=[ThreadPoolTask(str(n), chunk) for n in range(4)], task_group="chunks",
+            max_workers=0, max_retries=0, max_failed_tasks=0, retry_base_seconds=0,
+        )
+
+    result = run_thread_pool_tasks(
+        tasks=[ThreadPoolTask(str(n), pr) for n in range(3)], task_group="prs",
+        max_workers=0, max_retries=0, max_failed_tasks=0, retry_base_seconds=0,
+    )
+    assert result["success_count"] == 3
+    assert result["controller"]["max_workers"] == 3
+    for envelope in result["successes"]:
+        assert envelope["result"]["success_count"] == 4
+        assert envelope["result"]["controller"]["max_workers"] == 4
+
+
+def test_negative_worker_count_is_not_silently_clamped():
+    with pytest.raises(ValueError, match="nonnegative"):
+        run_thread_pool_tasks(tasks=[], task_group="invalid", max_workers=-1,
+            max_retries=0, max_failed_tasks=0, retry_base_seconds=0)
 
 
 def test_thread_pool_retries_and_keeps_partial_success() -> None:

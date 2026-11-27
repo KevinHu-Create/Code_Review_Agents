@@ -10,7 +10,7 @@ from psycopg import sql
 
 from github_ai_review.persistence import CheckpointStore
 
-pytest_plugins = ["tests.support.recovery.plugin"]
+pytest_plugins = ["tests.support.recovery.plugin", "tests.support.business_eval"]
 
 
 def pytest_addoption(parser):

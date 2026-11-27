@@ -1,0 +1,2205 @@
+{
+  "window_id": "dev-may",
+  "summary": "Window dev-may (2024-05-01..2024-06-01, cutoff b4293e8) contains 24 integrated PRs: mostly typing passes over scrapy internals (#6333, #6335, #6336, #6337, #6341, #6353, #6356, #6274, #6371, #6384), plus #6334 (Selector docstring), #6344 (MANIFEST.in), #6347 (METAREFRESH default), #6349 (agent args), #6352 (get_slot_key), #6324 (SpiderLoggerAdapter), #6363 (2.11.2 merge: offsite move, redirect hardening), #6357/#6367 (secure cookies), #6374 (reactor logging), #6370 (boto3 stubs), #6372 (macOS runner), #6368 (MediaPipeline ABC), #6381 (referer token lists). All 216 child findings across the 24 reports are preserved below, merged only where mechanism and scenario coincide (e.g. the bench assertion in #6337/#6274, the parsel floor in #6334/#6336, module-name removal in #6333/#6335, TYPE_CHECKING annotation resolvability in #6335/#6353, the ftp handle leak in #6341/#6353, the METAREFRESH docs default in #6347/#6363, the cookie redirect expectations in #6357/#6367). Highest-attention items: the always-false `isinstance(Response, TextResponse)` bench assertion (W001, still present after #6274), the spider-middleware/Deferred error-routing split from #6353 (W085-W089), the MediaPipeline abstract-hook break and weak tests from #6368 (W169-W173), the offsite downloader-middleware migration break from #6363 (W120-W122), the redirect `.port` ValueError (W127), the referer token gating (W179) and the redirect-scheme cookie mutation/default issues from #6357 (W146-W148). Supported in-window resolutions: #6349 replaced the assert-based contextFactory/crawler guards flagged in #6341 with required keyword-only arguments (retaining the explicit-None gap, W055); #6367 corrected the #6357 downgrade expectations that contradicted the redirect middleware (W146); #6352 renamed `_get_slot_key` to `get_slot_key(request)`, removing the undocumented None-spider contract flagged in #6333 while introducing the subclass-bypass concern (W033/W075); #6363 re-touched the METAREFRESH docs section flagged in #6347 without fixing its stale default (W072). No concern was dropped for being pre-existing, unchanged, conditional or untriggered.",
+  "findings": [
+    {
+      "finding_id": "W001",
+      "title": "scrapy bench parse assertion is always False",
+      "concern": "`_BenchSpider.parse` asserts `isinstance(Response, TextResponse)` on the imported class instead of the `response` argument, so the assertion is always False and every parsed response raises AssertionError: `scrapy bench` follows no links and measures the start URL only. Introduced by #6337 and still present/re-reported at head by #6274 (scrapy/commands/bench.py:63-64).",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:1",
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W002",
+      "title": "Bench test cannot observe callback failure",
+      "concern": "BenchCommandTest.test_run only asserts \"INFO: Crawled\" presence and absence of \"Unhandled Error\", while callback failures are logged as \"Spider error processing\"; a broken parse callback or empty crawl therefore leaves CI green (reported by #6337 and #6274).",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:2",
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W003",
+      "title": "parsel floor (>=1.5.0) below JSON/jmespath need (>=1.8.1)",
+      "concern": "setup.py still declares parsel>=1.5.0 while JSON selector support and `Selector.jmespath` require parsel>=1.8.1: #6334 documents `type=\"json\"` for environments where it is unavailable (exact failure mode unverified), and #6336 removed the `# type: ignore[attr-defined]` on `self.selector.jmespath(...)`, so static checking against the declared minimum now fails (scrapy/http/response/text.py:166-170).",
+      "source_event_ids": [
+        "commit-aa025d7eacb461ccb0c724584532d402bb400bd1",
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8"
+      ],
+      "child_finding_ids": [
+        "commit-aa025d7eacb461ccb0c724584532d402bb400bd1:pr:1",
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W004",
+      "title": "Selector type=\"json\" path untested",
+      "concern": "No test constructs `Selector(..., type=\"json\")` and existing JSON/JMESPath coverage is gated by PARSEL_18_PLUS and drives `response.jmespath()`, so the Scrapy wiring that routes the json type through _st/_response_from_text stays unverified.",
+      "source_event_ids": [
+        "commit-aa025d7eacb461ccb0c724584532d402bb400bd1"
+      ],
+      "child_finding_ids": [
+        "commit-aa025d7eacb461ccb0c724584532d402bb400bd1:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W005",
+      "title": "set_policy desynchronizes self.policy from the jar",
+      "concern": "`CookieJar.set_policy` only calls `self.jar.set_policy(pol)`, leaving `self.policy` on the old policy while `add_cookie_header` synchronizes `_now` through `self.policy`, so the active jar policy can miss the refresh; pre-existing and latent because no in-tree caller invokes it.",
+      "source_event_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8"
+      ],
+      "child_finding_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W006",
+      "title": "clear_session_cookies signature narrowed",
+      "concern": "The public `clear_session_cookies` wrapper was narrowed from `(self, *args, **kwargs)` to `(self) -> None`, dropping argument forwarding for subclasses/callers (stdlib's method takes no arguments, so zero-arg calls are unaffected); no changelog note in #6336.",
+      "source_event_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8"
+      ],
+      "child_finding_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W007",
+      "title": "cookies.py relies on private CPython internals behind ignores",
+      "concern": "`add_cookie_header` reads `self.jar._cookies`, `_cookies_for_domain` and `_cookie_attrs`, and the new `# type: ignore[attr-defined]` comments suppress exactly those errors, so a future CPython rename/removal would no longer surface statically.",
+      "source_event_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8"
+      ],
+      "child_finding_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W008",
+      "title": "origin_req_host cast to str hides Optional",
+      "concern": "`WrappedRequest.origin_req_host` is annotated `-> str` and returns `cast(str, urlparse_cached(...).hostname)`, but hostname is Optional and None for host-less URLs (a case the module handles in add_cookie_header); cast is a static no-op so the annotation misleads type checkers.",
+      "source_event_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8"
+      ],
+      "child_finding_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W009",
+      "title": "WrappedResponse.get_all default never used",
+      "concern": "`WrappedResponse.get_all` advertises `default: Any = None` but always returns the header list and never consults `default`, so a caller passing a fallback gets `[]`; harmless in-repo (stdlib caller passes `[]`) but the signature advertises unsupported behavior.",
+      "source_event_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8"
+      ],
+      "child_finding_ids": [
+        "commit-07e31b9c93a0c05c9da531729c7f1578ff40c3f8:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W010",
+      "title": "Module-level names removed from public namespaces",
+      "concern": "#6337 removed `_re_type` from `scrapy.linkextractors` (importable and used by the SEP-014 recipe) and #6335 removed `RequestTypeVar` (scrapy/http/request/__init__.py) and `H2DownloadHandlerSubclass`-type helper `H2DownloadHandlerOrSubclass` (http2.py); external importers break with ImportError and no deprecation signal.",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc",
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:4",
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W011",
+      "title": "linkextractors imports Selector via the scrapy package",
+      "concern": "`from scrapy import Selector` in scrapy/linkextractors/lxmlhtml.py resolves only because scrapy/__init__.py binds Selector before importing scrapy.spiders; reordering those imports or any earlier import reaching linkextractors would break `import scrapy` with an ImportError on a partially initialized module.",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W012",
+      "title": "process/process_attr callable annotation too loose",
+      "concern": "`process`/`process_attr` stay `Callable[[Any], Any]` although a str is passed and the result feeds `safe_url_string`, whose try/except catches only ValueError; a non-str return passes static checking but raises an uncaught TypeError at runtime.",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W013",
+      "title": "Deprecated typing.Pattern used in new aliases",
+      "concern": "The new `_RegexT`/`_RegexOrSeveralT` aliases use `typing.Pattern` while `_compile_regexes` uses `re.Pattern`; `typing.Pattern` is deprecated/slated for removal, leaving two spellings of the same type in one module.",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W014",
+      "title": "Pre-compiled regex pass-through path untested",
+      "concern": "`_compile_regexes` keeps an identity branch for pre-compiled `re.Pattern` allow/deny/restrict_text inputs, but tests only pass strings, so the pass-through path of the consolidated helper is unverified.",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W015",
+      "title": "attrgetter cast defeats link_key type checking",
+      "concern": "`cast(Callable[[Link], str], operator.attrgetter(\"url\"))` forces the declared type because typeshed types attrgetter as `Callable[[Any], Any]`, so a mistyped attribute would only surface as a runtime AttributeError.",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W016",
+      "title": "LxmlLinkExtractor._extract_links wrapper untyped",
+      "concern": "`_extract_links(self, *args, **kwargs)` forwards to `LxmlParserLinkExtractor._extract_links(...)`, so mypy cannot verify the forwarded call or the arguments passed at its only call site, weakening the typing PR.",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W017",
+      "title": "matches() scope narrower than _link_allowed",
+      "concern": "`LxmlLinkExtractor.matches` applies only allow/deny regexes and domains while `_link_allowed` also enforces deny_extensions and restrict_text; the new `-> bool` contract documents the return type but not this narrower filtering scope, so callers may over-trust it.",
+      "source_event_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc"
+      ],
+      "child_finding_ids": [
+        "commit-8a083fb684db30e3ff28f0ffb57e8b0ef9c9b5bc:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W018",
+      "title": ".coveragerc exclude_lines drops coverage.py defaults",
+      "concern": "Setting `[report] exclude_lines` to only `pragma: no cover` and `if TYPE_CHECKING:` replaces coverage.py's built-in default pattern list (the reason `exclude_also` exists), so defaults such as `if __name__ == \".__main__\".`, `def __repr__`, `raise NotImplementedError` and `@abstractmethod` silently stop being excluded project-wide; coverage is unpinned and codecov disables project status, so the measurement drop is not caught by CI.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W019",
+      "title": "TYPE_CHECKING-only typing names break runtime annotation resolution",
+      "concern": "Public annotations now reference `Self`/`Crawler` (#6335, imported only under TYPE_CHECKING) and ParamSpec/Concatenate names (#6353, defer/decorators/python/reactor/cmdline), so `typing.get_type_hints()`/`inspect.signature(eval_str=True)` on APIs such as Request.from_curl, handler from_crawler and the utils helpers raises NameError where the previous annotations resolved; no in-repo consumer resolves annotations, so exposure is external tooling.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0",
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:2",
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W020",
+      "title": "typing_extensions not a declared dependency",
+      "concern": "Shipped annotations reference `typing_extensions.Self` but typing_extensions appears only in the tox mypy env and not in setup.py install_requires/extras_require, so a downstream type-checker run following Scrapy signatures fails to resolve the import; the guarded import is also excluded from coverage.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W021",
+      "title": "Request.from_curl returns Self but copy/replace do not",
+      "concern": "`from_curl` now returns `Self` while `copy()`/`replace()` keep `-> \"Request\"` with `cast(Request, cls(*args, **kwargs))`, so subclass copies stay typed as the base Request and the class is internally inconsistent about Self semantics.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W022",
+      "title": "media.py from_settings falls back on any AttributeError",
+      "concern": "The new `# type: ignore[attr-defined]` sits on `cls.from_settings(crawler.settings)` inside a bare `except AttributeError: pipe = cls()`, so any AttributeError raised inside a custom pipeline's from_settings is silently swallowed and the pipeline is rebuilt via `cls()` with no settings and no log.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W023",
+      "title": "CrawlSpider._follow_links lifecycle unenforced",
+      "concern": "#6335 suppressed `spider._follow_links` with `# type: ignore[attr-defined]` although the attribute was undeclared while being read in _parse_response; #6356 later added a class-body annotation and dropped the ignore, but the attribute is still assigned only in from_crawler, so a directly constructed CrawlSpider driven through _parse raises AttributeError with no type-checker signal.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0",
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:8",
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W024",
+      "title": "utils/request.from_crawler crawler param unannotated",
+      "concern": "`def from_crawler(cls, crawler) -> Self:` leaves `crawler` implicitly Any while sibling modules changed by the same PR annotate it as Crawler, so mypy does not check this argument or its overrides.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W025",
+      "title": "images.py keeps runtime store imports for cast targets",
+      "concern": "FTPFilesStore/GCSFilesStore/S3FilesStore are imported at runtime from files.py although used only as Type[...]/cast(...) typing aids (Self in the same file is TYPE_CHECKING-only); because cast's first argument is evaluated at runtime these imports cannot be moved naively, and they become public re-exports of files.py internals.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W026",
+      "title": "images.py duplicates FilesPipeline store configuration",
+      "concern": "The gs/ftp store-class blocks added in ImagesPipeline duplicate the near-identical configuration in FilesPipeline.from_settings, differing only in IMAGES_*/FILES_* setting keys, so store-setting changes must be made in two places.",
+      "source_event_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0"
+      ],
+      "child_finding_ids": [
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W027",
+      "title": "_pop_command_name deletes the wrong argv element",
+      "concern": "`_pop_command_name` deletes `argv[i]` while the matched command is at `argv[i+1]`, so with a leading option (`scrapy -s K=V crawl`) it deletes the option, returns `K=V` as the command name and reports \"Unknown command: K=V\", silently discarding the option; pre-existing but inside the function #6333 touched.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W028",
+      "title": "_run_print_help print_help branch unreachable",
+      "concern": "`parser.error(str(e))` exits via SystemExit(2) whenever the message is non-empty, so the following `if e.print_help: parser.print_help()` never runs although UsageError.print_help defaults to True; the requested help is silently skipped.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W029",
+      "title": "func: Callable annotation too loose",
+      "concern": "`func: Callable` in `_run_print_help` degrades to `Callable[..., Any]`, so `func(*a, **kw)` is never checked against cmd.process_options/_run_command and the non-strict mypy config will not catch it.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W030",
+      "title": "execute should be NoReturn",
+      "concern": "`execute` is annotated `-> None` but every path terminates via `sys.exit(...)`, so `NoReturn` would be accurate and `-> None` wrongly tells type checkers the call can fall through.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W031",
+      "title": "Entry-point loader lacks issubclass validation",
+      "concern": "`_get_commands_from_entry_points` validates only `inspect.isclass(obj)` before `cmds[entry_point.name] = obj()`, unlike `_iter_command_classes` which checks `issubclass(obj, ScrapyCommand)`, so a non-command entry point yields a dict that violates the annotation and later fails on cmd.syntax()/default_settings.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W032",
+      "title": "Entry-point commands ignore requires_project",
+      "concern": "The entry-point loader applies no `requires_project` filter (unlike `_get_commands_from_module`) and its newly typed `inproject` parameter is unused, so entry-point commands declaring requires_project=True are offered outside a project where built-ins are hidden.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W033",
+      "title": "_get_slot_key spider Optional contract undocumented",
+      "concern": "#6333 widened `spider` to `Optional[Spider]` matching the None-passing priority-queue caller, but the None contract was undocumented for subclass overrides; #6352 subsequently replaced the method with `get_slot_key(request)`, removing the parameter (and with it this undocumented contract), so the concern is superseded in-window rather than left in place.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W034",
+      "title": "Scheduler priority-queue typed as ScrapyPriorityQueue only",
+      "concern": "`pqclass`/`_mq`/`_dq`/`self.mqs`/`self.dqs` are typed `ScrapyPriorityQueue`, but SCHEDULER_PRIORITY_QUEUE may be `DownloaderAwarePriorityQueue` (not a subclass, with a `close()` returning `Dict[str, List[int]]`) while `_write_dqs_state(state: list)` assumes a list; `load_object` returning Any means mypy never flags the wrong narrowing.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W035",
+      "title": "queuelib floor comment conflicts with setup.py",
+      "concern": "The new comment `# requires queuelib >= 1.6.2` for `queuelib.queue.BaseQueue` conflicts with setup.py's `queuelib>=1.4.2`, so type-checking an environment allowed by install_requires (1.4.2-1.6.1) fails on that import; runtime is unaffected because of the TYPE_CHECKING guard and deferred annotations.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W036",
+      "title": "Scheduler queue attributes declared only in open()",
+      "concern": "The annotated assignments in `open()` are the only declaration site of `self.mqs`/`self.dqs`/`self.spider`, so mypy treats them as always present and hides the requirement that open() ran before `__len__`, `_mqpush`/`_dqpush` and `enqueue_request` touch them.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W037",
+      "title": "Item class-base expression changes runtime typing behavior",
+      "concern": "The runtime base `typing.MutableMapping[str, Any]` (not covered by `from __future__ import annotations`) makes the PEP 585-deprecated typing alias a runtime dependency of `import scrapy.item` and, being subscripted, resolves through `__mro_entries__` and injects `typing.Generic` into Item's bases (bases/MRO change, `Item[X]` becomes a typing alias) in a PR described as typing-only; no test asserts Item's bases or subclass creation.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:12",
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W038",
+      "title": "Item.__init__ missing return annotation",
+      "concern": "`Item.__init__` has no return annotation while every other annotated member in the file has one and the repo convention writes `-> None` on constructors, so the constructor stays unchecked.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W039",
+      "title": "mail smtpuser/smtppass narrower than docs",
+      "concern": "`smtpuser`/`smtppass` are annotated `Optional[str]` while docs/topics/email.rst documents \"str or bytes\" and `_to_bytes_or_none` accepts bytes; bytes credentials keep working at runtime but now fail static checking.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W040",
+      "title": "mail send attachs/to/cc contracts too narrow",
+      "concern": "`send` declares `attachs: Sequence[Tuple[str, str, IO]]` while the docs declare Iterable and the body calls `len(attachs)` after iterating, so a generator (documented input) raises TypeError; `to`/`cc` typed `Union[str, List[str]]` also reject tuples that arg_to_iter/list() accept.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W041",
+      "title": "mail _create_sender_factory msg admits text IO",
+      "concern": "`_create_sender_factory` declares `msg: IO` although the production caller passes `BytesIO(msg)` and Twisted's ESMTPSenderFactory consumes bytes, so `IO[str]` is wrongly admitted; the existing test passes `msg=\"test\"` and is exempt from checking.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:17"
+      ]
+    },
+    {
+      "finding_id": "W042",
+      "title": "MailSender non-debug path untested; _sent_ok failure rerouted",
+      "concern": "Every test constructs `MailSender(debug=True)`, which returns before the modified registration, so the changed addCallbacks plumbing and the `_sent_ok`/`_sent_failed` annotations are never executed; #6353 additionally made _sent_ok and _sent_failed separate entries, so a failure raised by _sent_ok is now handled by _sent_failed rather than propagating, with no test covering either branch.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:19",
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W043",
+      "title": "QueueProtocol omits from_crawler and peek",
+      "concern": "The new `QueueProtocol` omits `from_crawler`, which `qfactory` requires through `build_from_crawler`, and omits `peek`, which `ScrapyPriorityQueue.peek` still calls through `cast(Request, queue.peek())  # type: ignore[attr-defined]`; nothing type-checks or tests a real queue class against the protocol.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:21"
+      ]
+    },
+    {
+      "finding_id": "W044",
+      "title": "startprios typed Iterable but used as a sequence",
+      "concern": "`startprios: Iterable[int]` is declared on init_prios/__init__/from_crawler/pqfactory, but `init_prios` iterates the value and then calls `min(startprios)`; a one-shot iterator (or an empty generator, which is truthy) raises ValueError although the docstring says sequence.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:22"
+      ]
+    },
+    {
+      "finding_id": "W045",
+      "title": "assert crawler.engine changes failure mode and vanishes under -O",
+      "concern": "The new `assert crawler.engine` in `DownloaderInterface.__init__` turns an engine-less crawler failure from AttributeError into a message-less AssertionError and disappears under `python -O`, where the following line still raises AttributeError; no test covers this path.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:23"
+      ]
+    },
+    {
+      "finding_id": "W046",
+      "title": "squeues factory typing held together by broad ignores",
+      "concern": "Factory signatures declare `Type[queue.BaseQueue]` although the file notes queuelib's queue.*Queue classes are not BaseQueue subclasses, and the mismatch is papered over with `# type: ignore[arg-type]` at the end of multi-argument call lines (suppressing unrelated arg-type errors too); `Optional[Any]` on SerializableQueue.pop/peek is equivalent to plain Any.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:25"
+      ]
+    },
+    {
+      "finding_id": "W047",
+      "title": "ScrapyRequestQueue.push no longer propagates result",
+      "concern": "`ScrapyRequestQueue.push` builds request_dict and calls `super().push(request_dict)` without returning the wrapped queue's push result, which the base version propagated; built-ins are unaffected but a wrapper around a custom queue_class silently gets None in a PR described as typing-only.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:26"
+      ]
+    },
+    {
+      "finding_id": "W048",
+      "title": "resolver Crawler annotation does not match caller",
+      "concern": "The new `Crawler` annotations on both resolve classes' `from_crawler` state a contract the caller does not satisfy: scrapy/crawler.py passes a CrawlerProcess and must keep a `# type: ignore[arg-type]`, because the resolvers only use `crawler.settings`.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:27"
+      ]
+    },
+    {
+      "finding_id": "W049",
+      "title": "resolver DNS return types overstate the cache",
+      "concern": "`getHostByName -> Deferred[str]` overstates the shared dnscache, which `_CachingResolutionReceiver.resolutionComplete` also fills with `List[IAddress]` (hidden by `LocalCache[str, Any]`), and `resolveHostName -> IHostResolution` contradicts the cache-hit branch returning `resolutionReceiver`; twisted interface names are Any to mypy, so nothing catches either mismatch.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:28"
+      ]
+    },
+    {
+      "finding_id": "W050",
+      "title": "robotstxt from_crawler crawler declared non-Optional",
+      "concern": "`from_crawler(cls, crawler: Crawler, robotstxt_body: bytes) -> Self` in all four backends declares crawler non-Optional while the body contains `spider = None if not crawler else crawler.spider` and tests/test_robotstxt_interface.py calls it with `crawler=None`.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:30"
+      ]
+    },
+    {
+      "finding_id": "W051",
+      "title": "Reppy backends accept bytes without normalization",
+      "concern": "`ReppyRobotParser.allowed` now advertises `url`/`user_agent` as `Union[str, bytes]` but forwards them raw to `self.rp.allowed(...)`, unlike the Python/Rerp/Protego backends which call to_unicode; RobotsTxtMiddleware passes a bytes User-Agent and tests only use str, so a bytes user agent may fail to match reppy's rules.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:31"
+      ]
+    },
+    {
+      "finding_id": "W052",
+      "title": "Annotation-only symbols imported at runtime",
+      "concern": "Several modules import symbols only used in annotations as runtime imports despite `from __future__ import annotations`: scrapy/core/scheduler.py (ScrapyPriorityQueue), scrapy/pqueues.py (Downloader), scrapy/squeues.py (Request, Crawler; lightly imported module reached via scrapy.squeues.* settings strings), scrapy/mail.py (Failure), scrapy/robotstxt.py (Spider), scrapy/core/downloader/handlers/ftp.py (Crawler) and contextfactory.py plus the http10/http11/s3 handlers (Crawler and related), needlessly coupling those modules to the crawler/engine import graph and making future circular imports fragile.",
+      "source_event_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8",
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0",
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:10",
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:18",
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:20",
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:24",
+        "commit-563ecbe9663147db5a2a29bdc0dd326eb052e0a8:pr:29",
+        "commit-d338982580b54404b609cd09eea8425fe3bce5d0:pr:4",
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W053",
+      "title": "S3 credential validation is assert-only",
+      "concern": "`assert aws_access_key_id is not None` / `assert aws_secret_access_key is not None` (and `assert self._signer`) are the only validation of user AWS settings: under `python -O` they are stripped, so anon=False with missing credentials silently signs with `Credentials(None, None, ...)`, while normal runs raise a message-less AssertionError instead of a clear configuration error.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W054",
+      "title": "Handler constructors tightened without release note",
+      "concern": "#6341 removed the `crawler=None` default from HTTP10/HTTP11/HTTP2/S3 handler `__init__`, and #6349 then made `TunnelingAgent.__init__` and `ScrapyAgent.__init__` keyword-only with required contextFactory (and crawler), so third-party subclasses or wrappers calling `super().__init__(settings)`/positionally now raise TypeError; only http11.py was modified in #6349 and no release note or deprecation shim exists.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:3",
+        "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W055",
+      "title": "ScrapyAgent/TunnelingAgent explicit None no longer guarded",
+      "concern": "#6341's new narrowing asserts (`contextFactory is not None`, `crawler is not None`) coexisted with Optional defaults and were stripped under -O; #6349 replaced them with required keyword-only arguments, which catches an omitted argument but still silently accepts an explicitly passed `contextFactory=None` (annotations are not enforced) and then fails later with AttributeError at `self._contextFactory.creatorForNetloc(...)`.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:2",
+        "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W056",
+      "title": "No test constructs ScrapyAgent/TunnelingAgent",
+      "concern": "No test constructs ScrapyAgent or TunnelingAgent (they appear only inside http11.py), so the newly required keyword-only arguments are unverified: nothing asserts that omitting contextFactory/crawler raises, that HTTP11DownloadHandler forwards both, or that the removed asserts had no behavioral role.",
+      "source_event_ids": [
+        "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06"
+      ],
+      "child_finding_ids": [
+        "commit-ae7bb849f50af0b91eea4f022d93ad201e545c06:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W057",
+      "title": "http11 host annotated str though bytes flows",
+      "concern": "`host`/`self._tunneledHost` are annotated `str` while the value comes from `uri.host` as bytes and is passed to `creatorForNetloc(self, hostname: bytes, port: int)` whose implementations call `hostname.decode(\"ascii\")`; the new `# type: ignore[call-arg,misc]` on that call masks the real str/bytes mismatch and would hide genuine argument errors.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W058",
+      "title": "bindAddress annotated inconsistently with endpoint",
+      "concern": "`bindAddress` is annotated `Optional[bytes]` in ScrapyProxyAgent/ScrapyAgent but the same value is forwarded to `TunnelingTCP4ClientEndpoint.__init__(bindAddress: Optional[Tuple[str, int]])` and then to Twisted's TCP4ClientEndpoint; both annotations cannot describe the same value, so at most one is correct and the wrong one is silently accepted.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W059",
+      "title": "parsedURI annotated bytes but a URI is forwarded",
+      "concern": "`parsedURI: bytes` in `TunnelingAgent._requestWithEndpoint` contradicts the twisted.web.client.URI value actually forwarded to the inherited Agent method, and the sibling ScrapyProxyAgent path passes `URI.fromBytes(uri)` to the same method.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W060",
+      "title": "tunnel_request_data annotation narrower than behavior",
+      "concern": "`tunnel_request_data(host: str, port: int, ...)` is narrower than the function's own behavior: the body coerces with `to_bytes(host, ...) + b\":\" + to_bytes(str(port))` and the doctest calls `tunnel_request_data(b\"example.com\", \"8090\")`, so the annotation rejects inputs the function intentionally supports and CI doctests do not surface it.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W061",
+      "title": "contextfactory misdiagnoses constructor TypeError",
+      "concern": "`load_context_factory_from_settings` catches any TypeError from `build_from_crawler(context_factory_cls, crawler, method=ssl_method)` and retries without method=, so a TypeError raised inside a method-aware factory is misdiagnosed as a signature mismatch, the configured DOWNLOADER_CLIENT_TLS_METHOD is dropped, and only the generic warning is emitted.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W062",
+      "title": "ftp CODE_MAPPING requires a default key",
+      "concern": "`_failed` evaluates `self.CODE_MAPPING.get(ftpcode, self.CODE_MAPPING[\"default\"])`, whose default argument is evaluated eagerly, so a subclass override without a \"default\" key (invited by the module docstring) makes every CommandFailed error raise KeyError instead of returning a 404/503 response; the new `Dict[str, int]` annotation understates the contract.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W063",
+      "title": "Failed FTP retrieve leaves local file handle open",
+      "concern": "`ReceivedDataProtocol.__init__` opens `request.meta['ftp_local_filename']` on disk and the only releaser is `close()`, called only from `_build_response`; the `_failed` errback (in gotClient and unchanged by #6353) never closes it, so a failed retrieve with ftp_local_filename leaves the partial file unflushed and its fd open until GC (ResourceWarning / transient fd pressure), with no test covering that path.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03",
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:11",
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W064",
+      "title": "ftp assert result.type stripped under -O",
+      "concern": "The newly inserted `assert result.type` immediately before `raise result.type(result.value)` is a bare assert stripped under `python -O`, so a falsy Failure.type would end the errback with a message-less AssertionError instead of an informative error, and no runtime guarantee is established.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W065",
+      "title": "ftp response construction suppresses arg-type for whole call",
+      "concern": "The added `return respcls(url=..., status=200, body=body, headers=headers)  # type: ignore[arg-type]` suppresses arg-type checking for the entire call although only the AnyStr-based Headers/Response hints need it, so future url/status/body type regressions on this line would be hidden.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W066",
+      "title": "HTTP/2 context_factory annotation chain inconsistent",
+      "concern": "`ScrapyH2Agent.__init__` annotates `context_factory: IPolicyForHTTPS` but forwards it to H2Agent/ScrapyProxyH2Agent whose parameter is annotated `BrowserLikePolicyForHTTPS` (which implements IPolicyForHTTPS via zope @implementer, not subclassing), so the chain is inconsistent and a checker may flag the call.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W067",
+      "title": "HTTP/1.1 reader result contract unchecked",
+      "concern": "`result: Dict[str, Any]` in _cb_bodydone makes the reader-result contract shared by three producers unchecked (and `cast(Failure, result[\"failure\"])` is a no-op), so key/type drift between _cb_bodyready and _finish_response is invisible to both the checker and tests.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W068",
+      "title": "file.py download_request annotation discarded by @defers",
+      "concern": "`download_request` now declares `-> Response`, but `@defers` is typed `Callable[..., Deferred]`, so the annotation is discarded for the class attribute and callers only see `Deferred[Any]`; it checks the body only and does not type the public handler interface.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W069",
+      "title": "Downloader-handler tests miss asserted/tightened paths",
+      "concern": "No test exercises the paths this PR newly asserts or tightens: the `bindaddress` meta (direct/proxy/tunnel), an overridden CODE_MAPPING (including one without \"default\"), `anon=False` with missing AWS credentials, and settings-only handler construction; all handler tests build via `build_from_crawler(...)`, so these changes are silent in CI.",
+      "source_event_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03"
+      ],
+      "child_finding_ids": [
+        "commit-c9bac7a657d770e017e787ed5f98f8ec21cccb03:pr:17"
+      ]
+    },
+    {
+      "finding_id": "W070",
+      "title": "MANIFEST.in drops explicit README/LICENSE includes",
+      "concern": "The rewrite removes `include README.rst`, `include LICENSE` and `include AUTHORS` although those files exist, while setup.py reads README.rst unconditionally when building from the sdist root; if setuptools' implicit default patterns do not add README.rst, install/wheel rebuild from the published sdist raises FileNotFoundError, and the license text could likewise be absent. The condition depends on external setuptools behavior and is not covered by CI (which builds --sdist from the working tree and runs metadata-only twine check).",
+      "source_event_ids": [
+        "commit-4300a1d240c7c2c21a4ef0c1c60c3d844493e516"
+      ],
+      "child_finding_ids": [
+        "commit-4300a1d240c7c2c21a4ef0c1c60c3d844493e516:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W071",
+      "title": "bdist_rpm doc_files still names INSTALL",
+      "concern": "setup.cfg still lists `INSTALL` in `[bdist_rpm] doc_files` while the head tree contains only INSTALL.md, so an RPM build consuming doc_files references a missing file; pre-existing, but this is exactly the rename the MANIFEST.in cleanup addresses.",
+      "source_event_ids": [
+        "commit-4300a1d240c7c2c21a4ef0c1c60c3d844493e516"
+      ],
+      "child_finding_ids": [
+        "commit-4300a1d240c7c2c21a4ef0c1c60c3d844493e516:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W072",
+      "title": "METAREFRESH_IGNORE_TAGS docs default stale",
+      "concern": "docs/topics/downloader-middleware.rst still renders `Default: ``[]``` for METAREFRESH_IGNORE_TAGS while scrapy/settings/default_settings.py sets [\"noscript\"] and the versionchanged note (#6347, re-touched by the 2.11.2 merge #6363) says the default is now [\"noscript\"], so readers see two mutually contradictory defaults for a security-relevant setting.",
+      "source_event_ids": [
+        "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc",
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc:pr:1",
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W073",
+      "title": "No test pins the script-tag side of the new default",
+      "concern": "The only default-settings test (test_ignore_tags_default) uses a <noscript> body, so nothing pins that the new default no longer ignores <script>-wrapped meta refreshes; a regression toward get_meta_refresh's ('script','noscript') signature default would still pass.",
+      "source_event_ids": [
+        "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc"
+      ],
+      "child_finding_ids": [
+        "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W074",
+      "title": "test_ignore_tags_default assertion too weak",
+      "concern": "The rewritten test asserts only `isinstance(response, Response)` while process_response returns either the original response or a Request, so any Response object satisfies it and the no-redirect outcome is not pinned to the original response as in test_meta_refresh_with_high_interval.",
+      "source_event_ids": [
+        "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc"
+      ],
+      "child_finding_ids": [
+        "commit-10a843ac1d7105d1503ab367e3113da20a2d36fc:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W075",
+      "title": "get_slot_key dispatch bypasses _get_slot_key overrides",
+      "concern": "`Downloader._get_slot` and `DownloaderInterface.get_slot_key` now call `self.get_slot_key(request)` while the deprecated `_get_slot_key` shim is only reached when invoked directly, so a Downloader subclass (replaceable via the DOWNLOADER setting) that overrode `_get_slot_key(request, spider)` is silently bypassed with no warning, losing its custom slot keys for both downloader slots and DownloaderAwarePriorityQueue.",
+      "source_event_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591"
+      ],
+      "child_finding_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W076",
+      "title": "Deprecation shim and new Downloader API untested",
+      "concern": "No test references `_get_slot_key` and none calls the real `Downloader.get_slot_key`, so neither the ScrapyDeprecationWarning nor the ip_concurrency/dnscache branch is exercised; the renamed mock reimplements only the DOWNLOAD_SLOT path, so mock/real drift would go undetected.",
+      "source_event_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591"
+      ],
+      "child_finding_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W077",
+      "title": "news.rst cross-reference cannot resolve",
+      "concern": "The deprecation entry uses `:func:`scrapy.core.downloader.Downloader._get_slot_key``, but no Downloader class is documented in the API reference and docs/conf.py sets no nitpicky, so the -W build does not flag the dead (and wrong-role) reference.",
+      "source_event_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591"
+      ],
+      "child_finding_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W078",
+      "title": "news.rst omits the dropped spider argument",
+      "concern": "The note only says to consider `get_slot_key()` and omits the signature change: the deprecated `_get_slot_key(self, request, spider)` drops the spider argument in `get_slot_key(self, request)`, so a user keeping the old two-argument call gets a TypeError.",
+      "source_event_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591"
+      ],
+      "child_finding_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W079",
+      "title": "Obsolete pylint protected-access suppressions",
+      "concern": "The `# pylint: disable=protected-access` comments on the two scheduler test call sites were only needed for the removed `downloader._get_slot_key(...)` access and now precede a public call, so they suppress nothing and can mask a genuine protected-access use in that block.",
+      "source_event_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591"
+      ],
+      "child_finding_ids": [
+        "commit-c9ef5209365bb820ba8f2a3cd9df9fdeca0c9591:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W080",
+      "title": "CallbackT admits overrides with required extra parameters",
+      "concern": "`CallbackT = Callable[Concatenate[Response, ...], Any]` accepts arbitrarily many extra parameters, so the new typing tests bless `def parse(self, response, page: int)` and `def parse(self, response)` without **kwargs, whereas the previous `parse(self, response: Response, **kwargs: Any)` base rejected overrides that do not accept arbitrary keywords; at runtime `_parse` only forwards cb_kwargs, so such an override raises TypeError whenever a request does not supply the parameter and the type checker no longer warns.",
+      "source_event_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+      ],
+      "child_finding_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W081",
+      "title": "parse signature duplicated between alias and runtime def",
+      "concern": "`parse` now exists twice - the TYPE_CHECKING attribute typed as CallbackT and the real `def parse(self, response, **kwargs)` in the else branch - and no check or test ties the runtime signature to the alias, so a later edit to one can silently diverge from the advertised type.",
+      "source_event_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+      ],
+      "child_finding_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W082",
+      "title": "Typing test rejection case not asserted",
+      "concern": "The only rejection case (narrowed `response: HtmlResponse`) is expressed solely as `# type: ignore[override]` with no expected-error assertion, and setup.cfg does not enable warn_unused_ignores; the other assertions are reveal_type snapshots tied to mypy 1.10.0, so the file can keep passing if the override diagnostic stops being emitted.",
+      "source_event_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+      ],
+      "child_finding_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W083",
+      "title": "typing-tests env missing from tox envlist",
+      "concern": "`typing-tests` is absent from `[tox] envlist = pre-commit,pylint,typing,py` and the `*.mypy-testing` suffix is not matched by `mypy scrapy tests`, so a plain local `tox` or `tox -e typing` run is green while silently skipping the new expectations; only the explicit TOXENV=typing-tests job in checks.yml exercises them.",
+      "source_event_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+      ],
+      "child_finding_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W084",
+      "title": "typing-tests env hardcodes python3.8",
+      "concern": "`[testenv:typing-tests]` hard-codes `basepython = python3.8`, duplicating the checks.yml pin while the sibling `[testenv:typing]` uses python3 and lets the CI matrix choose; the two pins must be changed together and the env cannot be created where no python3.8 executable exists.",
+      "source_event_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b"
+      ],
+      "child_finding_ids": [
+        "commit-93f06285309bd46e96fd147bf41e564c94b5bf2b:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W085",
+      "title": "spidermw registers callback and errback separately",
+      "concern": "`scrape_response` now registers `addCallback(deferred_f_from_coro_f(process_callback_output))` plus `addErrback(process_spider_exception)` instead of one addCallbacks pair, and Twisted evaluates each entry against the preceding result, so failures from the callback-output stage now hit process_spider_exception, which re-runs _process_spider_exception from method_index 0; middlewares ordered before the failing one can handle the exception and re-run output processing, duplicating side effects, and no test pins this routing.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W086",
+      "title": "Media pipeline splits callback/errback pairs",
+      "concern": "In `_process_request` the media request callback and errback are now separate entries, so a failure raised by request.callback reaches request.errback instead of propagating as a Failure into the caller's DeferredList (a logging errback returning a non-Failure converts it into a success value recorded in item_completed, masking callback errors); the same split in `_check_media_to_download` makes media_downloaded exceptions be caught by media_failed, adding a misleading download-error log and a 'failed' stat; only requests that set both callback and errback are affected and no test covers a raising callback with an errback set.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:2",
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W087",
+      "title": "`if eb:` drops falsy callable errbacks",
+      "concern": "The new `if eb:` guards replace Twisted's addCallbacks, which only rejects None (it checks callability), so a callable errback object that is falsy (defines __bool__/__len__) was previously registered and is now silently dropped and never invoked.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W088",
+      "title": "shell _request_deferred splits callback/errback",
+      "concern": "In `_request_deferred` the single `d.addCallbacks(request.callback, request.errback)` is split, so an exception or failing Deferred returned by request.callback now reaches request.errback, contrary to the function's own docstring ('first pair of callbacks') and to the engine crawl path; the errback-without-callback case is a genuine fix but the routing change is uncovered.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W089",
+      "title": "process_chain_both pairs each callback with its own errback",
+      "concern": "`process_chain_both` now adds each cb and eb as separate chain entries instead of one addCallbacks pair, so a failing cb is caught by its own paired eb while the base skipped that pair's errback and dispatched to the next one; the existing test_process_chain_both uses errbacks=[None, eb1, None], the one layout that masks the difference.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W090",
+      "title": "files.py swallows _onsuccess exceptions",
+      "concern": "The rewrite produces addCallback(_onsuccess) + addErrback(lambda _: None) + addErrback(logger.error ...), so exceptions raised by _onsuccess are now swallowed by the no-op errback whereas in base they were logged by the following logger.error errback (the stat_file-failure swallow itself is pre-existing).",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W091",
+      "title": "mustbe_deferred coroutine overload unimplemented",
+      "concern": "The new overload/union admits `Callable[_P, Coroutine[Deferred[Any], Any, _T]]` and declares Deferred[_T], but the implementation only special-cases Deferred/Failure and otherwise defer_succeeds the raw object, so a coroutine-returning callable would resolve the Deferred with the coroutine object (Twisted's callback does not await); the declared contract is not implemented and is untested, while all in-repo callers pass synchronous callables.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W092",
+      "title": "memoizemethod_noargs typing advertises arguments",
+      "concern": "`memoizemethod_noargs` is typed `Callable[Concatenate[_SelfT, _P], _T]` while the cache is keyed on self only (`cache[self] = method(self, *args, **kwargs)`, docstring says 'without arguments'), so decorating an arg-taking method would type-check but silently return the self-keyed first result for differing arguments.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W093",
+      "title": "deprecated deco annotation contradicts its rebinding",
+      "concern": "`deprecated`'s inner deco is annotated `Callable[[Callable[_P, _T]], Callable[_P, _T]]` but is rebound to its own result (`deco = deco(use_instead)`) whose type is `Callable[_P, _T]`, so the variable annotation and the public return type no longer describe the bare @deprecated form (previously plain Callable, so the inconsistency is new).",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W094",
+      "title": "defers mis-types callables already returning Deferred",
+      "concern": "`defers`' new signature `Callable[_P, _T] -> Callable[_P, Deferred[_T]]` mis-types callables that already return a Deferred, because defer.maybeDeferred returns such values unchanged (runtime Deferred[X] vs declared Deferred[Deferred[X]]); the docstring shows this input shape is expected.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W095",
+      "title": "scraper cast(Response, result) hides Failure path",
+      "concern": "`_scrape` passes `cast(Response, result)` to handle_spider_output, whose response parameter was narrowed to Response, but the errback-recovery path leaves response as the original Failure - the case LogFormatter.scraped still branches on via `isinstance(response, Failure)`; the cast hides that mismatch from type checkers.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W096",
+      "title": "process_chain/process_parallel input typed Any",
+      "concern": "`process_chain` and `process_parallel` still declare `input: Any` even though the body feeds that value as the callbacks' first argument, so _T is unconstrained at the call site and the ParamSpec check this PR adds is inert for these two helpers, unlike the sibling parallel/parallel_async.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W097",
+      "title": "iter_errback/aiter_errback returns widened to repeatable",
+      "concern": "`iter_errback` and `aiter_errback` return annotations were widened from Generator/AsyncGenerator to Iterable[_T]/AsyncIterable[_T] although the bodies are one-shot generators, so callers and type checkers now see a re-iterable result and lose the previous one-shot signal.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:17"
+      ]
+    },
+    {
+      "finding_id": "W098",
+      "title": "_AsyncCooperatorAdapter not generic",
+      "concern": "`_AsyncCooperatorAdapter` gained _T/_P annotations but is still declared `Iterator[Deferred]` (not Generic[_T]) with unparameterized Deferred/List[Deferred], so in a non-generic class each method binds _T independently and the element/callable relationship never flows from __init__ through _callback/__next__.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:18"
+      ]
+    },
+    {
+      "finding_id": "W099",
+      "title": "CallLaterOnce.cancel prevents rescheduling",
+      "concern": "`CallLaterOnce.cancel()` cancels `self._call` without resetting it and `schedule()` only re-schedules when `self._call` is None (reset solely in __call__), so an instance cancelled before it fires can never be scheduled again; latent today because the only in-repo caller cancels during shutdown, but CallLaterOnce is documented as re-schedulable.",
+      "source_event_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd"
+      ],
+      "child_finding_ids": [
+        "commit-4ed5c5ae91318768efa338680df67337ed0f67fd:pr:19"
+      ]
+    },
+    {
+      "finding_id": "W100",
+      "title": "XMLFeedSpider._parse adds ValueError guard",
+      "concern": "The xml/html branches of `XMLFeedSpider._parse` now raise ValueError(\"Response content isn't text\") for a non-TextResponse adapted response, where the base reached Selector(response, ...) and failed later with AttributeError; this changes the exception type, rejects duck-typed responses that only provide .text/.url (which adapt_response is documented to allow), uses ValueError where Scrapy uses NotSupported for the same condition, and is untested.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W101",
+      "title": "Rule._compile casts away unresolvable method names",
+      "concern": "Rule._compile casts the Optional result of `_get_method` into ProcessLinksT/ProcessRequestT/Callable[[Failure], Any] and the callers re-cast when invoking; `_get_method` returns `getattr(spider, method, None)`, so a typo'd string method name passes the type checker and then fails at request time with `TypeError: 'NoneType' object is not callable` instead of a clear configuration error.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W102",
+      "title": "ProcessLinksT excludes generator returns",
+      "concern": "The new public alias `ProcessLinksT = Callable[[List[Link]], List[Link]]` declares a list return, but the consumer only iterates the result and generator-returning process_links is explicitly supported and documented, so users annotating a generator-returning hook get spurious type errors and the alias misdescribes the contract.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W103",
+      "title": "_handle_failure cannot consume async-generator errbacks",
+      "concern": "`CrawlSpider._handle_failure` yields sync iterables only (`yield from iterate_spider_output(results)`) while the new errback annotation and `-> Iterable[Any]` codify that contract; iterate_spider_output returns async generators unchanged, so an async-generator Rule errback makes `yield from` raise `TypeError: 'async_generator' object is not iterable` and its items/requests are lost, whereas _parse_response handles AsyncIterable via collect_asyncgen.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W104",
+      "title": "CrawlSpider hooks typed Any discard contract",
+      "concern": "`CrawlSpider.process_results` is annotated `(self, response, results: Any) -> Any` and `parse_start_url` `-> Any`, discarding checkable information while the same PR types the sibling feed hooks as Iterable[Any] -> Iterable[Any]; the real contract is iterable-shaped since _parse_response feeds the value into iterate_spider_output.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W105",
+      "title": "_iternodes annotated Iterable though one-shot",
+      "concern": "`XMLFeedSpider._iternodes` is a one-shot generator but is annotated `-> Iterable[Selector]` and stored in `nodes: Iterable[Selector]`, advertising repeat traversal; overriding code or refactors that iterate nodes twice type-check while the second pass yields nothing.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W106",
+      "title": "Feed hook parameter types break narrower overrides",
+      "concern": "adapt_response/parse_node/parse_nodes are documented overridable hooks and the new signatures fix their parameters (response: Response, nodes: Iterable[Selector]); because parameters are contravariant, existing user subclasses annotating narrower types (TextResponse, SelectorList) now fail mypy, and all in-repo subclasses are untyped so CI cannot catch the breakage.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W107",
+      "title": "CSVFeedSpider.headers too narrow",
+      "concern": "`CSVFeedSpider.headers` is annotated `Optional[List[str]]` and passed directly to csviter, whose contract says headers \"is an iterable\"; List is invariant, so a downstream spider overriding headers with a tuple or other Sequence works at runtime but produces a mypy error.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W108",
+      "title": "CSVFeedSpider parse_row check unreachable",
+      "concern": "`CSVFeedSpider._parse` keeps `if not hasattr(self, \"parse_row\"): raise NotConfigured(...)`, but parse_row is defined as a stub raising NotImplementedError, so the branch is unreachable and a spider that forgets to implement parse_row fails later with NotImplementedError instead of the documented NotConfigured message.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W109",
+      "title": "spiders/init.py imports Request from the scrapy package",
+      "concern": "`from scrapy import Request` in scrapy/spiders/init.py imports the top-level package while every sibling spider module imports the concrete module; it is safe only because scrapy.spiders.init is not re-exported from scrapy.spiders and scrapy/__init__.py binds Request before scrapy.spiders, so re-exporting init would make the import depend on initialization ordering.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W110",
+      "title": "init.py cast erases iterate_spider_output union",
+      "concern": "`cast(Iterable[Request], iterate_spider_output(self.init_request()))` unconditionally erases the return union (Deferred for coroutines, AsyncGenerator for async generators), so a subclass overriding init_request with `async def` type-checks against `-> Iterable[Request]` but fails at runtime when the output is iterated.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W111",
+      "title": "sitemap_rules callback left as bare Callable",
+      "concern": "`sitemap_rules` is annotated `Sequence[Tuple[Union[re.Pattern[str], str], Union[str, Callable]]]` with a bare Callable (= Callable[..., Any]), so the callback value is unchecked even though it is stored in `_cbs: List[Tuple[re.Pattern[str], Callable]]` and passed to Request(loc, callback=c).",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W112",
+      "title": "SitemapSpider attributes typed Sequence though only iterated",
+      "concern": "`sitemap_urls`/`sitemap_rules`/`sitemap_follow` are annotated Sequence[...] but the implementation only iterates them, so any iterable (set, generator) works at runtime while type-checked user spiders assigning such values are now rejected by mypy.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W113",
+      "title": "Spider.settings widened to BaseSettings",
+      "concern": "`Spider._set_crawler` declares `self.settings: BaseSettings` while the stored value is a Settings (crawler.settings is typed Settings, as in core/engine.py); previously mypy inferred Settings, so this widens the public spider attribute and can flag third-party spiders passing spider.settings to Settings-typed APIs such as AddonManager.load_settings.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W114",
+      "title": "Spider.__init__ duplicates name annotation",
+      "concern": "`Spider.__init__` adds `self.name: str = name` inside the `if name is not None` branch, duplicating the class-scope `name: str` declaration; it adds no checking value (a runtime non-str is still not validated) and can silently drift from the class-level declaration.",
+      "source_event_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af"
+      ],
+      "child_finding_ids": [
+        "commit-b8e333c8ce78c195e265fa453e7bc0b11c5ca4af:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W115",
+      "title": "SpiderLoggerAdapter.process mutates caller's extra mapping",
+      "concern": "`kwargs[\"extra\"].update(self.extra)` in SpiderLoggerAdapter.process mutates the caller-owned mapping; since Spider.logger injects `{\"spider\": self}`, a reused/shared extra dict permanently gains/overwrites `spider`, polluting later records, retaining the spider object and racing if shared across threads, whereas the base LoggerAdapter rebound kwargs[\"extra\"] without touching the caller's object.",
+      "source_event_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3"
+      ],
+      "child_finding_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W116",
+      "title": "Read-only extra Mapping silently discarded",
+      "concern": "The else branch replaces `extra` wholesale with `self.extra` for anything that is not a MutableMapping, so a read-only Mapping (e.g. MappingProxyType) accepted by stdlib logging is silently dropped rather than merged, inconsistent with the dict path and the merge intent shown by the new tests.",
+      "source_event_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3"
+      ],
+      "child_finding_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W117",
+      "title": "User extra can collide with reserved LogRecord attributes",
+      "concern": "Because user `extra` now reaches the LogRecord, an extra key colliding with a reserved LogRecord attribute (name, levelname, module, process, thread, ...) now raises `KeyError: \"Attempt to overwrite ...\"` from logging.Logger.makeRecord, whereas the base LoggerAdapter ignored user extras entirely; this user-visible behavior change is undocumented.",
+      "source_event_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3"
+      ],
+      "child_finding_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W118",
+      "title": "SpiderLoggerAdapter change undocumented",
+      "concern": "`Spider.logger`'s public return annotation and runtime behavior changed (user extras now propagate), yet no docs/ file is part of the diff and there is no user-facing note in docs/topics/logging.rst or docs/news.rst.",
+      "source_event_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3"
+      ],
+      "child_finding_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W119",
+      "title": "Logger tests do not pin immutability or non-mutable mappings",
+      "concern": "test_spider_logger_adapter_process asserts only the returned kwargs with fresh dict/None extras, so it passes whether the input is copied or mutated; no case passes a non-mutable Mapping and the Spider.log() helper path with extra is untested (the new TestCase classes also leak the log_spider DEBUG level in tearDown).",
+      "source_event_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3"
+      ],
+      "child_finding_ids": [
+        "commit-b88f22c6c5de4ca8828b2abe860516c2468c4fe3:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W120",
+      "title": "Legacy SPIDER_MIDDLEWARES offsite opt-out silently ignored",
+      "concern": "Offsite is re-registered under `DOWNLOADER_MIDDLEWARES_BASE[...offsite.OffsiteMiddleware]=50` and removed from SPIDER_MIDDLEWARES_BASE, but settings are path-keyed: a project that disabled filtering (or supplied a custom get_host_regex) via `SPIDER_MIDDLEWARES={\"scrapy.spidermiddlewares.offsite.OffsiteMiddleware\": None}` now gets a dropped no-op entry and silently keeps the new default enforcement.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W121",
+      "title": "Offsite deprecation warning omits the middleware-layer move",
+      "concern": "The deprecation warning only swaps the module path without saying the class moved from the spider- to the downloader-middleware stack; a user who follows it literally by adding the new class to SPIDER_MIDDLEWARES gets a silent no-op (it defines only process_request/request_scheduled), disabling offsite filtering with no error.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W122",
+      "title": "Offsite now also filters engine.download() requests",
+      "concern": "`process_request` now runs in the downloader chain for requests issued via ExecutionEngine.download() (media pipeline, robots.txt) that bypass _schedule_request and set no dont_filter; with allowed_domains set those requests now raise IgnoreRequest (media_failed / robots errors) whereas the previous spider-middleware placement never applied to them, and no media/robots doc or test was updated.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W123",
+      "title": "New offsite module drops URLWarning/PortWarning categories",
+      "concern": "`get_host_regex` calls `warnings.warn(message)` with no category while the deprecated twin emits URLWarning/PortWarning; the new canonical module neither defines nor exports those categories, so existing `filterwarnings(..., category=URLWarning)` handling silently stops matching.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W124",
+      "title": "Drop log can abort scheduling on odd signal receivers",
+      "concern": "The new drop log evaluates `global_object_name(handler)` for an arbitrary signal receiver, and the helper unconditionally formats `obj.__module__`/`obj.__qualname__` (scrapy/utils/python.py:334); a receiver lacking __qualname__ (e.g. functools.partial) raises AttributeError that escapes _schedule_request, so the request is neither enqueued nor reported.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W125",
+      "title": "Handler-induced drops emit no request_dropped signal",
+      "concern": "Unlike the scheduler-rejection path immediately below, the new early return never sends signals.request_dropped, so requests dropped by a request_scheduled handler are observable only via a DEBUG log line and middleware-private stats; components tracking drops via request_dropped silently miss them.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W126",
+      "title": "global_object_name switch to __qualname__ changes stats keys",
+      "concern": "`global_object_name` now uses __qualname__ instead of __name__, so identifiers built from it (downloader/exception_type_count/{...}, retry/reason_count/{...}) change for nested or function-local classes (\"Outer.Inner\", \"func.<locals>.Inner\", the latter non-importable), contradicting the docstring's \"global object\" contract with no release note or test.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W127",
+      "title": "Redirect origin comparison parses ports and can raise ValueError",
+      "concern": "The new origin comparison reads `parsed_source_request.port`/`parsed_redirect_request.port` via urlparse_cached, and urlparse().port raises ValueError for non-numeric or out-of-range ports (e.g. `Location: http://host:99999/`); this runs whenever the redirect request carries Cookie or Authorization, so a server-controlled Location raises inside process_response instead of following/ignoring the redirect (the base netloc comparison never parsed ports).",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W128",
+      "title": "Non-HTTP scheme guard runs after request construction",
+      "concern": "The http/https scheme guard runs only after `_build_redirect_request(request, url=redirected_url)`; for scheme-only targets (mailto:, javascript:, tel:) Request._set_url raises `ValueError(\"Missing scheme in request url\")` before the guard, so such 3xx responses still error instead of returning the response, leaving the stated \"redirects to non-HTTP protocols are no longer followed\" goal unmet for targets without \"//\".",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W129",
+      "title": "MetaRefresh builds a throwaway request and can mutate meta",
+      "concern": "MetaRefreshMiddleware now builds a throwaway request (`_redirect_request_using_get`) before the interval<_maxdelay and scheme decisions, and _build_redirect_request pops _scheme_proxy/proxy/_auth_proxy from the new request's meta (which may share the source request's meta), so a response returned unchanged can still have its request meta/headers mutated; for 302/303 non-GET the request is additionally built twice.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W130",
+      "title": "Stale _scheme_proxy marker can drop an explicit proxy",
+      "concern": "`_set_proxy_and_creds` sets `request.meta[\"_scheme_proxy\"]=True` for any truthy scheme but never removes it on the meta-proxy/no-proxy paths; redirect._build_redirect_request keys on mere flag presence, so a stale marker can cause an explicit meta[\"proxy\"] to be popped on a cross-scheme redirect, bypassing the user-supplied proxy.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W131",
+      "title": "New offsite docs omit default enablement and dont_filter effect",
+      "concern": "The new OffsiteMiddleware section documents filtering but never states it is enabled by default (DOWNLOADER_MIDDLEWARES_BASE order 50) or that it replaces the deprecated spider-middleware module, and it omits that dont_filter (propagated to redirects) disables offsite enforcement for the whole redirect chain.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W132",
+      "title": "spider-middleware docs lead-in stale and no migration pointer",
+      "concern": "The lead-in still reads \"if you want to disable the off-site middleware:\" above an example that now disables RefererMiddleware, the offsite section was deleted with no migration pointer (the deprecated shim's docstring still points to this file), and docs/faq.rst names only the downloader middleware while the deprecated path stays undocumented.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W133",
+      "title": "signals.rst request_scheduled wording self-contradictory",
+      "concern": "The new text says request_scheduled fires before the request reaches the scheduler, but the retained param line still says \"the request that reached the scheduler\" (same stale wording in request_dropped); the entry also omits that requests dropped this way never emit request_dropped.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W134",
+      "title": "Benchmarking sample log not self-consistent",
+      "concern": "The sample bench log still advertises \"Scrapy 1.2.2 started\" while its middleware listings now include scrapy.downloadermiddlewares.offsite (2.11.2+) and exclude offsite from spider middlewares.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W135",
+      "title": "news.rst media_to_download xref ambiguous",
+      "concern": "The 2.11.2 entry uses an unqualified `:meth:`media_to_download``, but that method is documented on both FilesPipeline and ImagesPipeline, so the reference is ambiguous or unresolved rather than pointing at the intended method.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:17"
+      ]
+    },
+    {
+      "finding_id": "W136",
+      "title": "news.rst brotlipy version attribution unverifiable",
+      "concern": "The 2.11.2 note says brotlipy support \"had been dropped in Scrapy 2.11.1\", but the 2.11.1 section records no such drop (the 2.11.0 note only recommends brotli), so users cannot verify when support was lost.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:18"
+      ]
+    },
+    {
+      "finding_id": "W137",
+      "title": "System-proxy redirect tests depend on host proxy environment",
+      "concern": "The new system-proxy tests build HttpProxyMiddleware from urllib.getproxies()/proxy_bypass and rely on the host having no OS-level proxies (the zero-env control asserts \"proxy\" not in request.meta); tests/__init__.py blanks only http_proxy/https_proxy/ftp_proxy and no_proxy is never cleared, so on macOS/Windows with OS proxies these assertions fail and the control case cannot detect a regression of the scheme-change cleanup it targets.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:19"
+      ]
+    },
+    {
+      "finding_id": "W138",
+      "title": "Redirect test coverage gaps and duplication",
+      "concern": "The invalid-port Location path, empty-Location handling, and same-scheme redirect to a no_proxy host are untested, and ~15 near-identical proxy tests repeat a three-hop sequence that could be parametrized.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:20"
+      ]
+    },
+    {
+      "finding_id": "W139",
+      "title": "Engine test depends on offsite middleware erroring",
+      "concern": "test_request_scheduled_signal builds a real engine with default DOWNLOADER_MIDDLEWARES_BASE, which now includes offsite.OffsiteMiddleware; that middleware sets host_regex only in spider_opened (never fired by the test), so its request_scheduled handler raises AttributeError and keep.example is enqueued only because the offsite filter errors out, with an unintended ERROR log - the assertion can pass for the wrong reason.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:21"
+      ]
+    },
+    {
+      "finding_id": "W140",
+      "title": "Engine test bypasses the public crawl path",
+      "concern": "The test hand-builds engine internals (`engine.slot = Slot(...)`, private `engine._schedule_request`) instead of the public crawl/start path, covers only the IgnoreRequest case, and pins the exact DEBUG wording; non-IgnoreRequest handler failures and the request_dropped branch stay unverified.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:22"
+      ]
+    },
+    {
+      "finding_id": "W141",
+      "title": "Offsite tests never assert get_host_regex warnings",
+      "concern": "The new offsite tests assert filtering outcomes only; they never assert the get_host_regex warning (or its category) for invalid/port-bearing allowed_domains, and the process_request and request_scheduled test bodies are duplicated although request_scheduled just forwards to process_request.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:23"
+      ]
+    },
+    {
+      "finding_id": "W142",
+      "title": "Downloader-middleware test harness uses private engine setup",
+      "concern": "The harness builds a never-started engine via the private `crawler._create_engine()` and assigns `crawler.engine`, relying on running=False to keep the request loop idle, and tearDown unconditionally calls engine.close_spider, which raises RuntimeError(\"Engine slot not assigned\") if a test already closed the slot.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:24"
+      ]
+    },
+    {
+      "finding_id": "W143",
+      "title": "Windows pinned tox env inherits python3.8",
+      "concern": "`[testenv:windows-pinned]` now inherits `basepython={[pinned]basepython}=python3.8` whereas the base revision used python3 for that env only; the Windows runner's PATH normally exposes python.exe/py, so requesting the literal name \"python3.8\" may fail with InterpreterNotFound even though 3.8 is installed.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:25"
+      ]
+    },
+    {
+      "finding_id": "W144",
+      "title": "werkzeug cap does not cover extra-deps env",
+      "concern": "The werkzeug<3 cap is gated on `python_version < '3.9'`, but `[testenv:extra-deps]` (python3, Python 3.12 in CI) installs an old mitmproxy via Twisted[http2], so the flask/werkzeug incompatibility the cap guards remains reachable there while werkzeug 3 is installed.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:26"
+      ]
+    },
+    {
+      "finding_id": "W145",
+      "title": "pypy3-pinned env hardcodes pypy3.8",
+      "concern": "`[testenv:pypy3-pinned]` hardcodes `basepython=pypy3.8` instead of inheriting pypy3 from `[testenv:pypy3]`, so running it outside the CI job that installs PyPy 3.8 fails with InterpreterNotFound on hosts with only a newer PyPy, and the requirement is duplicated rather than discoverable.",
+      "source_event_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb"
+      ],
+      "child_finding_ids": [
+        "commit-d2f1e00a6afa46c26a334a24217d5bf605bab9fb:pr:27"
+      ]
+    },
+    {
+      "finding_id": "W146",
+      "title": "Cookie-after-redirect downgrade expectations vs middleware",
+      "concern": "#6357's three downgrade cases passed `cookies2=True`, expecting the Cookie header to survive an https->http redirect, but `_build_redirect_request` deletes the header on a scheme downgrade (and the redirect tests assert that drop), and the `# xfail` comments were not real pytest markers, so those assertions failed rather than being reported as expected failures; #6367 resolved this in-window by changing the expectations to False and removing the comments, leaving (per its own review) three assertions that pin only the redirect middleware's intermediate header state rather than end-to-end behavior.",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e",
+        "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:1",
+        "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W147",
+      "title": "Cookie list branch mutates caller-owned dicts",
+      "concern": "`_get_request_cookies` aliases the caller's data (`cookies = request.cookies`) and `cookie.setdefault(\"secure\", urlparse_cached(request).scheme == \"https\")` mutates those dicts in place while the dict branch builds fresh dicts; a cookie list reused across requests keeps the first request's scheme (https-first sets secure=True so later plain-http requests drop it; http-first leaves later https cookies non-secure).",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W148",
+      "title": "Implicit scheme-based Secure default changes existing behavior",
+      "concern": "The injected `cookie.setdefault(\"secure\", urlparse_cached(request).scheme == \"https\")` makes any cookie supplied for an https URL secure, so it is stored Secure in the shared jar and no longer sent on later plain-http requests to the same domain (previously such cookies were always sent); this exceeds the stated \"user-defined\" scope and reverses existing https-spider behavior, and the docs still describe only domain/path customization.",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W149",
+      "title": "One-shot iterable in request.cookies consumed twice",
+      "concern": "The new defaulting pass iterates `cookies` before `filter(None, (self._format_cookie(c, request) for c in cookies))`; the dict branch was changed to `tuple(...)` for re-iterability but the else branch (`cookies = request.cookies`) was not, so a one-shot iterable supplied as Request.cookies is consumed by the first loop and yields no Cookie header (previously working, undocumented usage).",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W150",
+      "title": "_UNSET sentinel is dead code",
+      "concern": "`_UNSET = object()` in `_format_cookie` is functionally dead: `value = cookie.get(flag, _UNSET); if value is _UNSET or not value: continue` is equivalent to `if not cookie.get(flag): continue` because any object() is truthy, so absent and explicit falsy values already behave identically.",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W151",
+      "title": "Cookie flag scaffolding uses set plus capitalize()",
+      "concern": "The flag scaffold uses a `set` plus `flag.capitalize()`: with more than one flag the emitted Set-Cookie attribute order becomes set-iteration dependent and `capitalize()` mangles future names (e.g. httponly -> Httponly), silently emitting an attribute parsers ignore; latent today with only (\"secure\",).",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W152",
+      "title": "Cookie tests do not cover reused containers or https default",
+      "concern": "_test_cookie_redirect_scheme_change always builds a fresh input_cookies list, so it never exercises the in-place mutation on a reused container, nothing asserts request.cookies is left unmodified, and test_invalid_cookies covers only the http (secure=False) default, leaving the https (secure=True) default and the reused-container hazard untested.",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W153",
+      "title": "Test mirror helper not updated for secure",
+      "concern": "`_cookie_to_set_cookie_value` mirrors production `_format_cookie` but was not updated for `secure`, so it renders a Set-Cookie string without Secure and future tests feeding {'secure': True} through `_cookies_to_set_cookie_list` silently diverge from production behavior.",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W154",
+      "title": "Docs do not mention the secure cookie key or its default",
+      "concern": "The list-of-dicts example now uses an https URL and adds `\"secure\": True`, but the sentence immediately after still states the form only customizes the domain and path attributes, and neither the secure key nor its scheme-based default is documented (no versionadded note).",
+      "source_event_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e"
+      ],
+      "child_finding_ids": [
+        "commit-812fd2368f705d033f5f39c152130b12a0fe9b1e:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W155",
+      "title": "cookies2 docstring no longer matches behavior",
+      "concern": "After #6367 the helper docstring still describes `cookies2` as \"if it should be kept by the redirect middleware\", but all three downgrade rows now expect False because _build_redirect_request strips Cookie purely on scheme/host, independent of the cookie's secure attribute, so the parameter no longer distinguishes secure from non-secure cookies as the docstring implies.",
+      "source_event_ids": [
+        "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29"
+      ],
+      "child_finding_ids": [
+        "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W156",
+      "title": "Undefined-secure downgrade case duplicates secure=True without explanation",
+      "concern": "After #6367, test_cookie_redirect_secure_undefined_downgrade has the same expectation tuple as the secure=True downgrade case even though its name suggests it should track the explicitly non-secure case (which keeps the cookie); the reason - `_get_request_cookies` defaults an unset secure attribute to `scheme == \"https\"` for the https initial request - is left undocumented once the old comment was deleted.",
+      "source_event_ids": [
+        "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29"
+      ],
+      "child_finding_ids": [
+        "commit-631fc65fadb874629787ae5f7fdd876b9ec96a29:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W157",
+      "title": "log_reactor_info called twice per crawl start",
+      "concern": "`log_reactor_info()` is now called inside `if self._init_reactor:` and again inside the following `if reactor_class:` block, so when Scrapy installs the reactor itself (CrawlerProcess / `scrapy crawl`) and TWISTED_REACTOR is set, both calls run in the same _apply_settings and the \"Using reactor\"/\"Using asyncio event loop\" DEBUG lines are emitted twice per crawl start.",
+      "source_event_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+      ],
+      "child_finding_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W158",
+      "title": "Reactor log test does not assert crawl completion",
+      "concern": "test_change_default_reactor asserts only the two DEBUG lines from Crawler._apply_settings, and ScriptRunnerMixin.run_script returns decoded stderr without checking the subprocess return code; because the fixture stops the reactor from d.addBoth(...) even on a failed deferred, a crash in _create_engine/open_spider after the log lines still passes, unlike the sibling test that asserts \"Spider closed (finished)\".",
+      "source_event_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+      ],
+      "child_finding_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W159",
+      "title": "practices.rst CrawlerRunner example missing import scrapy",
+      "concern": "The sequential CrawlerRunner example uses `scrapy.Spider` subclasses but imports only defer, CrawlerRunner, configure_logging and get_project_settings, so copying the block raises NameError at the first class statement.",
+      "source_event_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+      ],
+      "child_finding_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W160",
+      "title": "Mid-body reactor import unexplained in docs examples",
+      "concern": "`from twisted.internet import reactor` is now placed mid-body in several examples with no explanation; the ordering is load-bearing only where install_reactor ran first (install_reactor suppresses ReactorAlreadyInstalledError), so a reader who 'tidies' the import back to the top silently keeps the default reactor.",
+      "source_event_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+      ],
+      "child_finding_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W161",
+      "title": "Non-default-reactor guidance incomplete in examples",
+      "concern": "The multi-spider CrawlerRunner example never installs a reactor (CrawlerRunner keeps init_reactor=False, so verify_installed_reactor fails whenever a project TWISTED_REACTOR names another reactor, regardless of import placement), and the new install_reactor example omits the TWISTED_REACTOR setting that docs/topics/asyncio.rst and the new subprocess fixture rely on.",
+      "source_event_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+      ],
+      "child_finding_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W162",
+      "title": "Typo and over-long line in practices.rst",
+      "concern": "The added sentence reads \"it's only necessary call ``install_reactor``...\" (missing \"to\") and is emitted as one ~111-character line while the rest of the file wraps near 79 characters.",
+      "source_event_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+      ],
+      "child_finding_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W163",
+      "title": "Docs examples excluded from CI execution",
+      "concern": "Every example edited here sits between `.. skip: start` and `.. skip: end`, which the Sybil skip parser excludes (docs/conftest.py configures PythonCodeBlockParser plus skip over *.rst), so CI never executes them and copy-paste defects (previously the undefined reactor, still the undefined scrapy) cannot be detected.",
+      "source_event_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+      ],
+      "child_finding_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W164",
+      "title": ".flake8 E402 entry under wrong rationale",
+      "concern": "The new `tests/CrawlerRunner/change_reactor.py:E402` entry sits under the comment \"Exclude files that are meant to provide top-level imports\", but this file's E402 is needed for the opposite reason (install_reactor() must run before the reactor import), so the documented rationale does not match its purpose.",
+      "source_event_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656"
+      ],
+      "child_finding_ids": [
+        "commit-f9a98603066240bcb7065f3058018b8cb068a656:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W165",
+      "title": "self.s3_client annotated Any defeats the new stubs",
+      "concern": "`self.s3_client: Any` makes the attribute Any, so the `upload_fileobj`/`put_object` calls in _store_in_thread are not checked against the boto3-stubs/botocore-stubs signatures newly added to tox.ini; misnamed kwargs or a wrong client method per branch would pass mypy. Both branches do assign the client, so this is typing-coverage loss rather than a runtime defect.",
+      "source_event_ids": [
+        "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406"
+      ],
+      "child_finding_ids": [
+        "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W166",
+      "title": "botocore-stubs pin diverges from boto3-stubs",
+      "concern": "The lockstep-published stub packages are pinned apart (`botocore-stubs==1.34.94` vs `boto3-stubs[s3]==1.34.108`); since boto3-stubs already declares botocore-stubs, the redundant explicit older pin couples independently bumped versions and can later break resolution or check mismatched stub sets in `tox -e typing`.",
+      "source_event_ids": [
+        "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406"
+      ],
+      "child_finding_ids": [
+        "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W167",
+      "title": "Typing env gains open-ended runtime dependency floors",
+      "concern": "The three runtime packages added to the typing env use open-ended floors (attrs >= 18.2.0, Pillow >= 10.3.0, pytest >= 8.2.0) while every stub in the block is exact-pinned, so the typing job silently tracks newer releases whose inline annotations change over time and can fail on unrelated PRs.",
+      "source_event_ids": [
+        "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406"
+      ],
+      "child_finding_ids": [
+        "commit-9ba4dd311dd9d2a5341ee9c0c6d1b50eb44ac406:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W168",
+      "title": "macOS CI now follows a floating runner label",
+      "concern": "`runs-on: macos-latest` is a floating label while the matrix pins Python 3.8-3.12 and provisioning relies on actions/setup-python@v4; when GitHub advances the label (historically to a newer macOS and arm64 image) the tested OS/architecture changes with no reviewed code change, and arm64 images plus the older pinned interpreters can lack the compiled-dependency wheels/installers the tox run needs, so the job can start failing or cease to exercise the same environment (and the only explicit older-macOS coverage is lost).",
+      "source_event_ids": [
+        "commit-986d1ee1dd5b2efba0f787af8ee510450b4af3b4"
+      ],
+      "child_finding_ids": [
+        "commit-986d1ee1dd5b2efba0f787af8ee510450b4af3b4:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W169",
+      "title": "MediaPipeline abstract hooks break existing subclasses",
+      "concern": "MediaPipeline is now an ABC with media_to_download, get_media_requests, media_downloaded, media_failed and file_path decorated @abstractmethod, replacing base defaults that returned None/response/failure; an existing subclass implementing only a subset was instantiable before and now raises TypeError when Scrapy constructs it via from_crawler/cls(), and `super().media_downloaded()`/`media_failed()` raise NotImplementedError instead of returning a value. Only media.py and the test file changed, so there is no deprecation shim or release note.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W170",
+      "title": "ABC base adds an ABCMeta metaclass requirement",
+      "concern": "Inheriting from ABC gives MediaPipeline the ABCMeta metaclass, so a user class that also derives from a base whose metaclass is not ABCMeta-derived now fails at class-creation time with a metaclass-conflict TypeError; no in-tree class exercises this and nothing documents it.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W171",
+      "title": "Media-pipeline docs not updated for abstract hooks",
+      "concern": "The media-pipeline docs still describe media_to_download, get_media_requests, media_downloaded and media_failed as freely overridable methods with implied default behavior, and neither docs/topics/media-pipeline.rst nor docs/news.rst mentions the new abstract requirement.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W172",
+      "title": "New abstract contract has no regression guard",
+      "concern": "Nothing in the suite pins the new contract: there is no assertion that MediaPipeline or a subclass omitting one hook raises TypeError on instantiation (nor that FilesPipeline/ImagesPipeline remain concrete), while test_standard_setting - the only test that instantiated MediaPipeline directly - was deleted and the new UserDefinedPipeline double implements all five hooks, so dropping the decorators would go unnoticed.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W173",
+      "title": "Constant-{} test double weakens caching assertions",
+      "concern": "UserDefinedPipeline.media_downloaded (inherited by MockedMediaPipeline) returns the constant {}, so the caching tests now expect values identical for the cached rsp1 and for a fresh donot.download.me response and would pass even if the fingerprint cache lookup fails or the hook's value is dropped, despite comments claiming 'rsp1 must be in results'; the renamed 'default' tests are likewise inherited by mock subclasses that override get_media_requests/item_completed.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W174",
+      "title": "_key_for_pipe treats falsy subclass settings as unset",
+      "concern": "Pre-existing logic in the touched helper: `_key_for_pipe` selects the subclass key with `not settings.get(formatted_key)`, so a subclass-specific setting with a falsy value is treated as unset and the generic/default value wins - e.g. a subclass FILES_EXPIRES = 0 falls back to the default expiry and a MEDIA_ALLOW_REDIRECTS = False override is ignored when the generic setting is true.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W175",
+      "title": "_key_for_pipe docstring/doctest removed, settings branch unasserted",
+      "concern": "Deleting the _key_for_pipe docstring removed the only CI-executed doctest of the base_class_name=None/unprefixed-key branch (tox runs --doctest-modules over scrapy) and the only in-code documentation of the class-name prefix convention; the replacement test calls `_key_for_pipe(\"IMAGES\", base_class_name=\"MediaPipeline\", settings=None)`, so the settings-precedence branch every production caller exercises stays unasserted and the class_name == base_class_name branch lost its only exercise.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W176",
+      "title": "Dead Pillow guard left in media pipeline tests",
+      "concern": "After removal of the ImagesPipeline-based tests, the module-level Pillow guard is dead code: skip_pillow is defined but never referenced, misleads readers about image-pipeline coverage remaining in the file.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W177",
+      "title": "MockedMediaPipeline.download override is dead",
+      "concern": "`MockedMediaPipeline.download` still calls `super().download(request, info)`, but neither the new UserDefinedPipeline base nor MediaPipeline defines download and no test invokes it, so the override would raise AttributeError if ever called.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W178",
+      "title": "Duplicated 3xx entry in test helper",
+      "concern": "The `_assert_request_no3xx` helper used by the two edited redirect-settings tests lists (302, False) twice, so statuses 303/305/306 are never asserted to be excluded from handle_httpstatus_list, leaving the intended 3xx behavior only partially pinned.",
+      "source_event_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354"
+      ],
+      "child_finding_ids": [
+        "commit-cadb0dd707fc54670cb0eab06f0af65dcaa99354:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W179",
+      "title": "Referer token parsing bypassed by dotted values",
+      "concern": "The new comma-token loop is reachable only from the pre-existing `except ValueError` around `load_object`, and load_object raises ValueError only when the value has no dot - a dotted value instead attempts import_module/getattr and raises ModuleNotFoundError/NameError. A multi-token value containing any dotted element is therefore never token-parsed: at middleware construction it raises ModuleNotFoundError instead of the documented RuntimeError, and a Referrer-Policy header or referrer_policy meta value containing a dot escapes `policy()`'s warning_only fallback and propagates out of spider output processing rather than warning and using the default policy.",
+      "source_event_ids": [
+        "commit-469e8a23f819b51781ed95c7d103f2a1b704c062"
+      ],
+      "child_finding_ids": [
+        "commit-469e8a23f819b51781ed95c7d103f2a1b704c062:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W180",
+      "title": "Referer list-syntax tests cover only the settings path",
+      "concern": "The added test_multiple_policy_tokens cases drive only the settings path via `RefererMiddleware(Settings(...))` (warning_only=False) with dot-free tokens, so the `policy()` header/meta path targeted by the spec scenario - including its warning-and-default fallback - and any dotted-token input are unverified; the import-path branch is never combined with the list syntax.",
+      "source_event_ids": [
+        "commit-469e8a23f819b51781ed95c7d103f2a1b704c062"
+      ],
+      "child_finding_ids": [
+        "commit-469e8a23f819b51781ed95c7d103f2a1b704c062:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W181",
+      "title": "REFERRER_POLICY docs omit the list syntax",
+      "concern": "The \"Acceptable values for REFERRER_POLICY\" section still describes only a single class path, a single standard string value, or \"scrapy-default\", so the newly accepted comma-separated list syntax and its last-recognized-token precedence (and invalid-value handling) are undocumented.",
+      "source_event_ids": [
+        "commit-469e8a23f819b51781ed95c7d103f2a1b704c062"
+      ],
+      "child_finding_ids": [
+        "commit-469e8a23f819b51781ed95c7d103f2a1b704c062:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W182",
+      "title": "Contracts can yield None into start_requests",
+      "concern": "`from_method` explicitly returns None when contracts exist but required Request args are missing (e.g. a @returns/@scrapes method with no @url) and from_spider appends that value unfiltered; check.py installs from_spider as start_requests, so the engine's `request = next(...)` -> `self.crawl(request)` can receive None and fail with an obscure downstream AttributeError instead of a clear contract error (pre-existing, now typed Optional).",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W183",
+      "title": "ContractsManager registry is process-wide class state",
+      "concern": "ContractsManager.contracts is a mutable class attribute and `__init__` writes `self.contracts[contract.name] = contract`, so the registry is process-wide: a second manager built from a different SPIDER_CONTRACTS set accumulates/overrides entries and extract_contracts resolves against the union; tests always reuse one fixed contract list.",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W184",
+      "title": "Contract callback asserts are typing-only and -O dependent",
+      "concern": "The new `assert cb is not None` guards in add_pre_hook, add_post_hook and _clean_req are typing-only narrowing with no effect under `python -O`: for a custom contract that clears request.callback via adjust_request_args the failure mode shifts from a deferred runtime TypeError to an immediate AssertionError recorded as a contract error (and reverts under -O), and the intent is not marked as typing-only.",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W185",
+      "title": "extract_contracts asserts depend on debug mode",
+      "concern": "`extract_contracts` now has `assert method.__doc__ is not None` and `assert m is not None`; under -O these are stripped and the guarded expressions fail with AttributeError as before, while in debug mode a method without a docstring or a line like `@ Example` raises AssertionError. The method is public and called directly by tests.",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W186",
+      "title": "object_type_verifiers widened to Optional keys",
+      "concern": "`object_type_verifiers: Dict[Optional[str], Callable[[Any], bool]]` declares None a valid key although only plain string keys are registered, and `self.obj_name = self.args[0] or None` is used directly for the lookup, so an empty or unknown type name yields a bare KeyError; the widened key type also removes the mypy signal that this lookup can miss.",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W187",
+      "title": "ReturnsContract argument parsing reports obscure errors",
+      "concern": "`self.object_type_verifiers[self.obj_name]` raises bare `KeyError: None`/`KeyError: 'itme'` for a bare or misspelled `@returns`, and `int(self.args[1])`/`int(self.args[2])` with a non-numeric bound raise an uncaught ValueError because only IndexError is handled; both surface only as a generic contract error.",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W188",
+      "title": "ReturnsContract admits kwargs its base rejects",
+      "concern": "`ReturnsContract.__init__(self, *args: Any, **kwargs: Any)` forwards kwargs to `super().__init__(*args, **kwargs)`, but base `Contract.__init__(self, method: Callable, *args: Any)` accepts no keyword arguments, so any keyword argument would raise TypeError despite the signature advertising support.",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W189",
+      "title": "Contract.name is a bare class annotation",
+      "concern": "`name: str` is a bare class-level annotation: it registers in __annotations__ but creates no attribute, so type checkers treat Contract.name as always defined while Contract.__init__ (and ContractsManager lookup) still raise AttributeError for any subclass that does not assign name; every in-tree/test subclass happens to define it, so the gap is untested.",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W190",
+      "title": "Equal-bounds returns message not asserted by tests",
+      "concern": "`returns_fail` executes the changed equal-bounds message branch (`expected = str(self.min_bound)`) under `@returns items 0 0`, but the test only calls self.should_fail() and never asserts the message, unlike the ScrapesContract test which pins its text; a regression in that formatting is invisible to the suite.",
+      "source_event_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55"
+      ],
+      "child_finding_ids": [
+        "commit-a011fa6f78a214e002b0367935669d2ae29d4b55:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W191",
+      "title": "ItemLoader response annotation narrower than documented behavior",
+      "concern": "`ItemLoader.__init__` declares `response: Optional[TextResponse]`, but the class docstring documents `:type response: Response` and the body tolerates non-text responses via a try/except AttributeError fallback (tests/test_loader.py passes a base `Response(...)` and asserts selector is None), so downstream mypy users passing a base Response now get a false incompatible-argument error.",
+      "source_event_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+      ],
+      "child_finding_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W192",
+      "title": "open_in_browser discards the comment-stripping result",
+      "concern": "In `open_in_browser` the result of `_remove_html_comments(body)` is discarded; the function rebinds a local copy, so the following re.sub and `os.write(fd, body)` still use the comment-bearing body and comments are never actually stripped (pre-existing, exposed by this hunk's context).",
+      "source_event_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+      ],
+      "child_finding_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W193",
+      "title": "curl header return type says bytes but values are str",
+      "concern": "`_parse_headers_and_cookies` is annotated to return `Tuple[List[Tuple[str, bytes]], Dict[str, str]]`, but the loop collects `val = val.strip()` as str and appends `(name, val)`; only the Authorization entry is bytes, and mypy cannot flag it because `parsed_args.headers` is Any.",
+      "source_event_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+      ],
+      "child_finding_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W194",
+      "title": "HTTP/2 endpoints typed as HostnameEndpoint",
+      "concern": "`H2Agent.get_endpoint`/`ScrapyProxyH2Agent.get_endpoint` (and the pre-existing endpoint params of H2ConnectionPool.get_connection/_new_connection) are annotated `HostnameEndpoint`, but all return `self.endpoint_factory.endpointForURI(...)`, which for https URIs yields a TLS-capable endpoint rather than a bare HostnameEndpoint; twisted imports are untyped here, so it is unchecked and runtime is unaffected.",
+      "source_event_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+      ],
+      "child_finding_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W195",
+      "title": "benchserver getChild path annotated str though bytes",
+      "concern": "`Root.getChild(self, name: str, request: Request)` annotates the path segment as str, but Twisted invokes this hook with bytes elements of Request.postpath; the parameter is unused today so there is no runtime impact, though an incompatible-override error is possible if the pinned Twisted annotates the base hook with bytes.",
+      "source_event_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+      ],
+      "child_finding_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W196",
+      "title": "benchserver builds an unused Site",
+      "concern": "`factory = Site(root)` is unused because `reactor.listenTCP(8998, Site(root))` builds a second, distinct Site, so the first object is dead code (pre-existing, unchanged by this hunk).",
+      "source_event_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0"
+      ],
+      "child_finding_ids": [
+        "commit-b4293e8f9efac5046f92e4ebfd744be443b858b0:pr:6"
+      ]
+    }
+  ],
+  "limitations": [
+    "All statements here derive from the supplied per-PR reports and metadata; no source, test, tox, mypy, Sphinx or subprocess execution was performed in this window review, so every concern is a reported/static concern rather than a reproduced incident.",
+    "External dependencies could not be inspected: Twisted addCallbacks/addCallback+addErrback semantics and Failure.type, endpointForURI/HostnameEndpoint and Resource.postpath behavior, setuptools sdist default file lists, GitHub runner image contents, coverage.py exclude_lines vs exclude_also semantics, botocore Credentials behavior, reppy argument handling, queuelib release history, and tox/virtualenv interpreter resolution on Windows/macOS. Findings resting on those (W003, W052, W063, W070, W085-W091, W143, W168, W194, W195) remain conditional.",
+    "Several child reviews reported exhausting their retrieval budget before inspecting all related tests/files (e.g. #6335, #6363, #6384), and no PR in this window includes a run of the referenced suites, so coverage-gap findings (e.g. W069, W138, W152, W172) state absence of visible coverage rather than proof that no coverage exists elsewhere.",
+    "Chunk notes that are not child findings were not converted into concerns: #6353's corrections of chunk-level claims that addCallbacks(cb, eb) equals the split form, #6363's refutation of the '_scheme_proxy branch executes in no test' note, and #6335's promotion of a 'too remote' utils/request.py introspection note are recorded as context inside the merged findings, not as separate child assertions.",
+    "No integration in this window is represented only by a summary without child findings, so no PR-level claim was left without lineage; every material claim in the supplied reports is carried by at least one child_finding_id above.",
+    "The cutoff commit b4293e8 (#6384) is the last integration reviewed; later repairs (if any) were not investigated, and earlier concerns preserved here may have been fixed after the window."
+  ]
+}

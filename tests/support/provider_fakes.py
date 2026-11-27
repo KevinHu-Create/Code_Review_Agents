@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 
 from github_ai_review.persistence import request_digest
@@ -12,6 +13,24 @@ BUSINESS_FIELDS = {
     "revision": "abc",
     "chunk": 3,
 }
+
+
+class RawResponses:
+    """Expose SDK raw status/headers while retaining existing response doubles."""
+    def __init__(self, delegate):
+        self.delegate = delegate
+
+    @staticmethod
+    def wrap(response):
+        return SimpleNamespace(status_code=200,
+            headers={"x-request-id": getattr(response, "_request_id", "test-request")},
+            parse=lambda: response)
+
+    def create(self, **kwargs):
+        return self.wrap(self.delegate.create(**kwargs))
+
+    def retrieve(self, response_id):
+        return self.wrap(self.delegate.retrieve(response_id))
 
 def reserve(ledger, **overrides):
     body = {"review": BUSINESS_FIELDS, "instructions": "frozen"}

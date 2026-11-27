@@ -100,6 +100,8 @@ class ReviewRunTrace:
 
         llm_events = [event for event in events if event.get("category") == "llm"]
         github_events = [event for event in events if event.get("category") == "github"]
+        http_events = [event for event in events if event.get("category") == "provider_http"
+                       and (event.get("metadata") or {}).get("dispatched")]
         total_input_tokens = sum(int((event.get("usage") or {}).get("input_tokens") or 0) for event in llm_events)
         total_output_tokens = sum(int((event.get("usage") or {}).get("output_tokens") or 0) for event in llm_events)
         total_tokens = sum(int((event.get("usage") or {}).get("total_tokens") or 0) for event in llm_events)
@@ -111,6 +113,14 @@ class ReviewRunTrace:
             "node_latency_ms": _sum_latency(events, "node"),
             "github_latency_ms": _sum_latency(events, "github"),
             "llm_latency_ms": _sum_latency(events, "llm"),
+            # HTTP-only counters exclude replay/reconcile-without-I/O and do
+            # not double count the LLM token/cost measurements below.
+            "provider_http_call_count": len(http_events),
+            "provider_http_429_count": sum((e.get("metadata") or {}).get("http_status_code") == 429 for e in http_events),
+            "provider_http_error_count": sum(e.get("status") == "error" for e in http_events),
+            "provider_http_latency_ms": sum(e["latency_ms"] for e in http_events),
+            "provider_queue_wait_ms": round(sum(((e.get("metadata") or {}).get("admission") or {}).get("queue_wait_ms", 0)
+                                               for e in http_events), 3),
             "github_call_count": len(github_events),
             "llm_call_count": len(llm_events),
             "llm_error_count": sum(1 for event in llm_events if event.get("status") != "success"),
@@ -151,8 +161,8 @@ class ReviewRunTrace:
 
 
 def extract_usage(response: Any) -> dict[str, int]:
-    """Extract token usage from an OpenAI response object when available."""
-    usage = getattr(response, "usage", None)
+    """Normalize Responses and Chat Completions token usage."""
+    usage = response.get("usage") if isinstance(response, dict) else getattr(response, "usage", None)
     if usage is None:
         return {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
     if hasattr(usage, "model_dump"):
@@ -164,9 +174,11 @@ def extract_usage(response: Any) -> dict[str, int]:
             "input_tokens": getattr(usage, "input_tokens", 0),
             "output_tokens": getattr(usage, "output_tokens", 0),
             "total_tokens": getattr(usage, "total_tokens", 0),
+            "prompt_tokens": getattr(usage, "prompt_tokens", 0),
+            "completion_tokens": getattr(usage, "completion_tokens", 0),
         }
-    input_tokens = int(raw.get("input_tokens") or 0)
-    output_tokens = int(raw.get("output_tokens") or 0)
+    input_tokens = int(raw.get("input_tokens") or raw.get("prompt_tokens") or 0)
+    output_tokens = int(raw.get("output_tokens") or raw.get("completion_tokens") or 0)
     total_tokens = int(raw.get("total_tokens") or input_tokens + output_tokens)
     return {
         "input_tokens": input_tokens,

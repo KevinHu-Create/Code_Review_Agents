@@ -1,0 +1,249 @@
+{
+  "run_id": "deepseek-v41-flash-development-call-contract-c20-20261008-0514",
+  "created_at": "2026-10-08T05:13:21.009803+00:00",
+  "model": "deepseek-flash",
+  "provider": "deepseek",
+  "recorded_status": "stopped_on_error",
+  "recorded_error_type": "NotADirectoryError",
+  "gold_release_sha256": "db11c65872056c702eda59d01710679679e585e91457054cc4946a0bc15aecbf",
+  "windows": [
+    {
+      "window_id": "dev-mar",
+      "status": "complete",
+      "execution_completed": true,
+      "coverage": {
+        "total_integrations": 14,
+        "complete_integrations": 14,
+        "partial_integrations": 0,
+        "failed_integrations": 0,
+        "source_coverage_complete": true,
+        "tool_calls": 2610
+      },
+      "evaluation_coverage": {
+        "scope_coverage": {
+          "pr_coverage": {
+            "numerator": 14,
+            "denominator": 14,
+            "value": 1.0
+          },
+          "pr_report_presence": {
+            "numerator": 14,
+            "denominator": 14,
+            "value": 1.0
+          },
+          "file_coverage": {
+            "numerator": 71,
+            "denominator": 71,
+            "value": 1.0
+          },
+          "file_identity": "integration_id + path; all planned chunks, no truncation",
+          "missed_prs": [],
+          "missed_files": [],
+          "direct_integration_count": 0
+        },
+        "execution_coverage": {
+          "chunk_completion": {
+            "numerator": 242,
+            "denominator": 242,
+            "value": 1.0
+          },
+          "failed_chunk_count": 0,
+          "omitted_chunk_count": 0,
+          "unfinished_chunk_count": 0,
+          "failed_chunks": [],
+          "omitted_chunks": [],
+          "unfinished_chunks": [],
+          "truncated_files": [],
+          "files_without_text_review": [],
+          "omission_definition": "planned generated chunks never attempted; pre-generation truncation reported separately"
+        }
+      },
+      "score_status": "awaiting_adjudication",
+      "candidate_finding_count": 74
+    },
+    {
+      "window_id": "dev-apr",
+      "status": "complete",
+      "execution_completed": true,
+      "coverage": {
+        "total_integrations": 10,
+        "complete_integrations": 10,
+        "partial_integrations": 0,
+        "failed_integrations": 0,
+        "source_coverage_complete": true,
+        "tool_calls": 822
+      },
+      "evaluation_coverage": {
+        "scope_coverage": {
+          "pr_coverage": {
+            "numerator": 9,
+            "denominator": 9,
+            "value": 1.0
+          },
+          "pr_report_presence": {
+            "numerator": 9,
+            "denominator": 9,
+            "value": 1.0
+          },
+          "file_coverage": {
+            "numerator": 21,
+            "denominator": 21,
+            "value": 1.0
+          },
+          "file_identity": "integration_id + path; all planned chunks, no truncation",
+          "missed_prs": [],
+          "missed_files": [],
+          "direct_integration_count": 1
+        },
+        "execution_coverage": {
+          "chunk_completion": {
+            "numerator": 80,
+            "denominator": 80,
+            "value": 1.0
+          },
+          "failed_chunk_count": 0,
+          "omitted_chunk_count": 0,
+          "unfinished_chunk_count": 0,
+          "failed_chunks": [],
+          "omitted_chunks": [],
+          "unfinished_chunks": [],
+          "truncated_files": [],
+          "files_without_text_review": [],
+          "omission_definition": "planned generated chunks never attempted; pre-generation truncation reported separately"
+        }
+      },
+      "score_status": "awaiting_adjudication",
+      "candidate_finding_count": 41
+    },
+    {
+      "window_id": "dev-may",
+      "status": "complete",
+      "execution_completed": true,
+      "coverage": {
+        "total_integrations": 24,
+        "complete_integrations": 24,
+        "partial_integrations": 0,
+        "failed_integrations": 0,
+        "source_coverage_complete": true,
+        "tool_calls": 4695
+      },
+      "evaluation_coverage": {
+        "scope_coverage": {
+          "pr_coverage": {
+            "numerator": 24,
+            "denominator": 24,
+            "value": 1.0
+          },
+          "pr_report_presence": {
+            "numerator": 24,
+            "denominator": 24,
+            "value": 1.0
+          },
+          "file_coverage": {
+            "numerator": 129,
+            "denominator": 129,
+            "value": 1.0
+          },
+          "file_identity": "integration_id + path; all planned chunks, no truncation",
+          "missed_prs": [],
+          "missed_files": [],
+          "direct_integration_count": 0
+        },
+        "execution_coverage": {
+          "chunk_completion": {
+            "numerator": 405,
+            "denominator": 405,
+            "value": 1.0
+          },
+          "failed_chunk_count": 0,
+          "omitted_chunk_count": 0,
+          "unfinished_chunk_count": 0,
+          "failed_chunks": [],
+          "omitted_chunks": [],
+          "unfinished_chunks": [],
+          "truncated_files": [],
+          "files_without_text_review": [],
+          "omission_definition": "planned generated chunks never attempted; pre-generation truncation reported separately"
+        }
+      },
+      "score_status": "awaiting_adjudication",
+      "candidate_finding_count": 196
+    },
+    {
+      "window_id": "dev-jun",
+      "status": "partial",
+      "execution_completed": false,
+      "coverage": {
+        "total_integrations": 18,
+        "complete_integrations": 17,
+        "partial_integrations": 1,
+        "failed_integrations": 0,
+        "source_coverage_complete": false,
+        "tool_calls": 5169
+      },
+      "evaluation_coverage": {
+        "scope_coverage": {
+          "pr_coverage": {
+            "numerator": 17,
+            "denominator": 18,
+            "value": 0.9444444444444444
+          },
+          "pr_report_presence": {
+            "numerator": 18,
+            "denominator": 18,
+            "value": 1.0
+          },
+          "file_coverage": {
+            "numerator": 252,
+            "denominator": 253,
+            "value": 0.9960474308300395
+          },
+          "file_identity": "integration_id + path; all planned chunks, no truncation",
+          "missed_prs": [
+            {
+              "event_id": "commit-d08f559600f0bb45b916be158a06e033753d45f5",
+              "pr_number": 6413,
+              "report_present": true
+            }
+          ],
+          "missed_files": [
+            {
+              "event_id": "commit-d08f559600f0bb45b916be158a06e033753d45f5",
+              "pr_number": 6413,
+              "path": "scrapy/signalmanager.py",
+              "successful_chunks": 0,
+              "planned_chunks": 1,
+              "truncated": false,
+              "no_text_review": false
+            }
+          ],
+          "direct_integration_count": 0
+        },
+        "execution_coverage": {
+          "chunk_completion": {
+            "numerator": 639,
+            "denominator": 640,
+            "value": 0.9984375
+          },
+          "failed_chunk_count": 1,
+          "omitted_chunk_count": 0,
+          "unfinished_chunk_count": 0,
+          "failed_chunks": [
+            {
+              "event_id": "commit-d08f559600f0bb45b916be158a06e033753d45f5",
+              "chunk_id": "pr-6413:scrapy/signalmanager.py:hunk-1"
+            }
+          ],
+          "omitted_chunks": [],
+          "unfinished_chunks": [],
+          "truncated_files": [],
+          "files_without_text_review": [],
+          "omission_definition": "planned generated chunks never attempted; pre-generation truncation reported separately"
+        }
+      },
+      "score_status": "awaiting_adjudication",
+      "candidate_finding_count": 121
+    }
+  ],
+  "provisional_reviews": "Retained as provisional, not independent adjudication; official pending score files are unchanged."
+}

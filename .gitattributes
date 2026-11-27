@@ -1,0 +1,3 @@
+# Preserve frozen Git bundles and compressed reports as binary artifacts.
+*.bundle binary
+*.json.gz binary

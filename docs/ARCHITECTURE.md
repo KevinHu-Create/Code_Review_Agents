@@ -43,7 +43,7 @@ nodes.py
   workflow:
     ReviewPlanNode
     PRReviewNode
-    MetadataTriageNode
+    Full chunk plan (no pre-scoring)
     ChunkReviewNode
     PRAggregationNode
     UserWindowAggregationNode
@@ -127,16 +127,17 @@ PRReviewNode
   -> fetches changed files for one PR
   -> builds hunk/subchunk review chunks
 
-MetadataTriageNode
-  -> builds deterministic chunk priority summaries per patch chunk
-  -> uses hunk header and bounded added/deleted/context line samples
-  -> keeps every generated chunk for full patch review
+Full chunk plan
+  -> keeps every generated chunk in generation order, without scoring or ranking
+  -> records selected chunk IDs, counts and input/chunking contracts
 
 ChunkReviewNode
   -> reviews one generated patch chunk
+  -> carries no sibling-chunk ranking or preliminary chunk weight
 
 PRAggregationNode
   -> aggregates chunk reviews into one PR-level review
+  -> uses actual findings and coverage/failure metadata, not chunk weights
 
 UserWindowAggregationNode
   -> aggregates multiple PR-level reviews into one user/window report

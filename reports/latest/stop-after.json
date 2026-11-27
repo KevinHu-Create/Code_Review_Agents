@@ -1,0 +1,12 @@
+{
+  "schema_version": "external-window-stop-v1",
+  "run_id": "deepseek-v41-flash-development-call-contract-c20-20261008-0514",
+  "state": "armed",
+  "stop_after": "dev-jun",
+  "required_completed_windows": ["dev-mar", "dev-apr", "dev-may", "dev-jun"],
+  "skipped_windows": ["dev-mar-apr", "dev-may-jun", "dev-mar-jun"],
+  "fence_path": "dev-mar-apr",
+  "reason": "User requested ending the experiment after the four individual months. No combined-window provider calls are authorized.",
+  "mechanism": "Regular-file fence prevents the next window from preparing inputs; external observer classifies the expected NotADirectoryError as stopped_by_user only after all monthly windows complete and the runner releases its run lock.",
+  "evaluation_configuration_changed": false
+}

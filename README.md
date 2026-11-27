@@ -13,7 +13,7 @@ CLI config
        ContributionAnalysisNode
        ReviewPlanNode
        PRReviewNode
-       MetadataTriageNode
+       Full chunk plan (no pre-scoring)
        ChunkReviewNode
        PRAggregationNode
        UserWindowAggregationNode
@@ -27,7 +27,12 @@ CLI config
   -> CSV, markdown, JSON, and run-trace exports
 ```
 
-The baseline data path generates reliable CSV reports and dry-run context packages. The AI review path can also run a narrow one-user/time-window report through OpenAI structured JSON outputs and a separate metrics trace.
+The baseline data path generates reliable CSV reports and dry-run context packages. The AI review path can also run a narrow one-user/time-window report through OpenAI Responses, NVIDIA-hosted Kimi K3, or official DeepSeek V4.1 Flash, with validated JSON output and a separate metrics trace.
+
+The [latest retained evaluation](reports/latest/README.md) includes the original
+four-month experiment artifacts, readable window reports, and provisional reviews.
+March–May completed; June is partial, and official independent scoring remains
+pending. Earlier generated reports are archived locally outside this repository.
 
 ## Install
 
@@ -91,7 +96,6 @@ python -m github_ai_review.main \
   --month 2026-06 \
   --all-users \
   --status merged \
-  --limit 100 \
   --output-dir reports
 ```
 
@@ -108,15 +112,13 @@ PYTHONPATH=src python -m github_ai_review.main \
   --owner AdrianAtZyte \
   --after 2026-06-01 \
   --before 2026-06-08 \
-  --limit 5 \
-  --user-review-workers 2 \
-  --pr-review-workers 2 \
-  --chunk-review-workers 1 \
+  --user-review-workers 0 \
+  --pr-review-workers 0 \
+  --chunk-review-workers 0 \
   --max-review-retries 2 \
   --max-failed-review-tasks 2 \
   --review-attempt-timeout-seconds 120 \
   --max-chunk-chars 8000 \
-  --max-file-chunks 8 \
   --output-dir reports
 ```
 
@@ -153,7 +155,7 @@ GitHub PR search
   -> ReviewPlanNode: fan-out deterministic PR planning for priority ranking
   -> fan-out PRReviewNode per candidate PR
        -> fetch PR files and patches
-       -> MetadataTriageNode: deterministic chunk priority from bounded diff signals
+       -> build a complete chunk plan in generation order (no pre-scoring)
        -> ChunkReviewNode: review every generated patch chunk
        -> PRAggregationNode: aggregate chunks into one PR review
   -> UserWindowAggregationNode: aggregate PR reviews into one user/window report
@@ -166,17 +168,233 @@ Default review model:
 gpt-4o
 ```
 
-Override with `--review-model` or `OPENAI_MODEL`.
+Override with `--review-model` or `REVIEW_MODEL` (`OPENAI_MODEL` remains an
+OpenAI-only fallback).
 
-PR and chunk scores are deterministic priority signals:
+### DeepSeek V4.1 Flash (current local eval profile)
+
+Use the official model ID `deepseek-flash` at `https://api.deepseek.com`.
+The local ignored `.env.deepseek` file holds `DEEPSEEK_API_KEY`; never paste a
+real key into tracked files or chat. Keep `LLM_API_KEY=` blank in this overlay
+to avoid inheriting a generic key from the base `.env`. Shell variables still
+take precedence. GitHub/PostgreSQL settings continue to come from `.env`.
+
+The profile enables thinking explicitly with `LLM_REASONING_EFFORT=high` and
+`LLM_MAX_OUTPUT_TOKENS=393216` (the provider's documented hard maximum, reasoning
+plus final answer; not a target output length). The local profile removes the
+lower project generation budget, uses a 1800-second network safety timeout and
+disables the controller's whole-review deadline (`REVIEW_ATTEMPT_TIMEOUT_SECONDS=0`).
+DeepSeek requests use the official `/beta/chat/completions` endpoint and a
+`strict: true` `submit_review` function for final output, plus full local schema
+validation. Plain-text/JSON content is not a fallback. Automatic tool selection
+preserves thinking mode; the prompt requires a standalone final submission.
+Source-enabled rounds register this alongside three strict read-only tools.
+The endpoint and output contract are versioned in checkpoint identities. See the
+[official model mapping](https://api-docs.deepseek.com/) and
+[request contract](https://api-docs.deepseek.com/api/create-chat-completion/).
+
+```bash
+# Production CLI: select this overlay explicitly.
+PYTHONPATH=src python -m github_ai_review.main --env-file .env.deepseek --help
+# Development evaluator: this is also its current default overlay.
+python evals/run.py evaluate business plan --window dev-mar \
+  --env-file .env.deepseek --output-dir reports/business/deepseek-v41-flash-dev-mar
+```
+
+No NVIDIA quota is inherited: the current local profile uses a shared HTTP
+concurrency ceiling of `10` and RPM `0` (unset), while shared error cooldown/backoff remains active. Configure RPM only from the
+actual DeepSeek account quota. SDK retries stay disabled; controller retries
+reuse the exact frozen wire body. The adapter claims no idempotency replay,
+reference/business search or result retrieval contract. Completion IDs are
+diagnostic only, never NVIDIA polling IDs. Local successes replay; uncertain
+remote outcomes return to the controller for resubmission with duplicate-risk
+tracking. Provider/model/settings participate in persisted call identity, so
+DeepSeek never reuses Kimi responses as its own results. Start a new eval output
+directory after switching providers. Price defaults remain unconfigured (`0`
+does not mean free). The NVIDIA overlay is preserved for explicit switching.
+
+For a frozen-window source-tool trial, add `--with-tools` to the business `run`
+command. Chunk and PR review can retrieve small, version-pinned snippets; the
+window aggregator continues to consume PR reports. Completed model rounds and
+delivered evidence persist in PostgreSQL. There is no total model/tool-call
+budget. See [tool contracts](docs/REVIEW_TOOLS.md). Length-limit responses are
+non-retryable under the unchanged request; they require a new versioned input
+or generation setting, not blind resubmission.
+
+### NVIDIA-hosted Kimi K3
+
+The NVIDIA hosted model ID is `moonshotai/kimi-k3`, using Chat Completions at
+`https://integrate.api.nvidia.com/v1`. No local model deployment is required.
+Put the following in the ignored `.env.nvidia` file; paste the key locally, not
+into source code, chat, command history, or Git:
+
+```dotenv
+NVIDIA_API_KEY=
+LLM_PROVIDER=nvidia
+LLM_BASE_URL=https://integrate.api.nvidia.com/v1
+REVIEW_MODEL=moonshotai/kimi-k3
+LLM_REASONING_EFFORT=high
+LLM_MAX_OUTPUT_TOKENS=16384
+LLM_TIMEOUT_SECONDS=300
+LLM_MAX_CONCURRENCY=0
+LLM_REQUESTS_PER_MINUTE=40
+LLM_BACKOFF_BASE_SECONDS=2
+LLM_BACKOFF_MAX_SECONDS=60
+REVIEW_ATTEMPT_TIMEOUT_SECONDS=360
+```
+
+Add `--env-file .env.nvidia` to a normal production review command. Configuration
+precedence is CLI options, existing shell variables, the explicit environment
+file, then the base `.env` (which can retain GitHub/PostgreSQL settings). A check
+that prints CLI help without sending requests:
+
+```bash
+PYTHONPATH=src python -m github_ai_review.main --env-file .env.nvidia --help
+```
+
+The generation budget is an explicit project setting, not the provider's
+maximum. NVIDIA documents `max_tokens` up to 65536 and reasoning effort
+`low`, `high`, or `max`. Increase the budget if output is truncated; record any
+change as a new experiment. Transport and controller timeouts are configurable,
+not a guarantee of provider latency.
+
+All review workers share a provider/account/endpoint HTTP admission gate within
+one process (including cloned clients, different models, retries, and polling
+GETs). The NVIDIA overlay uses this account's user-supplied **40 RPM** quota,
+not a claimed universal provider limit: one start per 1.5 seconds when healthy,
+without waiting for earlier requests to finish. There is no additional default
+HTTP concurrency cap (`0` = uncapped), nor a default user/PR/chunk worker cap.
+Generic configurations have no guessed RPM ceiling (`0` = quota unset); set
+the account's actual quota explicitly. Starts are evenly paced without accumulated
+burst credits. A 429 reduces the configured request rate (and concurrency if an
+explicit positive ceiling was supplied), and extends a shared cooldown;
+fresh work cannot bypass it. `Retry-After` seconds/HTTP-date, `retry-after-ms`,
+and supported exhausted-quota reset hints are respected. Otherwise exponential
+backoff with jitter applies, capped at 60 seconds; server hints are not capped.
+After ten successful requests dispatched under the current throttle generation,
+limits gradually recover toward the configured ceilings. Already-sent requests
+cannot be recalled. SDK retries remain disabled; the controller still owns the
+retry budget and frozen-request recovery rules. A 429 alone is not treated as
+proof that no external operation ran.
+
+Admission waiting is excluded from controller attempt deadlines, including
+nested PR/chunk fan-outs. The SDK network timeout still applies after dispatch.
+Abandoned queued attempts are cancelled before sending. Local result replay
+does not enter the gate. Gate state is process-local and resets on restart:
+multiple independent processes using the same credential need a shared external
+quota coordinator (or must divide their rate budgets); this is not distributed
+rate limiting, TPM accounting, or a guarantee of zero 429s.
+
+`provider_http` structured log/trace events record operation, local attempt and
+provider request IDs, HTTP status, allowlisted response headers (including rate
+limits), safe error code/type, request digest/JSON byte size, queue waiting,
+network latency, and the admission/backoff decision. Missing headers remain
+missing rather than inferred. No Authorization/Cookie headers, raw error bodies,
+prompt text, or reasoning text are logged. Terminal error envelopes and the
+PostgreSQL side-effect attempt ledger retain the same diagnostics, including
+failed polls; successful wire metadata is in each attempt's `recovery_path`.
+Trace aggregates separate actual HTTP calls/429s/latency/waiting from logical
+LLM calls, so local replay and reconciliation do not inflate the HTTP count.
+Use `LLM_MAX_CONCURRENCY` / `LLM_REQUESTS_PER_MINUTE` (or their CLI flags) to tune
+admission; keep independent experiment manifests when changing configuration.
+
+The hosted request reference does not document `response_format`; this adapter
+therefore supplies the output schema in the prompt and validates the final JSON
+locally before accepting a result. It does not claim provider-enforced strict
+JSON Schema. The NVIDIA protocol and recovery capabilities are kept separate
+from OpenAI Responses; there is no assumed key-based lookup or idempotency
+contract. See the [hosted request contract](https://docs.api.nvidia.com/nim/reference/moonshotai-kimi-k3-infer).
+
+For documented HTTP 202 responses, the adapter saves the `NVCF-REQID` UUID
+and lets controller-scheduled attempts poll `/v1/status/{requestId}`. An ordinary
+chat completion ID is not a retrieval key. If no recoverable provider resource
+is available after an uncertain dispatch, controller-managed resubmission uses
+the frozen request and records possible duplication. This is not an
+exactly-once guarantee. See the [polling contract](https://docs.api.nvidia.com/nim/reference/moonshotai-kimi-k3-statuspolling).
+
+Provider, endpoint, model, and generation settings bind recovery identity.
+Use a new explicit `--thread-id` and output directory for every independent
+evaluation trial; reuse that trial's identity only to resume it. Credentials
+are not persisted in request identities. Switching provider accounts also
+requires a fresh trial identity. Configure the input/output token prices if
+cost estimates are needed; the default zero price does not establish free use.
+
+This configuration also supports the frozen development-window evaluator. Its
+current/no-tools arm reuses production chunk and PR review, followed by an
+explicit repository-window aggregation extension (not the production
+author-window aggregator). See the [plan, run, resume and independent grading
+workflow](evals/business/README.md#run-a-development-comparison).
+
+PR planning retains its deterministic scheduling signals. Chunks are not scored:
 
 ```text
 Rule-based PR planning scores every candidate PR from 0.0 to 1.0
-Pipeline reviews every fetched candidate PR; --limit bounds the candidate set.
-Rule-based chunk planning scores every generated chunk from 0.0 to 1.0
-Pipeline reviews every generated chunk; chunk-size and per-file caps handle oversized inputs.
-No score threshold or top-K hard cutoff is applied after scoring. Ranked summaries are passed forward so aggregation can emphasize higher-scored candidates.
+Pipeline discovers every matching PR and reviews every candidate; no default PR-count cutoff.
+Pipeline reviews every generated chunk in generation order, without pre-scoring or ranking.
+Only individual chunk size is bounded; there is no per-file chunk-count cap.
+Chunk requests contain the current patch and PR/repository/file context, never a sibling-chunk ranking or chunk priority.
+PR aggregation uses actual chunk findings, planned counts, failures and warnings, not preliminary chunk weights.
 ```
+
+### Stable chunk identities
+
+Chunk task IDs retain the full repository-relative path, including `/` and `_`:
+`pr-7:src/a_b.py:hunk-1` and `pr-7:src_a/b.py:hunk-1` are different tasks.
+Special characters such as `:` and `%` are reversibly percent-encoded; paths are
+not case-folded or Unicode-normalized. Optional `:part-N` identifies subchunks.
+Input content changes remain the responsibility of request digests and explicit
+input versions, not random or content-derived chunk IDs.
+
+Missing file identities and duplicate chunk IDs are rejected before scheduling
+chunk reviews, rather than silently overwriting a task. The workflow's frozen
+contract includes `full-path-chunk-id-v2`: old checkpoints are retained but not
+resumed as proof of complete coverage, because old IDs could silently omit a
+file. The first upgraded run uses a new workflow identity and may repeat prior
+reviews; subsequent runs resume the new checkpoints normally.
+
+### Complete PR discovery
+
+PR discovery defaults to **all PRs matching the repository, author, status and
+date window**, including author discovery for `--all-users`. `per_page=100` is
+fixed throughout pagination; it is a transfer batch size, not a total limit.
+
+Queries with more than GitHub Search's 1,000-result cap are recursively split
+into disjoint, whole-second `created:` intervals. Original author/status filters
+and **merge-date** windows remain in force, including PRs created before their
+merge window. A single second containing more than 1,000 matches falls back to
+the repository PR-list endpoint and locally applies the same filters.
+
+**Behavior change:** `--limit N` is now an optional positive **safety budget**,
+not a sampling/truncation option. If the query has more than N matches, discovery
+raises before publishing a search snapshot or starting PR reviews. Omit the flag
+to fetch all matches; narrow the owner/date window to control review cost.
+No LLM requests are made during discovery.
+
+Each page, partition and final union is checked against reported counts and PR
+identities. `incomplete_results`, malformed responses, duplicate identities,
+short pages and detected count drift fail closed; partial results are never
+returned as a successful source snapshot. Rate limits retry the same read using
+`Retry-After`/reset headers (at most two retries per request, at most 120 seconds
+per wait). Permission errors, exhausted retries and longer resets fail without
+turning partial data into success. After resolving the error, rerun the same
+workflow to retry discovery. Successful discovery emits a
+`pr_discovery_complete` trace event with counts and split/list-request statistics.
+
+GitHub search/listing is not a transactional snapshot, and search indexing can
+lag. Count checks cannot detect every equal-count membership change. Freeze the
+validated input set only after complete discovery; recovery reuses that set.
+This is PR-discovery completeness, not a claim that bounded patch chunking has
+no omissions.
+
+The workflow's frozen contract includes `complete-pr-discovery-v2`. Old
+checkpoints produced by the capped/buggy discovery path are kept, but cannot be
+reused as proof of a complete PR set. The first run under the new contract starts
+a new workflow identity (and may review previously reviewed PRs); later retries
+reuse that new workflow's frozen inputs normally.
+
+API contracts: [Search cap and incomplete results](https://docs.github.com/en/rest/search/search),
+[timestamp search ranges](https://docs.github.com/en/search-github/getting-started-with-searching-on-github/understanding-the-search-syntax),
+[repository PR listing](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests).
 
 Each review run also writes a deterministic trace file next to the review
 artifacts:
@@ -228,16 +446,16 @@ one user window
   -> UserWindowAggregationNode fans in successful PR reports plus failed PR envelopes
 
 one large PR
-  -> build deterministic chunk priority summaries
+  -> build the complete chunk plan in generation order
   -> every generated chunk receives full ChunkReviewNode review
   -> PRAggregationNode fans in chunk reviews plus chunking warnings
 ```
 
-The lightweight PR/chunk priority stages are deterministic references, not LLM filters. They rank PRs/chunks so later prompts know what to focus on, but every fetched PR and every generated chunk is still reviewed unless a hard chunk-size cap already omitted oversized input.
+PR planning uses deterministic metadata, not an LLM filter. Chunk pre-scoring and ranking are removed: every supplied textual diff hunk enters the review plan, and oversized hunks continue splitting until every line is included. Only individual chunk size is bounded; concurrency controls dispatch, not how much code enters the plan. Task failures after their retry policy remain incomplete coverage, never completed reviews. There is no per-window total model-attempt budget.
 
-Every active LLM node has an agent prompt under `src/github_ai_review/prompts/` and a strict JSON schema in `review_schemas.py`. The JSON export preserves intermediate evidence under `state`, `review_plan`, and `pr_reviews`, including ranked deterministic PR summaries, file summaries, ranked deterministic chunk summaries, chunk review outputs, and PR-level reports.
+Every active LLM node has an agent prompt under `src/github_ai_review/prompts/` and a strict JSON schema in `review_schemas.py`. The JSON export preserves intermediate evidence under `state`, `review_plan`, and `pr_reviews`, including ranked deterministic PR summaries, file summaries, a compact `chunk_plan` (selected IDs and coverage policy), chunk review outputs, and PR-level reports. `chunk_plan` replaces the old `triage_result`; no chunk scores or ranking records are persisted or sent to the model. The versioned review-input contract prevents checkpoints from the old ranked-input workflow from being reused as the new experiment. Existing reports are not rewritten; use a fresh eval output directory.
 
-Threaded fan-out uses a controller-level retry scheduler. Each `Future` runs one attempt; the main thread receives attempt envelopes, persists the accepted envelope, schedules retry/backoff up to `--max-review-retries`, and marks final failed tasks in JSON and markdown coverage details. `--review-attempt-timeout-seconds` creates controller timeout envelopes when an attempt does not return. Retried attempts race with timed-out attempts, and the first valid success finalizes the task; later or abandoned attempts are ignored for business artifacts. Successful tasks still fan in when failures are within `--max-failed-review-tasks`; once final failures exceed that limit, pending/retry-wait tasks are aborted and running attempts are abandoned without waiting. Chunk review uses the same fail-envelope control plane and defaults to serial execution (`--chunk-review-workers 1`).
+Threaded fan-out uses a controller-level retry scheduler. Each `Future` runs one attempt; the main thread receives attempt envelopes, persists the accepted envelope, schedules retry/backoff up to `--max-review-retries`, and marks final failed tasks in JSON and markdown coverage details. `--review-attempt-timeout-seconds` creates controller timeout envelopes when an attempt does not return. Retried attempts race with timed-out attempts, and the first valid success finalizes the task; later or abandoned attempts are ignored for business artifacts. Successful tasks still fan in when failures are within `--max-failed-review-tasks`; once final failures exceed that limit, pending/retry-wait tasks are aborted and running attempts are abandoned without waiting. User, PR and chunk worker options default to `0`: task-sized fan-out, with HTTP starts governed by the shared provider quota/backoff, not a small fixed worker pool. Positive worker values are explicit opt-in caps. Aggregations still wait for their prerequisite results.
 
 ## Durable Checkpoints and Side Effects
 
@@ -338,7 +556,7 @@ immutable input revisions, pending calls and reusable results.
   parallel chunk/PR workers sharing an LLM client.
 - Old worker writes, global checkpoints and task results are generation/revision
   fenced. Unchanged results can be copied/rebound only when the **entire** call
-  input matches, including file summaries, ranked context and model/contract.
+  input matches, including file summaries, repository context and model/contract.
   Low-level unscoped client calls retain legacy identity compatibility; graph
   calls are scoped. Exact matching legacy provider bodies can be adopted through
   `side_effect_invocations`, preserving original keys and frozen wire bodies.
@@ -352,9 +570,13 @@ immutable input revisions, pending calls and reusable results.
   Provider effects/attempts/aliases have **independent retention** and are not
   deleted, especially when an external operation remains unresolved.
 
-Network calls do not hold database transactions. Reader leases use dedicated
-autocommit sessions (in addition to the bounded transaction pool); size PostgreSQL
-connection capacity for nested PR/chunk concurrency. Brief local report publication
+Network calls do not hold database transactions. Reader leases and side-effect
+guards share one multiplexed autocommit session per checkpoint store, in addition
+to its bounded short-transaction pool. Waiting/running chunks no longer each
+allocate a PostgreSQL connection. Shared reader leases are reference-counted;
+local exclusive ownership prevents PostgreSQL session reentrancy from allowing
+duplicate execution. A lost lock session is an error, never silently reconnected
+while old guards remain active. Brief local report publication
 is serialized with version changes. Source snapshots do not claim that multiple
 GitHub API pages form a provider-side atomic snapshot.
 
@@ -414,9 +636,9 @@ and [request ID documentation](https://developers.openai.com/api/reference/overv
 Migration `002_provider_recovery.sql` separates local identity from provider
 keys and adds the append-per-attempt journal. Legacy records are preserved;
 legacy OpenAI semantic requests are converted to their original wire bodies
-with verified digests. One dedicated autocommit PostgreSQL session per active
-effect holds a nonblocking advisory lock (no open transaction during provider
-I/O). This prevents live local duplicates and releases on process crash;
+with verified digests. Each active effect holds a nonblocking advisory lock on
+the store's multiplexed autocommit session (no open transaction during provider
+I/O and no connection per effect). This prevents live local duplicates and releases on process crash;
 network partitions can still cause external overlap. This is not a whole-run lock.
 
 Recommendation consistency is enforced after LLM generation by `review_policy.py`. For example, `high` risk cannot be exported as `approve`, high-severity findings require `request_changes`, and the final user-window recommendation cannot be less strict than any PR-level recommendation.
@@ -425,7 +647,16 @@ Current chunking behavior:
 
 - Normal hunk: one review chunk.
 - Oversized hunk: split by diff lines into subchunks.
-- Extreme file: cap chunks per file and emit an oversized warning.
+- Extreme file: retain every hunk/subchunk and queue the additional tasks; never cap their count.
+
+`--max-chunk-chars` remains the per-chunk character limit (default 12,000).
+The truncating `--max-file-chunks` and `--max-subchunks-per-hunk` options have
+been removed; old commands using them fail explicitly instead of silently
+discarding work. The `lossless-size-bounded-v1` policy is part of workflow and
+evaluation identity, so a completed historical capped plan cannot hide omitted
+work on resume. Ordinary full-path chunk IDs remain stable. The separate
+`--max-patch-chars` limit only bounds the dry-run Markdown preview, not the
+production model review plan.
 
 ## PostgreSQL Verification
 
@@ -470,6 +701,74 @@ restart the configured shared PostgreSQL service or call paid LLM APIs.
 
 ## Repo Selection
 
+Read-only source tools are available through `github-ai-review-tools` (or
+`python -m github_ai_review.tools_cli`). They register `read_source`,
+`search_repository` and `query_symbol` against pinned local Git snapshots, with
+native function-call schemas and bounded dispatch. Run the offline Scrapy
+retrieval evaluation with
+`PYTHONPATH=src python evals/tools/scrapy_v1/run_eval.py`.
+See [tool usage and boundaries](docs/REVIEW_TOOLS.md). This first version measures
+tool retrieval; it does not yet enable autonomous tool selection in `--review`
+or establish any model's defect-detection accuracy.
+
 See `docs/REPO_SELECTION.md` for public repository candidates suitable for user/month contribution analysis.
 
-See `docs/EVALUATION.md` for the metrics and golden-lite evaluation strategy.
+See [the evaluation guide](docs/EVALUATION.md) and
+[business scoring protocol](evals/business/README.md). Evaluation has four
+independent blocks: System, Tools, Trajectory and Business. Business measures
+reference finding coverage plus PR/file/chunk coverage; uncertainty does not
+exclude a finding, and confirmed repairs are not a scoring requirement.
+
+```sh
+python evals/run.py list
+python evals/run.py check all
+python evals/run.py evaluate tools --output-dir reports/tools/run-001
+```
+
+Implementation checks and golden validation do not establish model quality.
+Business E2E uses [real Scrapy 2024 time windows](evals/business/README.md).
+Development reference `findings-development-v2` is published: four new independent
+drafts (March, April, May and March–April) plus three explicitly authorized,
+unchanged June-cutoff windows (June, May–June and March–June). All window/finding
+content is preserved; no semantic merging or supplementation was performed.
+The old full reference, work directory and redundant packets are recoverably
+archived outside current eval. Planning needs no model calls; running/scoring
+binds the new reference digest.
+Only current chunking/no-tools execution is implemented; holdout, tool-enabled
+and other ablation arms are not enabled. System recovery reports and independent
+fixed-query tool fixtures remain separate and unchanged.
+
+```sh
+python evals/run.py evaluate business plan --window dev-mar \
+  --output-dir reports/business/kimi-k3-mar-plan-001
+python evals/run.py evaluate business run --window dev-mar \
+  --env-file .env.deepseek --reference evals/business/golden.findings.development.json \
+  --pr-workers 0 --chunk-workers 0 --llm-concurrency 0 --llm-requests-per-minute 40 \
+  --output-dir reports/business/kimi-k3-mar-run-001
+```
+
+Use separate new plan/run directories. Planning makes no provider calls; running
+requires the provider key and `CHECKPOINT_DATABASE_URL`. March currently plans
+257 baseline calls (242 chunks, 14 PRs, one window aggregation) at default
+chunking settings. There is no per-window total attempt limit. Persisted
+`attempt-count.json` records logical invocations, including retries and local
+replay checks, for diagnostics only; it never prevents another call. Actual HTTP
+calls (including polling) are recorded separately by provider transport. The
+former `--max-model-attempts` option has been removed. Per-task retry limits,
+provider admission and 429 backoff remain in effect. Costs remain unknown
+without configured prices. Repeat the identical run command with
+`--resume` to continue; use `judge-packet` in a fresh independent reviewer session
+and then `score` for quality metrics. A generated report alone is not a quality
+measurement. See the [complete workflow and scoring
+contract](evals/business/README.md#run-a-development-comparison).
+
+The business runner defaults to task-sized PR/chunk fan-out (`0`), with no
+additional HTTP in-flight ceiling. At 40 RPM, slow requests can overlap while
+new starts remain 1.5 seconds apart. Only provider quota and error backoff pace
+healthy ready work; no additional evaluator semaphore or total-call budget is
+imposed. Hardware capacity, source/database work and real graph dependencies
+still affect measured throughput; this is not a guaranteed completion time.
+Completed
+PR envelopes are persisted by the controller immediately; final aggregation
+uses frozen chronological order. These scheduling settings are bound to each
+run and cannot silently replace an existing serial trial's settings.

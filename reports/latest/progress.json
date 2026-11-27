@@ -1,0 +1,43 @@
+{
+  "status": "stopped_on_error",
+  "selected_windows": [
+    "dev-mar",
+    "dev-apr",
+    "dev-may",
+    "dev-jun",
+    "dev-mar-apr",
+    "dev-may-jun",
+    "dev-mar-jun"
+  ],
+  "windows": [
+    {
+      "window_id": "dev-mar",
+      "status": "complete",
+      "model_attempts": 258,
+      "wall_seconds": 1944.811,
+      "scoring": "awaiting_independent_adjudication"
+    },
+    {
+      "window_id": "dev-apr",
+      "status": "complete",
+      "model_attempts": 92,
+      "wall_seconds": 536.91,
+      "scoring": "awaiting_independent_adjudication"
+    },
+    {
+      "window_id": "dev-may",
+      "status": "complete",
+      "model_attempts": 447,
+      "wall_seconds": 6138.952,
+      "scoring": "awaiting_independent_adjudication"
+    },
+    {
+      "window_id": "dev-jun",
+      "status": "partial",
+      "model_attempts": 730,
+      "wall_seconds": 7873.64,
+      "scoring": "awaiting_independent_adjudication"
+    }
+  ],
+  "error_type": "NotADirectoryError"
+}

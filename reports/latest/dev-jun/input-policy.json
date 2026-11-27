@@ -1,0 +1,19 @@
+{
+  "policy": {
+    "version": "frozen-window-inputs-v1",
+    "diff_basis": "each_actual_first_parent_integration",
+    "pr_text": "immutable_git_subject_only",
+    "repository_context_snapshot": "window_cutoff",
+    "readme_max_chars": 4000,
+    "tree_max_entries": 80,
+    "no_tools_model_context": "integration patches plus bounded cutoff README and tree metadata",
+    "full_source_in_no_tools_prompt": false,
+    "source_access_if_enabled": "cutoff_safe_exported_bundle_only",
+    "labels_in_input": false
+  },
+  "warnings": [
+    "Tree context limited to 80 of 603 entries"
+  ],
+  "oracle_labels_supplied": false,
+  "tool_access": true
+}

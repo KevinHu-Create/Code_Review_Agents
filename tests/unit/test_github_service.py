@@ -49,7 +49,7 @@ def test_normalize_pull_request_file() -> None:
 
 def test_search_changes_marks_status_from_query() -> None:
     class FakeService(GitHubChangeService):
-        def _search_pull_requests(self, query: str, limit: int):  # type: ignore[no-untyped-def]
+        def _search_pull_requests(self, query_params, limit):  # type: ignore[no-untyped-def]
             return [
                 {
                     "number": 7,

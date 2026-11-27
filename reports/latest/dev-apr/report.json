@@ -1,0 +1,468 @@
+{
+  "window_id": "dev-apr",
+  "summary": "Ten integrations in this window (PRs #6296, #6298, #6310, the unnumbered docs commit reported as PR -4, #6317, #6316, #6221, #6322, #6325, #6326); #6296, #6317 and #6322 supplied no findings, which is not proof of safety. The material concerns are the two behavioral changes that land in default configurations — #6298's lenient robots.txt decode (native-str branch divergence, silent byte dropping, dead warning path) and #6221's LxmlLinkExtractor dedup (raw-URL key under the default, URL-only aggregation dedup collapsing distinct links) — plus the latent uncaught TypeError from a valueless max-age directive made invisible by a new type: ignore in #6325. #6325 and #6326 are framed as annotation-only but ship runtime-affecting asserts (S3/GCS hostname, Scheduler crawler, cache/export narrowing), a strict cache-metadata lookup, an eager scrapy.crawler import, and several unchecked casts/ignores; the remaining findings are docs, naming, test-coverage and typing-contract items. No in-window change addresses any of these, and no high-severity blocker was established from the supplied evidence.",
+  "findings": [
+    {
+      "finding_id": "W001",
+      "title": "robots.txt fix reaches only the default decode branch",
+      "concern": "decode_robotstxt applies errors=\"ignore\" only in the else branch (scrapy/robotstxt.py:24); the to_native_str_type=True branch still calls to_unicode with errors=\"strict\" (scrapy/utils/python.py:103), so the same non-UTF-8 robots.txt is parsed by Protego/Rerp but discarded as allow-all by PythonRobotParser (lines 60-61). Default and native-str backends therefore produce different crawl policies for exactly the input this change fixes.",
+      "source_event_ids": [
+        "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db"
+      ],
+      "child_finding_ids": [
+        "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W002",
+      "title": "Silent byte dropping makes robots.txt fallback warning unreachable",
+      "concern": "Because decode(\"utf-8\", errors=\"ignore\") cannot raise UnicodeDecodeError, the except block at scrapy/robotstxt.py:26-36 (warning '...treating it as an empty file' plus robotstxt_body=\"\") is unreachable on the default Protego/Rerp path. Invalid bytes are stripped with no log signal, and surviving text can become live directives (the new test turns b\"...\\n\\xFFDisallow: /\" into \"Disallow: /\") or narrow a rule (b\"Allow: /a\\xffb\" -> \"Allow: /a\").",
+      "source_event_ids": [
+        "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db"
+      ],
+      "child_finding_ids": [
+        "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W003",
+      "title": "Stale robots.txt comment/log text and missing release note",
+      "concern": "The comment and message at scrapy/robotstxt.py:27-33 still describe the removed 'disregard it. Switch to allow all state' / 'treating it as an empty file' semantics, which the default path no longer implements, and no release note records this user-visible robots.txt policy change.",
+      "source_event_ids": [
+        "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db"
+      ],
+      "child_finding_ids": [
+        "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W004",
+      "title": "No native-str or parser-level coverage for non-UTF-8 robots.txt",
+      "concern": "DecodeRobotsTxtTest covers non-UTF-8 input only through the default path: there is no to_native_str_type=True invalid-byte case and no parser-level assertion (e.g. ProtegoRobotParser allowed()/disallowed()). test_garbage_response (~line 106) now passes only because parsers ignore non-directive lines, so it no longer pins the removed fallback.",
+      "source_event_ids": [
+        "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db"
+      ],
+      "child_finding_ids": [
+        "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W005",
+      "title": "WrappedRequest.get_header ignores caller default for present-but-empty values",
+      "concern": "get_header guards on the resolved value (value is not None) rather than header presence; Headers.get/swallow IndexError returns None for a present-but-empty value list (scrapy/http/headers.py:84-88), so a request built with headers={\"X\": []} (or {\"X\": None}) gives has_header(\"X\") True while get_header(\"X\", \"dest\") returns None instead of the caller-supplied \"dest\". Previously this path raised TypeError, which surfaced the case; it is now silently masked.",
+      "source_event_ids": [
+        "commit-48c5a8c98f545e35708a580e724d0b8e1ada5e6e"
+      ],
+      "child_finding_ids": [
+        "commit-48c5a8c98f545e35708a580e724d0b8e1ada5e6e:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W006",
+      "title": "Trailing whitespace on new practices.rst continuation line",
+      "concern": "The new continuation line ends with '... and additional ' (trailing space before newline, head line 292 of docs/topics/practices.rst). RST collapses internal whitespace so rendering is harmless and no CI check catches it, but it adds git diff --check/diff-review noise.",
+      "source_event_ids": [
+        "commit-1d11ea3a54607b436f9a88f07911902a4882f0e8"
+      ],
+      "child_finding_ids": [
+        "commit-1d11ea3a54607b436f9a88f07911902a4882f0e8:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W007",
+      "title": "CPython expectation relaxed without version gating",
+      "concern": "The CPython branch of test_get_func_args now accepts either [] or [\"args\", \"kwargs\"] (tests/test_utils_python.py:242-246) while being gated only on platform.python_implementation() == \"CPython\", not on a version, even though the accompanying comment states the behavior is version-specific. A CPython signature change in either direction therefore passes unnoticed for the C-implemented callable class this case was added to guard.",
+      "source_event_ids": [
+        "commit-b1fe97dc6c8509d58b29c61cf7801eeee1b409a9"
+      ],
+      "child_finding_ids": [
+        "commit-b1fe97dc6c8509d58b29c61cf7801eeee1b409a9:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W008",
+      "title": "Default stripself=False path dropped for builtin callables",
+      "concern": "The same edit replaced the call with get_func_args(operator.itemgetter(2), stripself=True), removing the previous default stripself=False assertion, so the default-argument path for builtin callables is no longer exercised anywhere in this test even though get_func_args strips a leading 'self' only when requested (scrapy/utils/python.py:227-229).",
+      "source_event_ids": [
+        "commit-b1fe97dc6c8509d58b29c61cf7801eeee1b409a9"
+      ],
+      "child_finding_ids": [
+        "commit-b1fe97dc6c8509d58b29c61cf7801eeee1b409a9:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W009",
+      "title": "Default LxmlLinkExtractor dedup now keys the raw URL",
+      "concern": "canonicalized=not canonicalize (scrapy/linkextractors/lxmlhtml.py:157) selects operator.attrgetter(\"url\") as the parser link_key under the default canonicalize=False, so canonically-equivalent but textually different URLs (query order /b?a=1&b=2 vs /b?b=2&a=1, %7E vs ~) are no longer deduplicated in the single-document path or in aggregation with the default unique=True. This silently changes extraction/crawl results for existing default-configuration users, with no release note and no docs update.",
+      "source_event_ids": [
+        "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b"
+      ],
+      "child_finding_ids": [
+        "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W010",
+      "title": "Aggregation dedup by URL only collapses distinct links",
+      "concern": "unique_list(all_links, key=self.link_extractor.link_key) (lxmlhtml.py:252) dedups aggregated links by URL only, whereas the base used full Link equality (url+text+fragment+nofollow, scrapy/link.py:43-56). With unique=True and multiple restrict_xpaths/restrict_css regions, two anchors sharing a URL but differing in text or nofollow collapse to the first occurrence (the new test asserts this by dropping a2), silently discarding distinct extracted links.",
+      "source_event_ids": [
+        "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b"
+      ],
+      "child_finding_ids": [
+        "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W011",
+      "title": "Aggregation test leaves per-document and nofollow dedup unpinned",
+      "concern": "test_link_extractor_aggregation places duplicates only across two restrict_css selectors, so the per-document dedup path (canonicalize-equivalent duplicates inside a single selector, now governed by the flipped link_key) and same-URL links differing only in nofollow are not pinned by any test.",
+      "source_event_ids": [
+        "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b"
+      ],
+      "child_finding_ids": [
+        "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W012",
+      "title": "Inverted internal canonicalized flag is misleading",
+      "concern": "With canonicalized=not canonicalize, the parser receives canonicalized=False when canonicalize=True although _process_links has already canonicalized every link.url, and receives canonicalized=True under the default while URLs are raw. Correctness rests only on the flag selecting a raw-URL key plus canonicalize_url idempotence, and the name now documents the opposite of its effect.",
+      "source_event_ids": [
+        "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b"
+      ],
+      "child_finding_ids": [
+        "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W013",
+      "title": "Valueless max-age raises uncaught TypeError, hidden by type: ignore",
+      "concern": "The new # type: ignore[arg-type] on int(cc[b\"max-age\"]) (scrapy/extensions/httpcache.py) suppresses a real Optional mismatch: parse_cachecontrol stores None for a valueless directive, so a response with `Cache-Control: max-age` (no '=') makes cc[b'max-age'] None and int(None) raises TypeError, which except (KeyError, ValueError) does not catch. The error escapes _get_max_age/_compute_freshness_lifetime and aborts the request instead of computing freshness.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W014",
+      "title": "New hostname asserts in S3/GCS feed storages",
+      "concern": "The new assert u.hostname in S3FeedStorage.__init__ (~feedexport.py:219) and GCSFeedStorage.__init__ (~line 323) is the only new runtime behavior: a hostname-less FEEDS URI now aborts construction with a bare AssertionError instead of the descriptive ValueError(f\"Got a storage URI without a hostname: {uri}\") that sibling FTPFeedStorage raises for the identical condition in the same file. The check also disappears under python -O, leaving bucketname/bucket_name None for a later client error.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W015",
+      "title": "No test for hostname-less S3/GCS storage URI",
+      "concern": "No test exercises a hostname-less S3/GCS URI or the storage-URI validation (a search for 'without a hostname' finds no test hits), so the new AssertionError semantics in the touched constructors are unverified in CI.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W016",
+      "title": "FeedExporter._pending_deferreds is shared class state",
+      "concern": "_pending_deferreds: List[Deferred] = [] (feedexport.py:480) is a class attribute and __init__ never rebinds it, so all FeedExporter instances mutate one shared list. When two crawlers run in one process, one crawler's close_spider can await Deferreds created by another crawler's feed slots.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W017",
+      "title": "build_storage builder annotation hides feed_options requirement",
+      "concern": "build_storage unconditionally injects kwargs[\"feed_options\"] = feed_options before calling the builder, but its new Callable[..., _StorageT] annotation hides that keyword requirement. A custom FEED_STORAGES class that does not accept feed_options therefore raises TypeError there instead of the deprecation warning that _get_storage's docstring and docs/news.rst promise for legacy signatures.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W018",
+      "title": "FeedStorageProtocol not tied to IFeedStorage and omits factory hooks",
+      "concern": "FeedStorageProtocol restates IFeedStorage's __init__/open/store with no mechanical link between the two declarations, and it also omits the from_crawler/from_settings classmethods that _get_storage actually calls and that build_instance passes as Type[FeedStorageProtocol]. A signature change to either declaration is not caught in the other.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W019",
+      "title": "_load_components Any return defeats new storage/exporter annotations",
+      "concern": "_load_components is declared -> Dict[str, Any] and fills entries with load_object, so the new self.storages/exporters: Dict[str, Type[...]] annotations and build_storage's builder type are satisfied by Any without mypy verifying that configured FEED_STORAGES/FEED_EXPORTERS entries conform to those protocols, giving false confidence in the typing.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W020",
+      "title": "Runtime top-level import of scrapy.crawler in feedexport",
+      "concern": "from scrapy.crawler import Crawler (feedexport.py:41) is a runtime top-level import although every Crawler use in the file is an annotation and from __future__ import annotations is active. feedexport is imported on every crawl (FEED_EXPORT_ENABLED), so it now eagerly pulls in scrapy.crawler and its engine/downloader graph, coupling the extension to the engine import graph and creating a cycle if that graph ever imports feedexport (no cycle exists at this commit).",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W021",
+      "title": "Private _typeshed OpenBinaryMode used in annotation",
+      "concern": "OpenBinaryMode is imported from the typeshed-internal _typeshed (feedexport.py:56) and used only in the self.write_mode annotation. It is inert at runtime under the future import, but any tool that resolves annotations at runtime (typing.get_type_hints, Sphinx autodoc) cannot import it and would depend on the mypy-bundled typeshed version.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W022",
+      "title": "Unchecked cast of PostProcessingManager to IO[bytes]",
+      "concern": "start_exporting assigns cast(IO[bytes], PostProcessingManager(...)) to FeedSlot.file, but PostProcessingManager subclasses IOBase with only write/tell/close/writable. The annotation advertises a full IO[bytes] to consumers (_get_exporter, FeedStorageProtocol.store) and the cast disables checking exactly at the postprocessing boundary that get_file already has to isinstance-unwrap.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W023",
+      "title": "Truthiness asserts on Optional exporter/file narrowing",
+      "concern": "The narrowing guards assert self.exporter (start_exporting/finish_exporting) and assert slot_.file (get_file) are truthiness checks on Optional values: a third-party exporter subclass or custom storage file object with a falsy __bool__ would raise AssertionError even though the instance is valid. All three asserts also disappear under python -O.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W024",
+      "title": "_handle_store_success annotated as receiving a Failure",
+      "concern": "_handle_store_success is annotated as receiving a Failure but is registered with d.addCallback(...), so Twisted passes the return value of slot.storage.store() (Failure belongs on the errback _handle_store_error). The argument is currently unused, but the type is wrong in a PR whose purpose is accurate typing.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W025",
+      "title": "Storage constructed twice per feed by validation path",
+      "concern": "_storage_supported calls _get_storage(uri, feed_options) only to validate and discards the instance while _start_new_batch builds the storage again, so S3/GCS storages create their session/client and emit __init__-time warnings twice per feed. The newly explicit -> FeedStorageProtocol return type makes the discarded instance the visible contract of the touched method.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W026",
+      "title": "UriParamsCallableT Optional return contradicts release note",
+      "concern": "UriParamsCallableT encodes Optional[Dict[str, Any]] as the FEED_URI_PARAMS callable return, but docs/news.rst lists returning None as no longer supported while _get_uri_params still silently falls back (return new_params if new_params is not None else params), so the new alias asserts a contract the release notes deny.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W027",
+      "title": "Mixed required/optional crawler access in FeedExporter",
+      "concern": "_start_new_batch now reads self.crawler directly (feedexport.py:654) while _get_storage still uses getattr(self, \"crawler\", None) (line 751). __init__ always sets self.crawler, so the remaining guard is dead code and the class mixes required and optional-crawler access.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W028",
+      "title": "PostProcessingManager IO[bytes] vs plugin BinaryIO mismatch",
+      "concern": "PostProcessingManager.__init__ was widened to file: IO[bytes], but GzipPlugin/Bz2Plugin/LZMAPlugin constructors still declare BinaryIO, a narrower type than the storage-provided value they receive (FeedStorageProtocol.open -> IO[bytes]). The inconsistency is invisible because plugins are loaded as Any.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W029",
+      "title": "Present-but-empty Age header raises uncaught TypeError",
+      "concern": "The new # type: ignore[arg-type] on int(response.headers[b\"Age\"]) (scrapy/extensions/httpcache.py) hides an Optional mismatch: when a Response holds the Age key with an empty value list (headers[\"Age\"] = None), b\"Age\" in headers is True while indexing returns None, so int(None) raises TypeError, which the surrounding except ValueError does not catch.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:17"
+      ]
+    },
+    {
+      "finding_id": "W030",
+      "title": "Strict cache metadata lookup can raise KeyError on read",
+      "concern": "url = metadata[\"response_url\"] (httpcache.py:345) replaced the tolerant metadata.get(\"response_url\"), so cache metadata that omits response_url (only reachable from pre-existing/foreign cache files, since store_response always writes it) now raises KeyError out of FilesystemCacheStorage.retrieve_response instead of yielding url=None. HttpCacheMiddleware.process_request only special-cases IgnoreRequest, so the KeyError escapes the cache read path.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:18"
+      ]
+    },
+    {
+      "finding_id": "W031",
+      "title": "New asserts in cache control parsing and DBM spider init",
+      "concern": "_parse_cachecontrol adds assert cch is not None and DbmCacheStorage.open_spider adds assert spider.crawler.request_fingerprinter; both are removed under python -O. cch is None when a Request/Response stores Cache-Control with an empty value list, so the old AttributeError from parse_cachecontrol becomes an AssertionError raised inside the cache policy (absent headers are unaffected because the b\"\" default normalizes to [b\"\"]).",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:19"
+      ]
+    },
+    {
+      "finding_id": "W032",
+      "title": "Unannotated future import with TYPE_CHECKING-only Concatenate",
+      "concern": "httpcache.py lacks from __future__ import annotations (unlike most of scrapy/) yet references the TYPE_CHECKING-only Concatenate in self._open: Callable[Concatenate[Union[str, os.PathLike], str, ...], IO] (line 318). That line is safe only because attribute annotations inside a function body are not evaluated, so moving it to class/module scope would raise NameError and break FilesystemCacheStorage construction.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:20"
+      ]
+    },
+    {
+      "finding_id": "W033",
+      "title": "rfc1123_to_epoch None sentinel indistinguishable from epoch 0",
+      "concern": "The new -> Optional[int] return makes rfc1123_to_epoch's None sentinel explicit, but its callers test truthiness (date = rfc1123_to_epoch(response.headers.get(b\"Date\")) or now; return max(0, expires - date) if expires else 0; if lastmodified and lastmodified <= date), so a valid epoch-0 Date/Expires/Last-Modified is indistinguishable from a parse failure at every call site.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:21"
+      ]
+    },
+    {
+      "finding_id": "W034",
+      "title": "DbmCacheStorage db handle typed Any, disabling checks",
+      "concern": "self.db: Any = None  # the real type is private (httpcache.py:254) disables checking for the DBM handle used by close_spider, store_response and _read_data, including use before open_spider, which weakens the purpose of this typing pass for DbmCacheStorage.",
+      "source_event_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+      ],
+      "child_finding_ids": [
+        "commit-57acad3c38602f4399c307c2c002f9eddde97cbc:pr:22"
+      ]
+    },
+    {
+      "finding_id": "W035",
+      "title": "Engine awaits scheduler.open only when truthy",
+      "concern": "ExecutionEngine.open_spider uses if d := scheduler.open(spider): yield d while Scheduler.open is declared Optional[Deferred]; a custom SCHEDULER_CLASS whose open() returns a falsy-but-awaitable object (defines __bool__/__len__) is silently not awaited, so scraper.open_spider, stats and the spider_opened signal run before scheduler initialization completes. Plain None or Deferred results are unaffected.",
+      "source_event_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+      ],
+      "child_finding_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W036",
+      "title": "New assert self.crawler in Scheduler._mq/_dq",
+      "concern": "The new message-less assert self.crawler in _mq (reached unconditionally from open()) and in _dq converts the still-documented Scheduler(crawler=None) construction path into a bare AssertionError at open(). Under python -O the assert is stripped and None is forwarded to build_from_crawler exactly as in the base revision, so optimized and normal runs diverge.",
+      "source_event_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+      ],
+      "child_finding_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W037",
+      "title": "build_from_crawler typed Crawler but called with CrawlerProcess",
+      "concern": "build_from_crawler is annotated crawler: Crawler, but the implementation only needs crawler.settings for the from_settings branch, and scrapy itself passes a CrawlerProcess at scrapy/crawler.py:449 with # type: ignore[arg-type] plus a comment. The suppression permanently hides the mismatch and third-party callers passing settings-bearing objects now need their own cast/ignore.",
+      "source_event_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+      ],
+      "child_finding_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W038",
+      "title": "Custom DNS_RESOLVER settings-only premise unverified",
+      "concern": "The added comment claims CrawlerProcess-built resolvers work because built-in resolvers only use crawler.settings, but DNS_RESOLVER is user-configurable: a third-party resolver whose from_crawler touches Crawler-only attributes (crawler.signals/stats/spider) raises AttributeError during CrawlerProcess.start(). No test exercises a custom DNS_RESOLVER through CrawlerProcess, so the settings-only premise is unverified.",
+      "source_event_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+      ],
+      "child_finding_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W039",
+      "title": "build_from_* return type asserted via unchecked cast",
+      "concern": "-> T on build_from_crawler/build_from_settings is asserted rather than checked: the hook calls carry # type: ignore[attr-defined] and the result goes through an unconditional cast(T, instance), so a class whose from_crawler/from_settings (or the from_settings fallback) returns a non-T object still type-checks at consumers such as scrapy/middleware.py:70 and scrapy/addons.py:35.",
+      "source_event_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+      ],
+      "child_finding_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W040",
+      "title": "Public module-level TypeVar T added to scrapy/utils/misc.py",
+      "concern": "A public module-level T = TypeVar(\"T\") is added to scrapy/utils/misc.py, a module without __all__, creating a star-import/name-collision surface across the framework, while peer modules use private or descriptive names (_T, SchedulerTV, RequestTypeVar).",
+      "source_event_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+      ],
+      "child_finding_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W041",
+      "title": "get_type_hints NameError risk for new string annotations",
+      "concern": "With the new from __future__ import annotations, the previously unannotated helpers build_from_crawler/build_from_settings/warn_on_generator_with_return_value now hold string annotations that reference Crawler/Spider/BaseSettings imported only under if TYPE_CHECKING; external consumers calling typing.get_type_hints() on them get NameError unless they supply localns (no in-repo introspection use was found).",
+      "source_event_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+      ],
+      "child_finding_ids": [
+        "commit-d7da298e0637d105dcec379f6cbb3196e752ae72:pr:7"
+      ]
+    }
+  ],
+  "limitations": [
+    "PRs #6296, #6317 and #6322 report no findings and supply no child findings; a no-finding report is not proof of safety, and no child finding IDs exist to retain or refute for them.",
+    "PR #6317's report notes a pre-existing missing trailing newline in .git-blame-ignore-revs (untouched by the PR, unenforced by repo hooks) but supplies no child finding; this concern is recorded as a coverage gap rather than endorsed or given fabricated lineage.",
+    "PR #6221's docs staleness (docs/topics/link-extractors.rst still describing canonicalize_url as being for duplicate checking) appears only in the report recommendation with no separate child finding.",
+    "Review coverage for PR #6325: several child reviews self-reported a 10-round retrieval-budget stop (import graph, mypy config in setup.cfg, third-party stub resolution, out-of-repo annotation consumers); those unresolved premises are retained as stated conditions, not verified facts.",
+    "PR #6316: which CPython versions return [] versus [\"args\", \"kwargs\"] for get_func_args(operator.itemgetter(2)) is an external-interpreter assumption that cannot be verified from this pinned snapshot.",
+    "PR #6298: parser-level (Protego/Rerp/PythonRobotParser) behavior was not verified end-to-end in the reviewed material because backend tests depend on optional third-party packages.",
+    "PRs #6325 and #6326 add or change no tests; their behavior-affecting lines (hostname asserts, strict cache metadata lookup, valueless max-age/Age paths, falsy-awaitable scheduler.open, shared _pending_deferreds) and typing changes are exercised only by the tox typing job, not at runtime in the supplied evidence.",
+    "The docs commit reported as PR number -4 carries pr:null in the supplied metadata, so its true PR identity is not available; it is counted as one unique integration.",
+    "Per the frozen-window instruction no post-cutoff repairs were investigated; all concerns are stated as of cutoff commit d7da298e0637d105dcec379f6cbb3196e752ae72 and no in-window change resolves them."
+  ]
+}

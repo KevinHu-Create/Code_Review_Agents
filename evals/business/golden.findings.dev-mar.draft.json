@@ -1,0 +1,2330 @@
+{
+  "schema_version": "finding-reference-1",
+  "dataset_id": "scrapy-windows-2024-v1",
+  "split": "development",
+  "status": "draft",
+  "release_version": "findings-dev-mar-draft-1",
+  "release_sha256": "",
+  "corpus_sha256": "6f5205c01e2f8c515eedcb6df0239519877e77a7a5aba4f914d8cd1694d57c64",
+  "provenance": {
+    "model_generated_reference_annotation": true,
+    "annotator": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed.",
+    "requested_model": "gpt-6-astra",
+    "independently_known_serving_identity": "GPT-6-based Codex agent; exact serving model identifier not exposed",
+    "session_identifier": "01a10da6-cf4f-7d92-9b96-33c61d61aa71",
+    "session_continuity": "The same active review continued through automatic context compaction using only its own in-progress notes. Compaction was not treated as a new independent session.",
+    "review_completed_at": "2026-10-05T20:29:03.466905+00:00",
+    "packet_contract": "single-window-source-cutoff-1",
+    "input_sha256": "f10bb88c36ff0130437b3cea3ed5725a6c3eed7665e986cf0a84496164338159",
+    "prompt_sha256": "c343fa54cc98fc456fe001aca20ac340a24d0735b5b7d31ce71e5c40972a215d",
+    "source_bundle_sha256": "76b63fd69ca781700edaa1b5c043b51f4da77a4b87b26eb9b95b43f95a9b34c4",
+    "corpus_sha256_convention": "Copied unchanged from the packet; not recomputed from this one-window fragment",
+    "baseline_commit": "ee51958e19a535605eae86da852f119b0c944c91",
+    "cutoff_commit": "02b97f98e74a994ad3e4d74e7ed55207e508a576",
+    "exclusive_information_cutoff": "2024-04-01T00:00:00Z",
+    "observation_time_convention": "Observation at values identify the integration source context, not the current review date. The corresponding actual source versions were consulted; all observations precede the exclusive cutoff.",
+    "isolation": {
+      "source_access": "A new local repository cloned only from this packet’s source.bundle, on window-cutoff. Source reads used explicit integration/parent revisions; no fetch or pull.",
+      "review_work_directory": "/Users/kevinhu/Documents/ChatGPT/Code-Review Agent/scrapy-dev-mar-annotation-20261005",
+      "new_repository_directory": "/Users/kevinhu/Documents/ChatGPT/Code-Review Agent/scrapy-dev-mar-annotation-20261005/review-source",
+      "sibling_packets_read": false,
+      "other_checkouts_read": false,
+      "prior_golden_or_review_answers_read": false,
+      "contestant_outputs_or_scores_read": false,
+      "saved_conversation_memories_read": false,
+      "live_upstream_sources_read": false,
+      "future_source_exposure": false,
+      "previous_annotation_conversation_reused": false,
+      "production_code_modified": false,
+      "contestant_executed": false,
+      "extra_paid_model_apis_called": false
+    },
+    "reviewed_integration_count": 14,
+    "reviewed_changed_path_occurrences": 71,
+    "reviewed_unique_changed_path_count": 63,
+    "reviewed_integration_ids": [
+      "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+      "commit-aa1bf6907964f0281264052cabc28197c5d28107",
+      "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8",
+      "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+      "commit-861646fbb36c8491a83e46cb749089210e0733a8",
+      "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+      "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+      "commit-6e84648c0717642b069249225857019a87de54b9",
+      "commit-642af407049a5ce8e76b7999c68333670c8c8622",
+      "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876",
+      "commit-95a70d3fa0814b30aaaa59114e09ef87ad89bed7",
+      "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5",
+      "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117",
+      "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576"
+    ],
+    "reviewed_changed_paths": [
+      ".bandit.yml",
+      "conftest.py",
+      "docs/topics/autothrottle.rst",
+      "docs/topics/settings.rst",
+      "docs/topics/telnetconsole.rst",
+      "scrapy/commands/__init__.py",
+      "scrapy/commands/bench.py",
+      "scrapy/commands/check.py",
+      "scrapy/commands/crawl.py",
+      "scrapy/commands/edit.py",
+      "scrapy/commands/fetch.py",
+      "scrapy/commands/genspider.py",
+      "scrapy/commands/list.py",
+      "scrapy/commands/parse.py",
+      "scrapy/commands/runspider.py",
+      "scrapy/commands/settings.py",
+      "scrapy/commands/shell.py",
+      "scrapy/commands/startproject.py",
+      "scrapy/commands/version.py",
+      "scrapy/commands/view.py",
+      "scrapy/core/downloader/__init__.py",
+      "scrapy/downloadermiddlewares/httpcompression.py",
+      "scrapy/exporters.py",
+      "scrapy/extensions/closespider.py",
+      "scrapy/extensions/corestats.py",
+      "scrapy/extensions/debug.py",
+      "scrapy/extensions/feedexport.py",
+      "scrapy/extensions/logstats.py",
+      "scrapy/extensions/memdebug.py",
+      "scrapy/extensions/memusage.py",
+      "scrapy/extensions/periodic_log.py",
+      "scrapy/extensions/postprocessing.py",
+      "scrapy/extensions/spiderstate.py",
+      "scrapy/extensions/statsmailer.py",
+      "scrapy/extensions/telnet.py",
+      "scrapy/extensions/throttle.py",
+      "scrapy/http/request/form.py",
+      "scrapy/linkextractors/lxmlhtml.py",
+      "scrapy/mail.py",
+      "scrapy/pipelines/files.py",
+      "scrapy/pipelines/images.py",
+      "scrapy/selector/unified.py",
+      "scrapy/shell.py",
+      "scrapy/utils/_compression.py",
+      "scrapy/utils/console.py",
+      "scrapy/utils/engine.py",
+      "scrapy/utils/iterators.py",
+      "scrapy/utils/misc.py",
+      "scrapy/utils/reactor.py",
+      "scrapy/utils/request.py",
+      "scrapy/utils/response.py",
+      "scrapy/utils/sitemap.py",
+      "scrapy/utils/versions.py",
+      "sep/sep-018.rst",
+      "tests/requirements.txt",
+      "tests/test_command_check.py",
+      "tests/test_commands.py",
+      "tests/test_core_downloader.py",
+      "tests/test_downloadermiddleware_httpcompression.py",
+      "tests/test_downloaderslotssettings.py",
+      "tests/test_extension_throttle.py",
+      "tests/test_utils_python.py",
+      "tox.ini"
+    ],
+    "integration_scope": [
+      {
+        "event_id": "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+        "commit": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+        "integrated_at": "2024-03-01T10:07:38Z",
+        "pr": {
+          "number": 6261,
+          "url": "https://github.com/scrapy/scrapy/pull/6261",
+          "author": {
+            "login": "ygalvao",
+            "github_id": 7947014,
+            "identity_status": "known"
+          },
+          "created_at": "2024-02-29T16:43:37Z",
+          "merged_at": "2024-03-01T10:07:38Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "scrapy/utils/_compression.py",
+          "tox.ini"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            66
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-aa1bf6907964f0281264052cabc28197c5d28107",
+        "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+        "integrated_at": "2024-03-01T11:48:00Z",
+        "pr": {
+          "number": 6264,
+          "url": "https://github.com/scrapy/scrapy/pull/6264",
+          "author": {
+            "login": "Gallaecio",
+            "github_id": 705211,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-01T11:02:43Z",
+          "merged_at": "2024-03-01T11:48:00Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          ".bandit.yml",
+          "scrapy/pipelines/files.py",
+          "scrapy/pipelines/images.py",
+          "scrapy/utils/misc.py",
+          "scrapy/utils/request.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            165
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "integrated_at": "2024-03-01T15:02:03Z",
+        "pr": {
+          "number": 6265,
+          "url": "https://github.com/scrapy/scrapy/pull/6265",
+          "author": {
+            "login": "Gallaecio",
+            "github_id": 705211,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-01T12:51:06Z",
+          "merged_at": "2024-03-01T15:02:03Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          ".bandit.yml",
+          "scrapy/http/request/form.py",
+          "scrapy/linkextractors/lxmlhtml.py",
+          "scrapy/selector/unified.py",
+          "scrapy/utils/_compression.py",
+          "scrapy/utils/iterators.py",
+          "scrapy/utils/sitemap.py",
+          "scrapy/utils/versions.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            165
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "integrated_at": "2024-03-06T12:21:08Z",
+        "pr": {
+          "number": 6268,
+          "url": "https://github.com/scrapy/scrapy/pull/6268",
+          "author": {
+            "login": "wRAR",
+            "github_id": 241039,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-05T19:54:28Z",
+          "merged_at": "2024-03-06T12:21:08Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "scrapy/commands/__init__.py",
+          "scrapy/commands/bench.py",
+          "scrapy/commands/check.py",
+          "scrapy/commands/crawl.py",
+          "scrapy/commands/edit.py",
+          "scrapy/commands/fetch.py",
+          "scrapy/commands/genspider.py",
+          "scrapy/commands/list.py",
+          "scrapy/commands/parse.py",
+          "scrapy/commands/runspider.py",
+          "scrapy/commands/settings.py",
+          "scrapy/commands/shell.py",
+          "scrapy/commands/startproject.py",
+          "scrapy/commands/version.py",
+          "scrapy/commands/view.py",
+          "scrapy/shell.py",
+          "scrapy/utils/console.py",
+          "scrapy/utils/response.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            1527
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-861646fbb36c8491a83e46cb749089210e0733a8",
+        "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+        "integrated_at": "2024-03-06T14:04:42Z",
+        "pr": {
+          "number": 6269,
+          "url": "https://github.com/scrapy/scrapy/pull/6269",
+          "author": {
+            "login": "Laerte",
+            "github_id": 5853172,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-06T01:20:27Z",
+          "merged_at": "2024-03-06T14:04:42Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "scrapy/downloadermiddlewares/httpcompression.py",
+          "scrapy/utils/_compression.py",
+          "tests/requirements.txt",
+          "tests/test_downloadermiddleware_httpcompression.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            147
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+        "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+        "integrated_at": "2024-03-08T05:57:03Z",
+        "pr": {
+          "number": 6275,
+          "url": "https://github.com/scrapy/scrapy/pull/6275",
+          "author": {
+            "login": "wRAR",
+            "github_id": 241039,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-07T18:05:27Z",
+          "merged_at": "2024-03-08T05:57:03Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "scrapy/exporters.py",
+          "scrapy/extensions/feedexport.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            414
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "integrated_at": "2024-03-08T05:59:56Z",
+        "pr": {
+          "number": 6276,
+          "url": "https://github.com/scrapy/scrapy/pull/6276",
+          "author": {
+            "login": "wRAR",
+            "github_id": 241039,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-07T18:47:33Z",
+          "merged_at": "2024-03-08T05:59:56Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "scrapy/extensions/closespider.py",
+          "scrapy/extensions/corestats.py",
+          "scrapy/extensions/debug.py",
+          "scrapy/extensions/logstats.py",
+          "scrapy/extensions/memdebug.py",
+          "scrapy/extensions/memusage.py",
+          "scrapy/mail.py",
+          "scrapy/utils/engine.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            651
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-6e84648c0717642b069249225857019a87de54b9",
+        "commit": "6e84648c0717642b069249225857019a87de54b9",
+        "integrated_at": "2024-03-11T09:03:07Z",
+        "pr": {
+          "number": 6285,
+          "url": "https://github.com/scrapy/scrapy/pull/6285",
+          "author": {
+            "login": "pengqiseven",
+            "github_id": 134899215,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-09T13:40:33Z",
+          "merged_at": "2024-03-11T09:03:07Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "sep/sep-018.rst",
+          "tests/test_utils_python.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            26
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-642af407049a5ce8e76b7999c68333670c8c8622",
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "integrated_at": "2024-03-11T09:09:09Z",
+        "pr": {
+          "number": 6279,
+          "url": "https://github.com/scrapy/scrapy/pull/6279",
+          "author": {
+            "login": "wRAR",
+            "github_id": 241039,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-08T18:15:57Z",
+          "merged_at": "2024-03-11T09:09:09Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "docs/topics/telnetconsole.rst",
+          "scrapy/extensions/periodic_log.py",
+          "scrapy/extensions/postprocessing.py",
+          "scrapy/extensions/spiderstate.py",
+          "scrapy/extensions/statsmailer.py",
+          "scrapy/extensions/telnet.py",
+          "scrapy/extensions/throttle.py",
+          "scrapy/mail.py",
+          "scrapy/utils/reactor.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            624
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "integrated_at": "2024-03-12T08:44:29Z",
+        "pr": {
+          "number": 6246,
+          "url": "https://github.com/scrapy/scrapy/pull/6246",
+          "author": {
+            "login": "Gallaecio",
+            "github_id": 705211,
+            "identity_status": "known"
+          },
+          "created_at": "2024-02-26T14:34:24Z",
+          "merged_at": "2024-03-12T08:44:29Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "docs/topics/autothrottle.rst",
+          "docs/topics/settings.rst",
+          "scrapy/core/downloader/__init__.py",
+          "scrapy/extensions/throttle.py",
+          "tests/test_core_downloader.py",
+          "tests/test_downloaderslotssettings.py",
+          "tests/test_extension_throttle.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            237
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-95a70d3fa0814b30aaaa59114e09ef87ad89bed7",
+        "commit": "95a70d3fa0814b30aaaa59114e09ef87ad89bed7",
+        "integrated_at": "2024-03-12T09:17:10Z",
+        "pr": {
+          "number": 6290,
+          "url": "https://github.com/scrapy/scrapy/pull/6290",
+          "author": {
+            "login": "Gallaecio",
+            "github_id": 705211,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-11T22:27:33Z",
+          "merged_at": "2024-03-12T09:17:10Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "tests/test_commands.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            20
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5",
+        "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+        "integrated_at": "2024-03-13T06:22:48Z",
+        "pr": {
+          "number": 6272,
+          "url": "https://github.com/scrapy/scrapy/pull/6272",
+          "author": {
+            "login": "lucas-belo",
+            "github_id": 144740771,
+            "identity_status": "known"
+          },
+          "created_at": "2024-03-06T14:06:42Z",
+          "merged_at": "2024-03-13T06:22:48Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "conftest.py",
+          "tests/requirements.txt",
+          "tox.ini"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            125
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117",
+        "commit": "7255dfd41fd2568b76d561825984f5cbb4d4b117",
+        "integrated_at": "2024-03-14T10:28:19Z",
+        "pr": {
+          "number": 6231,
+          "url": "https://github.com/scrapy/scrapy/pull/6231",
+          "author": {
+            "login": "elramen",
+            "github_id": 158566966,
+            "identity_status": "known"
+          },
+          "created_at": "2024-02-20T19:34:31Z",
+          "merged_at": "2024-03-14T10:28:19Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "tests/test_command_check.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            67
+          ]
+        ]
+      },
+      {
+        "event_id": "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576",
+        "commit": "02b97f98e74a994ad3e4d74e7ed55207e508a576",
+        "integrated_at": "2024-03-14T13:20:14Z",
+        "pr": {
+          "number": 6242,
+          "url": "https://github.com/scrapy/scrapy/pull/6242",
+          "author": {
+            "login": "cankupeli",
+            "github_id": 74938876,
+            "identity_status": "known"
+          },
+          "created_at": "2024-02-21T22:54:24Z",
+          "merged_at": "2024-03-14T13:20:14Z",
+          "mapping_basis": "unique_git_merge_or_squash_message_plus_github_merge_time"
+        },
+        "changed_paths": [
+          "tests/test_command_check.py"
+        ],
+        "patch_lines_inspected": [
+          [
+            1,
+            71
+          ]
+        ]
+      }
+    ],
+    "source_scope": [
+      {
+        "commit": "02b97f98e74a994ad3e4d74e7ed55207e508a576",
+        "path": "tests/test_command_check.py",
+        "ranges_consulted": [
+          [
+            1,
+            200
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/core/engine.py",
+        "ranges_consulted": [
+          [
+            1,
+            125
+          ],
+          [
+            395,
+            466
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/core/scraper.py",
+        "ranges_consulted": [
+          [
+            1,
+            90
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/crawler.py",
+        "ranges_consulted": [
+          [
+            56,
+            186
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/extensions/closespider.py",
+        "ranges_consulted": [
+          [
+            1,
+            128
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/extensions/corestats.py",
+        "ranges_consulted": [
+          [
+            1,
+            59
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/extensions/debug.py",
+        "ranges_consulted": [
+          [
+            1,
+            77
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/extensions/logstats.py",
+        "ranges_consulted": [
+          [
+            1,
+            94
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/extensions/memdebug.py",
+        "ranges_consulted": [
+          [
+            1,
+            46
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/extensions/memusage.py",
+        "ranges_consulted": [
+          [
+            1,
+            157
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/mail.py",
+        "ranges_consulted": [
+          [
+            1,
+            217
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/statscollectors.py",
+        "ranges_consulted": [
+          [
+            1,
+            99
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/utils/defer.py",
+        "ranges_consulted": [
+          [
+            1,
+            75
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/utils/engine.py",
+        "ranges_consulted": [
+          [
+            1,
+            52
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "scrapy/utils/log.py",
+        "ranges_consulted": [
+          [
+            180,
+            230
+          ]
+        ]
+      },
+      {
+        "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+        "path": "tests/test_stats.py",
+        "ranges_consulted": [
+          [
+            1,
+            96
+          ]
+        ]
+      },
+      {
+        "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+        "path": ".github/workflows/tests-ubuntu.yml",
+        "ranges_consulted": [
+          [
+            1,
+            82
+          ]
+        ]
+      },
+      {
+        "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+        "path": "conftest.py",
+        "ranges_consulted": [
+          [
+            1,
+            98
+          ]
+        ]
+      },
+      {
+        "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+        "path": "tests/test_commands.py",
+        "ranges_consulted": [
+          [
+            760,
+            834
+          ]
+        ]
+      },
+      {
+        "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+        "path": "tests/test_crawler.py",
+        "ranges_consulted": [
+          [
+            820,
+            883
+          ]
+        ]
+      },
+      {
+        "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+        "path": "tests/upper-constraints.txt",
+        "ranges_consulted": [
+          [
+            1,
+            17
+          ]
+        ]
+      },
+      {
+        "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+        "path": "tox.ini",
+        "ranges_consulted": [
+          [
+            1,
+            246
+          ]
+        ]
+      },
+      {
+        "commit": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+        "path": "scrapy/utils/_compression.py",
+        "ranges_consulted": [
+          [
+            1,
+            124
+          ]
+        ]
+      },
+      {
+        "commit": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+        "path": "tox.ini",
+        "ranges_consulted": [
+          [
+            1,
+            222
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "docs/topics/settings.rst",
+        "ranges_consulted": [
+          [
+            1590,
+            1745
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "docs/topics/telnetconsole.rst",
+        "ranges_consulted": [
+          [
+            153,
+            185
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/core/downloader/__init__.py",
+        "ranges_consulted": [
+          [
+            113,
+            158
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/core/downloader/handlers/http11.py",
+        "ranges_consulted": [
+          [
+            390,
+            407
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/extensions/periodic_log.py",
+        "ranges_consulted": [
+          [
+            1,
+            159
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/extensions/postprocessing.py",
+        "ranges_consulted": [
+          [
+            1,
+            167
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/extensions/spiderstate.py",
+        "ranges_consulted": [
+          [
+            1,
+            50
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/extensions/statsmailer.py",
+        "ranges_consulted": [
+          [
+            1,
+            47
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/extensions/telnet.py",
+        "ranges_consulted": [
+          [
+            1,
+            124
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/extensions/throttle.py",
+        "ranges_consulted": [
+          [
+            1,
+            123
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/mail.py",
+        "ranges_consulted": [
+          [
+            1,
+            219
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/settings/__init__.py",
+        "ranges_consulted": [
+          [
+            125,
+            258
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "scrapy/utils/reactor.py",
+        "ranges_consulted": [
+          [
+            1,
+            188
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "tests/test_downloaderslotssettings.py",
+        "ranges_consulted": [
+          [
+            15,
+            51
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "tests/test_extension_periodic_log.py",
+        "ranges_consulted": [
+          [
+            1,
+            195
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "tests/test_extension_telnet.py",
+        "ranges_consulted": [
+          [
+            1,
+            52
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "tests/test_logstats.py",
+        "ranges_consulted": [
+          [
+            1,
+            62
+          ]
+        ]
+      },
+      {
+        "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+        "path": "tests/test_spiderstate.py",
+        "ranges_consulted": [
+          [
+            1,
+            45
+          ]
+        ]
+      },
+      {
+        "commit": "6e84648c0717642b069249225857019a87de54b9",
+        "path": "sep/sep-018.rst",
+        "ranges_consulted": [
+          [
+            1,
+            660
+          ]
+        ]
+      },
+      {
+        "commit": "6e84648c0717642b069249225857019a87de54b9",
+        "path": "tests/test_utils_python.py",
+        "ranges_consulted": [
+          [
+            139,
+            200
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/cmdline.py",
+        "ranges_consulted": [
+          [
+            100,
+            189
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/__init__.py",
+        "ranges_consulted": [
+          [
+            1,
+            220
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/bench.py",
+        "ranges_consulted": [
+          [
+            1,
+            65
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/check.py",
+        "ranges_consulted": [
+          [
+            1,
+            112
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/crawl.py",
+        "ranges_consulted": [
+          [
+            1,
+            43
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/edit.py",
+        "ranges_consulted": [
+          [
+            1,
+            44
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/fetch.py",
+        "ranges_consulted": [
+          [
+            1,
+            88
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/genspider.py",
+        "ranges_consulted": [
+          [
+            1,
+            211
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/list.py",
+        "ranges_consulted": [
+          [
+            1,
+            17
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/parse.py",
+        "ranges_consulted": [
+          [
+            1,
+            412
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/runspider.py",
+        "ranges_consulted": [
+          [
+            1,
+            60
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/settings.py",
+        "ranges_consulted": [
+          [
+            1,
+            65
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/shell.py",
+        "ranges_consulted": [
+          [
+            1,
+            98
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/startproject.py",
+        "ranges_consulted": [
+          [
+            1,
+            142
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/version.py",
+        "ranges_consulted": [
+          [
+            1,
+            35
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/commands/view.py",
+        "ranges_consulted": [
+          [
+            1,
+            28
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/shell.py",
+        "ranges_consulted": [
+          [
+            1,
+            237
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/utils/console.py",
+        "ranges_consulted": [
+          [
+            1,
+            132
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "scrapy/utils/response.py",
+        "ranges_consulted": [
+          [
+            1,
+            110
+          ]
+        ]
+      },
+      {
+        "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+        "path": "tests/test_commands.py",
+        "ranges_consulted": [
+          [
+            1000,
+            1028
+          ]
+        ]
+      },
+      {
+        "commit": "7255dfd41fd2568b76d561825984f5cbb4d4b117",
+        "path": "scrapy/commands/check.py",
+        "ranges_consulted": [
+          [
+            1,
+            112
+          ]
+        ]
+      },
+      {
+        "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+        "path": "scrapy/downloadermiddlewares/httpcompression.py",
+        "ranges_consulted": [
+          [
+            1,
+            183
+          ]
+        ]
+      },
+      {
+        "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+        "path": "scrapy/utils/_compression.py",
+        "ranges_consulted": [
+          [
+            1,
+            126
+          ]
+        ]
+      },
+      {
+        "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+        "path": "tests/requirements.txt",
+        "ranges_consulted": [
+          [
+            1,
+            17
+          ]
+        ]
+      },
+      {
+        "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+        "path": "tests/test_downloadermiddleware_httpcompression.py",
+        "ranges_consulted": [
+          [
+            1,
+            728
+          ]
+        ]
+      },
+      {
+        "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+        "path": "docs/topics/exporters.rst",
+        "ranges_consulted": [
+          [
+            46,
+            75
+          ],
+          [
+            307,
+            337
+          ]
+        ]
+      },
+      {
+        "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+        "path": "scrapy/exporters.py",
+        "ranges_consulted": [
+          [
+            1,
+            372
+          ]
+        ]
+      },
+      {
+        "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+        "path": "scrapy/extensions/feedexport.py",
+        "ranges_consulted": [
+          [
+            1,
+            185
+          ],
+          [
+            310,
+            447
+          ],
+          [
+            610,
+            657
+          ]
+        ]
+      },
+      {
+        "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+        "path": "tests/test_exporters.py",
+        "ranges_consulted": [
+          [
+            40,
+            142
+          ],
+          [
+            295,
+            442
+          ]
+        ]
+      },
+      {
+        "commit": "95a70d3fa0814b30aaaa59114e09ef87ad89bed7",
+        "path": "tests/test_commands.py",
+        "ranges_consulted": [
+          [
+            1,
+            120
+          ],
+          [
+            845,
+            1028
+          ]
+        ]
+      },
+      {
+        "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+        "path": "scrapy/dupefilters.py",
+        "ranges_consulted": [
+          [
+            15,
+            117
+          ]
+        ]
+      },
+      {
+        "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+        "path": "scrapy/pipelines/files.py",
+        "ranges_consulted": [
+          [
+            1,
+            112
+          ],
+          [
+            274,
+            345
+          ],
+          [
+            395,
+            570
+          ]
+        ]
+      },
+      {
+        "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+        "path": "scrapy/pipelines/images.py",
+        "ranges_consulted": [
+          [
+            105,
+            235
+          ]
+        ]
+      },
+      {
+        "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+        "path": "scrapy/utils/misc.py",
+        "ranges_consulted": [
+          [
+            1,
+            148
+          ]
+        ]
+      },
+      {
+        "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+        "path": "scrapy/utils/request.py",
+        "ranges_consulted": [
+          [
+            1,
+            247
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": ".bandit.yml",
+        "ranges_consulted": [
+          [
+            1,
+            7
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/http/request/form.py",
+        "ranges_consulted": [
+          [
+            1,
+            265
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/http/response/text.py",
+        "ranges_consulted": [
+          [
+            1,
+            190
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/linkextractors/lxmlhtml.py",
+        "ranges_consulted": [
+          [
+            1,
+            253
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/selector/unified.py",
+        "ranges_consulted": [
+          [
+            1,
+            99
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/spiders/feed.py",
+        "ranges_consulted": [
+          [
+            1,
+            94
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/utils/iterators.py",
+        "ranges_consulted": [
+          [
+            1,
+            259
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/utils/response.py",
+        "ranges_consulted": [
+          [
+            1,
+            98
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/utils/sitemap.py",
+        "ranges_consulted": [
+          [
+            1,
+            52
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "scrapy/utils/versions.py",
+        "ranges_consulted": [
+          [
+            1,
+            32
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "setup.py",
+        "ranges_consulted": [
+          [
+            1,
+            72
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "tests/requirements.txt",
+        "ranges_consulted": [
+          [
+            1,
+            18
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "tests/test_http_request.py",
+        "ranges_consulted": [
+          [
+            674,
+            735
+          ],
+          [
+            1380,
+            1492
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "tests/test_selector.py",
+        "ranges_consulted": [
+          [
+            1,
+            105
+          ]
+        ]
+      },
+      {
+        "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+        "path": "tests/test_utils_iterators.py",
+        "ranges_consulted": [
+          [
+            1,
+            113
+          ],
+          [
+            265,
+            400
+          ]
+        ]
+      },
+      {
+        "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "path": "docs/topics/autothrottle.rst",
+        "ranges_consulted": [
+          [
+            1,
+            175
+          ]
+        ]
+      },
+      {
+        "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "path": "docs/topics/settings.rst",
+        "ranges_consulted": [
+          [
+            778,
+            872
+          ]
+        ]
+      },
+      {
+        "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "path": "scrapy/core/downloader/__init__.py",
+        "ranges_consulted": [
+          [
+            1,
+            245
+          ]
+        ]
+      },
+      {
+        "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "path": "scrapy/extensions/throttle.py",
+        "ranges_consulted": [
+          [
+            1,
+            123
+          ]
+        ]
+      },
+      {
+        "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "path": "tests/test_core_downloader.py",
+        "ranges_consulted": [
+          [
+            1,
+            12
+          ]
+        ]
+      },
+      {
+        "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "path": "tests/test_downloaderslotssettings.py",
+        "ranges_consulted": [
+          [
+            1,
+            99
+          ]
+        ]
+      },
+      {
+        "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+        "path": "tests/test_extension_throttle.py",
+        "ranges_consulted": [
+          [
+            1,
+            343
+          ]
+        ]
+      }
+    ],
+    "additional_scope_checks": [
+      "Cutoff-pinned git grep searches for callers, flags, settings, hash uses, test coverage, stats keys and HTTP latency assignment; tree metadata inspected for Brotli fixture sizes.",
+      "AST parsing and comparisons after removing annotations/casts identified executable changes in production Python methods, followed by source/guard checks; this was structural inspection, not repository code execution.",
+      "All changed blobs were read in full for access/UTF-8 verification. Semantic review used the patches and bounded source ranges recorded above; access verification is not a claim that every unchanged line was semantically reviewed."
+    ],
+    "unreviewed_scope": {
+      "integration_ids": [],
+      "changed_paths": [],
+      "unfinished_required_review_passes": [],
+      "other_repository_content": "Unchanged files and lines outside the recorded consulted ranges were not exhaustively read; callers/tests/configuration were followed where relevant to this window.",
+      "runtime_and_external_dependencies": "Repository tests, actual CI jobs, type checking, network/browser requests, OS signals, and third-party dependency implementations were not executed or externally inspected."
+    },
+    "review_passes": [
+      {
+        "pass": "inventory",
+        "completed": true,
+        "method": "Enumerated all 14 integration patches and 71 changed-path occurrences; matched parents, ancestry, path inventories and packet hashes; verified full-source access."
+      },
+      {
+        "pass": "local",
+        "completed": true,
+        "method": "Inspected every patch and changed path with bounded source context, including runtime assertions/guards, public type contracts, parser settings and test/configuration changes."
+      },
+      {
+        "pass": "interaction",
+        "completed": true,
+        "method": "Followed backend restore/fallback/dependency refactor; form/selector/base-URL/XML feed interactions; media hashes and request duplicate filtering; commands and subsequent tests; exporters/storage/postprocessing; extension lifecycle and stats producer/consumer; downloader slots, latency, throttle and garbage collection."
+      },
+      {
+        "pass": "breadth",
+        "completed": true,
+        "method": "Checked conditional environment/version risks, empty and false inputs, initialization diagnostics, None slot keys, stream completion and resource limits, long/short elapsed times, invalid port configuration, CI selection and failure/capture/side-effect regression-test gaps."
+      },
+      {
+        "pass": "deduplication_and_consolidation",
+        "completed": true,
+        "method": "Consolidated related manifestations across paths/PRs, retained earlier concerns after later in-window edits, distinguished separate completion/resource and key/duration concerns, and rechecked relevant guards before wording findings."
+      }
+    ],
+    "guard_checks": [
+      "Ordinary command setup supplies the crawler process; parse callback resolution explicitly rejects no-match cases. Those annotations/assertions were not described as unguarded ordinary failures.",
+      "Selector now preserves HTML base href through get_base_url; the FormRequest concern is parser flavor/shared-root behavior, not a missing HTML base-URL argument.",
+      "Compression HEAD responses bypass decoding, max-size exceptions are converted to IgnoreRequest, and optional tests skip missing backends. These guards were considered in the stated triggers.",
+      "A persisted DOWNLOAD_SLOTS throttle=False value survives slot recreation; only a live-object-only override loses its policy. The starting-delay caveat is already documented.",
+      "Missing/None PeriodicLog settings yield empty dicts; explicit False/string-false values take the failing fallback when another section enables the extension.",
+      "The old listen_tcp length check already preceded its scalar branch; no ordinary-int support regression was inferred from that branch’s deletion.",
+      "Default engine lifecycle callbacks have an assigned engine; the stack-dump signal is registered earlier and is the specific uncovered lifecycle interval."
+    ],
+    "limitations": [
+      "Git and full-source access were available with no access failures. Source.bundle passed Git verification during preflight, and only its cutoff ref/history was used.",
+      "Optional dependencies are referenced but not bundled. Findings state unverified backend/version assumptions as conditions rather than observed runtime failures.",
+      "No runtime reproductions, test-suite run, type-check run, package installation or live upstream verification was performed. Structural validation does not certify defects or exhaustive discovery of every possible concern.",
+      "Some reviewed concerns are inherited limitations in changed methods/configuration; those are explicitly identified instead of being mislabeled as introduced regressions.",
+      "Initial oversized output was revisited in bounded ranges; an empty out-of-range test-file read was corrected. The ledger records consulted ranges and overlapping revisits, not a claim that a truncated display was sufficient."
+    ],
+    "checks_performed": {
+      "input_prompt_bundle_hashes": "pass",
+      "all_14_patch_hashes": "pass",
+      "single_window_task_input_match": "pass",
+      "fresh_bundle_clone_and_cutoff_head": "pass",
+      "integration_parent_ancestry_and_changed_paths": "pass",
+      "all_71_changed_blob_occurrences_readable": "pass",
+      "all_14_patch_range_coverage": "pass",
+      "every_changed_path_has_recorded_source_context": "pass",
+      "finding_id_title_uniqueness_and_manual_deduplication": "pass",
+      "finding_event_ids_paths_source_observations_and_cutoffs": "pass",
+      "pristine_source_worktree": "pass",
+      "runtime_tests": "not run",
+      "type_checking": "not run",
+      "semantic_judging_or_scores": "not performed",
+      "draft_schema_validation": "pass using a stdlib recursive validator; only status=draft and empty release_sha256 are deliberate publication exceptions"
+    },
+    "inspection_ledger_file": "/Users/kevinhu/Documents/ChatGPT/Code-Review Agent/scrapy-dev-mar-annotation-20261005/inspection-ledger.jsonl",
+    "finding_count": 22,
+    "session_identifier_basis": "The Codex open_in_codex tool returned the calling thread identifier while showing this draft after its initial validation."
+  },
+  "windows": [
+    {
+      "window_id": "dev-mar",
+      "start": "2024-03-01T00:00:00Z",
+      "end": "2024-04-01T00:00:00Z",
+      "findings": [
+        {
+          "finding_id": "dev-mar:F001",
+          "title": "Isolate brotlipy from brotli in the pinned compatibility environment",
+          "concern": "The restored brotlipy adapter is not reliably tested by an environment that installs brotlipy together with brotli. Integration 1 adds brotlipy to extra-deps-pinned while the inherited tests requirements install brotli on CPython. Integration 12 moves those requirements but still explicitly lists both brotlipy and brotli==0.5.2 in the same CPython environment. The adapter itself warns that the packages share the brotli import name. Which package owns that namespace determines whether process() or decompress() is exercised, so a passing job can miss the branch this window restores. The overlapping installation also creates an operational risk when one package is upgraded or removed. Separate backend environments, and assert which adapter was selected.",
+          "notes": [
+            "The namespace conflict is documented by this packet’s own warning. Actual pip installation order, wheel contents and uninstall behavior were not reproduced.",
+            "The later dependency refactor does not remove this concern; it changes the brotli dependency from an inherited unpinned entry to an explicit pinned entry."
+          ],
+          "event_ids": [
+            "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+            "commit-861646fbb36c8491a83e46cb749089210e0733a8",
+            "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+          ],
+          "paths": [
+            "scrapy/utils/_compression.py",
+            "tox.ini",
+            "tests/requirements.txt",
+            "tests/test_downloadermiddleware_httpcompression.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-01T10:07:38Z",
+              "commit": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+              "note": "Read the brotlipy feature probe/decompress adapter, warning and full tox inheritance."
+            },
+            {
+              "at": "2024-03-06T14:04:42Z",
+              "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+              "note": "Read backend fallback selection and import-based Brotli test guards."
+            },
+            {
+              "at": "2024-03-13T06:22:48Z",
+              "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+              "note": "Read the requirements deletion and complete final tox configuration; both packages remain in extra-deps-pinned."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F002",
+          "title": "Do not equate an empty Brotli output chunk with a complete stream",
+          "concern": "The restored and newly supported Brotli backends use _unbrotli(), whose loop terminates when a backend call returns empty output. It does not separately require compressed input exhaustion or verify frame completion/finalization. If a supported incremental backend buffers a compressed chunk without producing output, the remaining compressed input is never read. If a backend accepts incomplete input and returns empty output at EOF, a partial body can also be accepted. HttpCompressionMiddleware treats the returned bytes as successfully decoded and removes the consumed Content-Encoding. Backend-specific completion checks and tests for intermediate empty output, truncated frames and multiple compressed input chunks are needed for this compatibility expansion.",
+          "notes": [
+            "The loop and missing completion check are observed source behavior. Whether brotlipy or brotlicffi produces each problematic return sequence is an unverified dependency assumption; their implementations are not in the bundle.",
+            "The loop shape predates this window. Restoring brotlipy and adding brotlicffi makes its streaming assumptions relevant to additional backends.",
+            "The inspected Brotli fixtures have compressed sizes 4027 and 34 bytes, below the 65536-byte input chunk. Large decompressed output alone does not exercise multiple compressed input chunks."
+          ],
+          "event_ids": [
+            "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+            "commit-861646fbb36c8491a83e46cb749089210e0733a8"
+          ],
+          "paths": [
+            "scrapy/utils/_compression.py",
+            "scrapy/downloadermiddlewares/httpcompression.py",
+            "tests/test_downloadermiddleware_httpcompression.py",
+            "tests/sample_data/compressed/html-br.bin",
+            "tests/sample_data/compressed/bomb-br.bin"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-01T10:07:38Z",
+              "commit": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+              "note": "Read _unbrotli and the restored decompress() adapter in full."
+            },
+            {
+              "at": "2024-03-06T14:04:42Z",
+              "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+              "note": "Read _unbrotli, middleware decoding/header removal, the complete compression test file in bounded ranges, and Git tree fixture sizes."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F003",
+          "title": "The Brotli size limit is checked after potentially large output allocation",
+          "concern": "Each _unbrotli() iteration gives up to 64 KiB of compressed input to process() or decompress() and only checks DOWNLOAD_MAXSIZE after that call has returned its output bytes. Thus the configured limit limits acceptance of the decoded body, but does not bound the memory or synchronous CPU used by a single expansion. The existing test fixture documents 34 compressed bytes expanding to 11,511,612 bytes, already exceeding the tests’ 10,000,000-byte limit before the rejection check. A higher-ratio input may consume substantially more memory or block the reactor before IgnoreRequest can be raised. Review output-bounded decoding or an explicit resource policy for each newly supported backend, with coverage that checks more than the eventual exception.",
+          "notes": [
+            "This concerns allocation before the size guard, separately from stream completion. The middleware does correctly convert _DecompressionMaxSizeExceeded to IgnoreRequest.",
+            "The allocation order and fixture expectation were inspected; actual peak memory, CPU time and backend maximum expansion were not measured. The underlying loop already existed before the backend changes."
+          ],
+          "event_ids": [
+            "commit-4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+            "commit-861646fbb36c8491a83e46cb749089210e0733a8"
+          ],
+          "paths": [
+            "scrapy/utils/_compression.py",
+            "scrapy/downloadermiddlewares/httpcompression.py",
+            "tests/test_downloadermiddleware_httpcompression.py",
+            "tests/sample_data/compressed/bomb-br.bin"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-01T10:07:38Z",
+              "commit": "4cd94aa668c60f92b1d9f4e5cf27752e1fe9c9cd",
+              "note": "Read the restored backend call and post-call max_size guard."
+            },
+            {
+              "at": "2024-03-06T14:04:42Z",
+              "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+              "note": "Read middleware rejection handling, bomb fixture size metadata and max-size/warn-size tests; no peak-allocation assertion is present in the inspected tests."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F004",
+          "title": "Static nosec comments do not express non-security use to hashlib",
+          "concern": "Integration 2 labels MD5 and SHA-1 calls as non-security operations through nosec comments, while leaving their runtime constructors at the default security-use behavior. In a Python/OpenSSL deployment that disables an algorithm by default but permits a non-security-use mode, these checksum, media naming and request fingerprint operations can still fail at hash creation. The copied _md5sum helper repeats that assumption across file and image pipelines, and request fingerprints feed the duplicate filter. Review a version-compatible way to express the intended runtime use, and exercise denied-by-default constructors without changing persisted digest identities.",
+          "notes": [
+            "This is a conditional, inherited compatibility limitation made explicit by the non-security classification; adding comments itself does not introduce runtime failure.",
+            "No restricted/FIPS runtime was available or tested, and this finding does not claim that every FIPS deployment rejects SHA-1 or that media errors always escape the pipeline’s error handling.",
+            "The repository supports Python 3.8, so any runtime keyword or fallback must be compatible with the declared interpreter floor."
+          ],
+          "event_ids": [
+            "commit-aa1bf6907964f0281264052cabc28197c5d28107"
+          ],
+          "paths": [
+            ".bandit.yml",
+            "scrapy/pipelines/files.py",
+            "scrapy/pipelines/images.py",
+            "scrapy/utils/misc.py",
+            "scrapy/utils/request.py",
+            "scrapy/dupefilters.py",
+            "setup.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-01T11:48:00Z",
+              "commit": "aa1bf6907964f0281264052cabc28197c5d28107",
+              "note": "Read changed constructors/helper copies and checksum/naming callers, plus request fingerprinter and RFPDupeFilter use."
+            },
+            {
+              "at": "2024-03-01T15:02:03Z",
+              "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+              "note": "Read setup.py’s Python support floor and dependency declarations for compatibility context."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F005",
+          "title": "Reusing the response selector changes FormRequest’s parsing contract",
+          "concern": "_get_form() previously built an lxml HTML tree from response.text; it now uses response.selector.root. Selector chooses XML for XmlResponse, but downstream code still expects HTML-specific form/input interfaces such as form.method, form.inputs and input.name/value. An XML-classified response containing an unnamespaced HTML login form can therefore produce ordinary XML elements and fail instead of following the former HTML parsing path. The selector is also cached: if a spider has edited or removed nodes in that root before calling from_response(), form selection and submitted fields now reflect those edits rather than a fresh parse of the body. Preserve or explicitly define these parsing semantics and cover both response flavors and reuse of an already accessed/modified selector.",
+          "notes": [
+            "Scrapy’s XML type selection, cached selector reuse, unchecked casts and HTML attribute accesses are visible in the packet. Exact element classes and error messages for each supported Parsel/lxml version were not reproduced.",
+            "The ordinary HTML base-URL path is accounted for: Selector now passes get_base_url(response), so this is not a claim that the refactor simply loses the HTML base href.",
+            "The inspected form tests build HtmlResponse through _buildresponse; flavor detection is tested separately without exercising FormRequest."
+          ],
+          "event_ids": [
+            "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8"
+          ],
+          "paths": [
+            "scrapy/http/request/form.py",
+            "scrapy/selector/unified.py",
+            "scrapy/http/response/text.py",
+            "scrapy/utils/response.py",
+            "tests/test_http_request.py",
+            "tests/test_selector.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-01T15:02:03Z",
+              "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+              "note": "Compared the patch’s former explicit HTMLParser with the current cached root; read form helpers, selector flavor/base URL logic, TextResponse caching, and relevant form/flavor tests."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F006",
+          "title": "Cover entity handling across XML feed serialization and reparsing",
+          "concern": "Adding resolve_entities=False to xmliter_lxml() is a useful hardening change, but the iterator subsequently serializes each matching subtree, clears it and constructs a new XML Selector from that fragment. For a legitimate feed that defines internal entities in its document DTD, preserved entity references may now be serialized without their definitions and reparsed as undefined entities. Extracted text can change or be lost, or parsing may fail depending on the supported dependency versions. XMLFeedSpider’s default iternodes path uses this iterator. Add explicit internal-entity compatibility tests and negative external-entity tests at the consumer boundary, and define safe handling rather than assuming the fragment retains the original context.",
+          "notes": [
+            "The new flag, subtree-only serialization and second parser are observed. The precise recovery behavior of unbundled lxml/Parsel implementations is conditional and was not runtime verified.",
+            "The inspected iterator tests and searches did not supply entity/DOCTYPE regression coverage. This concern does not recommend restoring unsafe external entity expansion."
+          ],
+          "event_ids": [
+            "commit-bf149356fc6e519e92fb55150a60b40b14e45ae8"
+          ],
+          "paths": [
+            "scrapy/utils/iterators.py",
+            "scrapy/spiders/feed.py",
+            "tests/test_utils_iterators.py",
+            ".bandit.yml"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-01T15:02:03Z",
+              "commit": "bf149356fc6e519e92fb55150a60b40b14e45ae8",
+              "note": "Read xmliter_lxml serialization/clear/Selector flow, XMLFeedSpider’s consumer, iterator fixtures and entity-related test searches."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F007",
+          "title": "Report non-text view rejection through the command exit status",
+          "concern": "The new view response guard logs an error and returns for a non-TextResponse, but does not set Command.exitcode. ScrapyCommand initializes that code to zero, fetch.run only starts the crawl, and cmdline exits with the command’s code. A successful fetch of a binary URL can therefore make scrapy view return success even though it did not open the result. With logging disabled, the failure can be silent. Set a failure status for this rejection and cover the binary-response branch, including its exit code, rather than only the command description/options.",
+          "notes": [
+            "The type guard itself correctly prevents calling open_in_browser on unsupported response types; the concern is the new rejection’s externally observable outcome. No browser or network request was executed."
+          ],
+          "event_ids": [
+            "commit-6ecc9e0a34be6317d1b35a3ca1fc13cb98129732"
+          ],
+          "paths": [
+            "scrapy/commands/view.py",
+            "scrapy/commands/fetch.py",
+            "scrapy/commands/__init__.py",
+            "scrapy/cmdline.py",
+            "tests/test_commands.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-06T12:21:08Z",
+              "commit": "6ecc9e0a34be6317d1b35a3ca1fc13cb98129732",
+              "note": "Read view/fetch/base command and cmdline exit flow; inspected ViewCommandTest, which checks metadata/options without the rejection branch."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F008",
+          "title": "Allow an empty inferred CSV field list without an assertion failure",
+          "concern": "With the default include_headers_line=True and no explicit fields, exporting an empty dict or an Item with no declared fields infers an empty field collection. The newly added assert self.fields_to_export then rejects it; before this integration the exporter could write the empty header/row. Worse, export_item sets _headers_not_written=False before calling the failing helper. If the caller catches the error and continues, subsequent items skip header inference and can emit empty rows from the retained empty collection. Use a presence check compatible with an empty iterable and cover empty first items, subsequent items and header-disabled behavior.",
+          "notes": [
+            "This is a newly introduced runtime assertion, not merely an annotation issue. The guard is inside include_headers_line, so the same assertion is not reached when headers are disabled.",
+            "Inspected CSV tests use populated items and dictionaries; runtime execution with itemadapter was not performed."
+          ],
+          "event_ids": [
+            "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f"
+          ],
+          "paths": [
+            "scrapy/exporters.py",
+            "scrapy/extensions/feedexport.py",
+            "tests/test_exporters.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-08T05:57:03Z",
+              "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+              "note": "Read complete exporter source, first-item flag/inference and base field iteration, CSV tests and feed exporter dispatch."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F009",
+          "title": "Keep binary file-like exporter types broader than BytesIO",
+          "concern": "The public exporter constructors and file attributes now require the concrete BytesIO class even though their supported contract includes disk files and other binary streams. The documentation directly passes open(..., \"wb\") to XmlItemExporter, and FileFeedStorage returns a disk handle; stdout, temporary storage and postprocessing also pass other stream implementations. Typed applications following these supported paths can receive new argument/attribute errors from a type checker or incompatible override requirements. Describe the required binary stream operations with an appropriate interface rather than narrowing the API to the test fixture class.",
+          "notes": [
+            "This is a static API compatibility concern. The annotations do not add an isinstance check and do not by themselves make valid streams fail at runtime.",
+            "The inspected exporter tests primarily use BytesIO, so they do not validate the annotated contract with documented disk handles. No mypy run was performed."
+          ],
+          "event_ids": [
+            "commit-8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+            "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+          ],
+          "paths": [
+            "scrapy/exporters.py",
+            "scrapy/extensions/feedexport.py",
+            "scrapy/extensions/postprocessing.py",
+            "docs/topics/exporters.rst",
+            "tests/test_exporters.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-08T05:57:03Z",
+              "commit": "8985a04bd1328cd6156a7c33a5db74ad8c81802f",
+              "note": "Read exporter signatures, file storage/stdout/temporary stream flow and the documented binary disk-file example."
+            },
+            {
+              "at": "2024-03-11T09:09:09Z",
+              "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+              "note": "Read PostProcessingManager’s IOBase wrapper and plugin stream contract as a further feed-export interaction."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F010",
+          "title": "Keep stack dumps available before the engine has been assigned",
+          "concern": "StackTraceDump registers SIGUSR2/SIGQUIT handlers while extensions are constructed, but Crawler._apply_settings runs before Crawler.crawl assigns self.engine. The new assert self.crawler.engine makes a diagnostic signal during blocked initialization or a failed setup raise before collecting any thread stacks or live references. Previously format_engine_status could report individual evaluation exceptions even for an unavailable engine, allowing the rest of the dump to be useful. Handle a missing engine in the diagnostic output rather than making engine readiness a precondition for the signal handler, and cover this startup/failure phase.",
+          "notes": [
+            "Initialization order and get_engine_status’s per-expression exception handling are directly visible. No operating-system signal was sent.",
+            "The ordinary engine-running path satisfies the assertion; the concern is the period after handler registration and before successful engine assignment."
+          ],
+          "event_ids": [
+            "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+          ],
+          "paths": [
+            "scrapy/extensions/debug.py",
+            "scrapy/utils/engine.py",
+            "scrapy/crawler.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-08T05:59:56Z",
+              "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+              "note": "Read signal handler registration/assertion, tolerant engine-status implementation and crawler extension/engine construction order."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F011",
+          "title": "Use CoreStats’ actual finish-time key for final rates",
+          "concern": "LogStats.calculate_final_stats reads \"finished_time\", whereas CoreStats.spider_closed writes \"finish_time\". With the normal producer, the missing-key guard returns (None, None), so closing a normal spider records empty responses_per_minute and items_per_minute instead of the final rates. The LogStats unit test manually seeds \"finished_time\", hiding this mismatch, while the separate CoreStats test asserts \"finish_time\". Align the producer and consumer and exercise their interaction through the closing flow rather than supplying a key the real producer does not write.",
+          "notes": [
+            "This mismatch predates the typing integration; it is a specific cross-file concern in the two extensions being reviewed. No newly introduced mismatch is claimed. The missing-time guard is present and explains why the ordinary outcome is None rather than an immediate arithmetic exception."
+          ],
+          "event_ids": [
+            "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+          ],
+          "paths": [
+            "scrapy/extensions/logstats.py",
+            "scrapy/extensions/corestats.py",
+            "scrapy/core/engine.py",
+            "tests/test_logstats.py",
+            "tests/test_stats.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-08T05:59:56Z",
+              "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+              "note": "Read the producer/consumer keys, final-rate calculation, engine spider_closed/stats closure sequence and both extension test files."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F012",
+          "title": "Use full fractional elapsed duration and guard zero final-rate intervals",
+          "concern": "When the finish timestamp expected by LogStats is supplied, final rates divide by timedelta.seconds / 60. That field discards whole days and fractional seconds: a sub-second crawl or an exact-day interval produces a zero denominator, and a crawl lasting a day plus an hour is calculated as only an hour. This can raise while closing the spider or publish inflated final throughput. Use the full elapsed duration and define a non-positive-duration result, with short- and long-crawl regression cases. Fixing the separate finish-key mismatch should not expose this unchecked arithmetic in normal runs.",
+          "notes": [
+            "This is an inherited arithmetic concern in the reviewed method. Its current trigger requires a caller/custom stats producer to supply \"finished_time\"; the normal CoreStats key mismatch currently returns before the division.",
+            "Inspected LogStats tests cover a 30-minute interval and missing timestamps, while CoreStats separately tests a zero-duration close. No timing test was run."
+          ],
+          "event_ids": [
+            "commit-421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2"
+          ],
+          "paths": [
+            "scrapy/extensions/logstats.py",
+            "tests/test_logstats.py",
+            "scrapy/extensions/corestats.py",
+            "tests/test_stats.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-08T05:59:56Z",
+              "commit": "421e08dd4a4d5ed2acf3cd0fca4c7bfa5a6d3eb2",
+              "note": "Read final-rate guards/division and the complete LogStats and CoreStats tests, checking that this trigger is distinct from the missing-key path."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F013",
+          "title": "Normalize disabled PeriodicLog sections instead of asserting they are present",
+          "concern": "PeriodicLog.from_crawler permits any one of stats, delta or timing to enable the extension, but now asserts that both parsed section dictionaries are non-None. An explicit False value for PERIODIC_LOG_STATS or PERIODIC_LOG_DELTA makes getdict raise TypeError; strings such as \"False\" or \"0\" also fall back through getbool to None. If the other section or timing is enabled, the any-section guard passes and the new assertion aborts extension construction. These ordinary disabled values should be normalized to an empty configuration. Cover explicit false booleans and CLI string forms with another section enabled, not only True and \"True\".",
+          "notes": [
+            "A missing/None setting returns the default empty dictionary through getdict and does not take this path. The concern specifically involves explicitly supplied false values.",
+            "The previous implementation also passed None to a constructor that calls .get(), so this is an inherited configuration defect exposed and enforced by the new assertions, rather than a claim that the old False case succeeded."
+          ],
+          "event_ids": [
+            "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+          ],
+          "paths": [
+            "scrapy/extensions/periodic_log.py",
+            "scrapy/settings/__init__.py",
+            "tests/test_extension_periodic_log.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-11T09:09:09Z",
+              "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+              "note": "Read getdict/getbool parsing, any-section activation, new assertions and full PeriodicLog tests, including True/string-True cases."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F014",
+          "title": "Do not confuse a downloader slot keyed by None with a missing slot",
+          "concern": "AutoThrottle._get_slot now returns early whenever request.meta.get(\"download_slot\") is None. Downloader._get_slot_key, however, accepts an explicitly present meta key verbatim, and _get_slot can register a real Slot under None. The repository’s DownloaderSlotsSettingsTestSpider already sends requests with download_slot=None for its default group. For that pattern with AutoThrottle enabled and a measured download_latency, the new guard bypasses lookup and adjustment even though a slot exists; the previous lookup could find it. Distinguish an absent slot from an existing None-keyed slot, or consistently normalize the key in the downloader and cover the behavior through a real request/slot interaction.",
+          "notes": [
+            "The casts and Dict[str, Slot] annotations in Downloader do not validate or convert a None key at runtime. HTTP/1.1 source supplies download_latency.",
+            "The skip test covers absent/string-key cases; the real slot crawl test does not enable AutoThrottle. Integration 10 keeps this early return while adding the per-slot throttle flag."
+          ],
+          "event_ids": [
+            "commit-642af407049a5ce8e76b7999c68333670c8c8622",
+            "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+          ],
+          "paths": [
+            "scrapy/extensions/throttle.py",
+            "scrapy/core/downloader/__init__.py",
+            "scrapy/core/downloader/handlers/http11.py",
+            "tests/test_downloaderslotssettings.py",
+            "tests/test_extension_throttle.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-11T09:09:09Z",
+              "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+              "note": "Read the new early return, downloader key preservation/slot registration, None-keyed requests in the existing crawl test, and HTTP latency assignment."
+            },
+            {
+              "at": "2024-03-12T08:44:29Z",
+              "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+              "note": "Read final throttle guard and full slot/throttle tests; the None-key interaction remains uncovered."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F015",
+          "title": "Reject descending telnet port ranges before returning no Port",
+          "concern": "listen_tcp is now annotated to return Port, but a two-element range with its start greater than its end enters an empty range() loop and implicitly returns None. TelnetConsole.start_listening immediately calls self.port.getHost(), and stop_listening likewise assumes a real port. A reversed TELNETCONSOLE_PORT configuration therefore fails through an unrelated attribute error instead of a clear configuration error. The length guard only rejects more than two elements. Validate range order and cover reversed ranges along with dynamic port, one port and exhausted valid ranges.",
+          "notes": [
+            "The return annotation explicitly suppresses the return-check warning; it does not establish the invariant for callers. The descending-range behavior predates this integration.",
+            "The removed scalar branch is not treated as a new ordinary-int regression: the old function already evaluated len(portrange) before reaching that branch. Empty lists still use dynamic port 0."
+          ],
+          "event_ids": [
+            "commit-642af407049a5ce8e76b7999c68333670c8c8622"
+          ],
+          "paths": [
+            "scrapy/utils/reactor.py",
+            "scrapy/extensions/telnet.py",
+            "docs/topics/telnetconsole.rst",
+            "tests/test_extension_telnet.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-11T09:09:09Z",
+              "commit": "642af407049a5ce8e76b7999c68333670c8c8622",
+              "note": "Read complete listen_tcp control flow, telnet settings parsing/start/stop assumptions, corrected dynamic-port documentation and complete telnet tests."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F016",
+          "title": "Define whether a runtime throttle override survives slot eviction",
+          "concern": "The new documentation permits disabling AutoThrottle at runtime by setting slot.throttle=False. Downloader’s periodic garbage collection deletes idle slots, and a later request creates a new Slot using DOWNLOAD_SLOTS or the default None. If the override was applied only to the live object, an idle interval can therefore silently resume AutoThrottle for that key. This matters for long-running crawls that revisit a domain intermittently and expect their runtime policy to remain in effect. Define the override’s lifetime, retain it if it is intended to persist, or document the need for persistent per-slot configuration, and test eviction and recreation.",
+          "notes": [
+            "A throttle=False value persisted in DOWNLOAD_SLOTS is reapplied on recreation and is not affected by this scenario. The starting-delay caveat is already documented and is not being reported as an omitted caveat.",
+            "Slot eviction/reconstruction and the default None are observed source behavior; the concern is the unspecified operational lifetime of the newly documented runtime override. No timed crawl was run."
+          ],
+          "event_ids": [
+            "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+          ],
+          "paths": [
+            "scrapy/core/downloader/__init__.py",
+            "scrapy/extensions/throttle.py",
+            "docs/topics/autothrottle.rst",
+            "docs/topics/settings.rst",
+            "tests/test_downloaderslotssettings.py",
+            "tests/test_extension_throttle.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-12T08:44:29Z",
+              "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+              "note": "Read full downloader slot creation/garbage collection, response throttle guard, runtime documentation and full feature tests."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F017",
+          "title": "Exercise DOWNLOAD_SLOTS throttling with AutoThrottle actually enabled",
+          "concern": "The changed downloader-slot crawl test specifies throttle=False but never enables AutoThrottle, so its measured delays cannot prove that the new flag suppresses adjustments. test_params checks copied attributes without processing a response, and the extension skip test uses a Mock slot with a manually assigned flag. These isolated checks leave the actual configuration-to-slot-to-response-signal behavior unverified. Add a crawl or equivalent real-Slot interaction with AutoThrottle enabled, both enabled/default and disabled slots, fixed delay overrides, and runtime toggling, so a wiring or cross-slot regression cannot pass merely because each isolated method behaves correctly.",
+          "notes": [
+            "The skip guard and parameter propagation are both present and individually covered. This is a concrete integration-test gap, without asserting that the ordinary False path is already broken. It is distinct from the runtime override lifetime concern."
+          ],
+          "event_ids": [
+            "commit-d7581c6b41e97fc09c011b089cf34ddd62f41876"
+          ],
+          "paths": [
+            "tests/test_downloaderslotssettings.py",
+            "tests/test_extension_throttle.py",
+            "scrapy/core/downloader/__init__.py",
+            "scrapy/extensions/throttle.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-12T08:44:29Z",
+              "commit": "d7581c6b41e97fc09c011b089cf34ddd62f41876",
+              "note": "Read complete feature tests, downloader response notification before queue processing, extension defaults and new False guard."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F018",
+          "title": "Retain a CI environment that selects the new brotlicffi fallback",
+          "concern": "Integration 5 adds brotlicffi support and requests that package on PyPy in the test requirements. Integration 12 deletes that file and moves the optional backend dependencies to extra-deps and extra-deps-pinned. The shipped Ubuntu matrix runs those environments only under CPython, where their markers request brotli; its pypy3/pypy3-pinned jobs now inherit requirements without brotlicffi. The import-based Brotli tests can silently skip when no backend is installed, while CPython jobs prefer the primary brotli import. The window’s new fallback can consequently lose its intended CI exercise. Add an explicit brotlicffi environment/backend assertion or preserve the dependency for the existing PyPy jobs.",
+          "notes": [
+            "This is based on explicit configuration and skip/selection behavior, not a claim about an actual CI run. Incidental transitive installation is neither verified nor a reliable way to select this backend.",
+            "The dependency move narrows optional-feature coverage elsewhere as well; this finding specifically concerns the newly added backend and its interpreter marker, distinct from the co-installed brotlipy/brotli namespace issue."
+          ],
+          "event_ids": [
+            "commit-861646fbb36c8491a83e46cb749089210e0733a8",
+            "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+          ],
+          "paths": [
+            "scrapy/utils/_compression.py",
+            "scrapy/downloadermiddlewares/httpcompression.py",
+            "tests/test_downloadermiddleware_httpcompression.py",
+            "tests/requirements.txt",
+            "tox.ini",
+            ".github/workflows/tests-ubuntu.yml"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-06T14:04:42Z",
+              "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+              "note": "Read new fallback imports, Brotli test guards and PyPy-specific test dependency."
+            },
+            {
+              "at": "2024-03-13T06:22:48Z",
+              "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+              "note": "Read final optional dependency markers/environment inheritance and the complete Ubuntu interpreter/environment matrix."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F019",
+          "title": "Importability alone does not replace the removed uvloop compatibility guard",
+          "concern": "requires_uvloop now only checks whether uvloop imports, replacing an explicit skip for Twisted 21.2.0 and other environment restrictions. A library can import successfully while its event loop is incompatible with the installed Twisted reactor. The previous source specifically recorded a Twisted 21.2.0 interaction, and that version remains within the repository’s declared dependency range. The marked tests then instantiate uvloop.Loop through AsyncioSelectorReactor rather than merely import it. Verify the removed restriction is obsolete for allowed combinations, or retain a targeted version/capability check instead of interpreting import success as operational support.",
+          "notes": [
+            "The removed guard is packet evidence of a known compatibility concern. The actual Twisted/uvloop implementation and whether that historical failure still occurs were not externally inspected or reproduced.",
+            "The current pinned environment requests Twisted 18.9.0, not 21.2.0; this concern applies to other permitted installed combinations. Checks for unsupported platforms may legitimately become unnecessary when the package cannot import."
+          ],
+          "event_ids": [
+            "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+          ],
+          "paths": [
+            "conftest.py",
+            "tox.ini",
+            "setup.py",
+            "tests/upper-constraints.txt",
+            "tests/test_commands.py",
+            "tests/test_crawler.py",
+            "scrapy/utils/reactor.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-13T06:22:48Z",
+              "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+              "note": "Read the removed guard in the patch, complete replacement fixture/tox config, supported dependency range, and uvloop-marked command/crawler tests."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F020",
+          "title": "Verify the newly pinned zstandard version supplies the streaming API in use",
+          "concern": "The dependency refactor newly pins zstandard==0.1 in extra-deps-pinned, while _unzstd() requires ZstdDecompressor.stream_reader() and repeated read() calls. Installing or importing an old optional package does not establish that it implements those APIs with the expected streaming/size-limit behavior. The tests skip only on ImportError and otherwise proceed to this decode path; an API mismatch would turn the compatibility job red or expose failures for that dependency floor. Verify this exact version’s required operations and either choose a supported floor or add an intentional compatibility path with coverage.",
+          "notes": [
+            "This is an unverified dependency compatibility assumption, not a claim that zstandard 0.1 definitely lacks stream_reader. The package source and runtime are not present in the allowed bundle.",
+            "The exact pin, application calls and import-only test gate were inspected. No package was downloaded, installed or executed to resolve the assumption."
+          ],
+          "event_ids": [
+            "commit-4460d3ed9631f8409c24f78f1abb36345967b5d5"
+          ],
+          "paths": [
+            "tox.ini",
+            "scrapy/utils/_compression.py",
+            "tests/test_downloadermiddleware_httpcompression.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-06T14:04:42Z",
+              "commit": "861646fbb36c8491a83e46cb749089210e0733a8",
+              "note": "Read _unzstd streaming implementation and compression tests’ optional-package guards."
+            },
+            {
+              "at": "2024-03-13T06:22:48Z",
+              "commit": "4460d3ed9631f8409c24f78f1abb36345967b5d5",
+              "note": "Read the new zstandard==0.1 pin in the complete final tox configuration."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F021",
+          "title": "Restore the actual stdout stream even when the new check test fails",
+          "concern": "The new listing test assigns sys.stdout=StringIO(), then restores sys.__stdout__ only after Command.run and assertEqual succeed. An exception or failed assertion leaves the global replacement installed, and even success restores the process’s original stream rather than the stream a runner/capture layer had installed. This can bypass capture or divert subsequent test/diagnostic output, making failures harder to inspect and introducing runner-dependent interactions. Use a scoped redirect or patch that restores the saved current stream in a finally path. Integration 14 adds tests to the same class but retains this global-state leak.",
+          "notes": [
+            "The assignments and lack of guaranteed cleanup are observed source behavior. Whether a particular runner later resets capture at the test boundary is runner-dependent and was not tested; it does not make the test’s cleanup correct."
+          ],
+          "event_ids": [
+            "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117",
+            "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576"
+          ],
+          "paths": [
+            "tests/test_command_check.py",
+            "scrapy/commands/check.py",
+            "tests/test_commands.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-14T10:28:19Z",
+              "commit": "7255dfd41fd2568b76d561825984f5cbb4d4b117",
+              "note": "Read the new listing test patch and Command.run’s listing behavior."
+            },
+            {
+              "at": "2024-03-14T13:20:14Z",
+              "commit": "02b97f98e74a994ad3e4d74e7ed55207e508a576",
+              "note": "Read the complete final test file and confirmed stdout assignment/restoration remains outside a context manager or finally."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        },
+        {
+          "finding_id": "dev-mar:F022",
+          "title": "Assert that check --list does not start crawling",
+          "concern": "The new test_run_with_opts_list_prints_spider supplies a mocked crawler process and verifies only the printed text. It would still pass if the listing path unintentionally called crawl() or start(), because those mock calls have no real side effects and are never asserted. The separate no-tested-methods test checks crawl only with list=False, so it does not protect the advertised list-only behavior. Assert that neither operation occurs for a listing request, with explicit option values, so a regression cannot perform work or requests during a command that is meant only to enumerate contracts.",
+          "notes": [
+            "Command.run currently has a list/non-list branch and does avoid these operations on the inspected listing path. The finding is missing regression protection for that meaningful side-effect boundary, not an observed accidental crawl."
+          ],
+          "event_ids": [
+            "commit-7255dfd41fd2568b76d561825984f5cbb4d4b117",
+            "commit-02b97f98e74a994ad3e4d74e7ed55207e508a576"
+          ],
+          "paths": [
+            "tests/test_command_check.py",
+            "scrapy/commands/check.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-03-14T10:28:19Z",
+              "commit": "7255dfd41fd2568b76d561825984f5cbb4d4b117",
+              "note": "Read the two added mocked Command.run tests and the production branch they intend to cover."
+            },
+            {
+              "at": "2024-03-14T13:20:14Z",
+              "commit": "02b97f98e74a994ad3e4d74e7ed55207e508a576",
+              "note": "Read final tests; the added summary coverage does not assert listing-side-effect isolation."
+            }
+          ],
+          "annotation_source": "Model-generated reference annotation by a GPT-6-based Codex agent in this fresh single-packet Codex desktop conversation 01a10da6-cf4f-7d92-9b96-33c61d61aa71; exact serving model identifier was not exposed."
+        }
+      ]
+    }
+  ]
+}

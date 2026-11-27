@@ -1,0 +1,31 @@
+{
+  "dataset_id": "scrapy-windows-2024-v1",
+  "repository": "scrapy/scrapy",
+  "branch": "master",
+  "source_ref": "refs/heads/master",
+  "source_bundle": "evals/data/scrapy.bundle",
+  "source_bundle_sha256": "808fe39b0148403848127b1fe9bfe229bd1bfd47bc669b43a368dcd4b6b8f51e",
+  "collection_start": "2024-03-01T00:00:00Z",
+  "collection_end": "2024-11-01T00:00:00Z",
+  "scope": "All PRs merged into master and every direct first-parent integration; no defect, author, file, language or size filtering.",
+  "time_convention": "UTC half-open [start, end); PR merged_at, direct-commit committer time as an explicitly imperfect integration-time proxy.",
+  "windows": [
+    {"id": "dev-mar", "split": "development", "start": "2024-03-01T00:00:00Z", "end": "2024-04-01T00:00:00Z"},
+    {"id": "dev-apr", "split": "development", "start": "2024-04-01T00:00:00Z", "end": "2024-05-01T00:00:00Z"},
+    {"id": "dev-may", "split": "development", "start": "2024-05-01T00:00:00Z", "end": "2024-06-01T00:00:00Z"},
+    {"id": "dev-jun", "split": "development", "start": "2024-06-01T00:00:00Z", "end": "2024-07-01T00:00:00Z"},
+    {"id": "dev-mar-apr", "split": "development", "start": "2024-03-01T00:00:00Z", "end": "2024-05-01T00:00:00Z"},
+    {"id": "dev-may-jun", "split": "development", "start": "2024-05-01T00:00:00Z", "end": "2024-07-01T00:00:00Z"},
+    {"id": "dev-mar-jun", "split": "development", "start": "2024-03-01T00:00:00Z", "end": "2024-07-01T00:00:00Z"},
+    {"id": "holdout-aug", "split": "holdout", "start": "2024-08-01T00:00:00Z", "end": "2024-09-01T00:00:00Z"},
+    {"id": "holdout-sep", "split": "holdout", "start": "2024-09-01T00:00:00Z", "end": "2024-10-01T00:00:00Z"},
+    {"id": "holdout-oct", "split": "holdout", "start": "2024-10-01T00:00:00Z", "end": "2024-11-01T00:00:00Z"}
+  ],
+  "comparisons": [
+    {"id": "full", "chunking": "none", "tools": false},
+    {"id": "fixed", "chunking": "fixed_length", "tools": false},
+    {"id": "current", "chunking": "production", "tools": false},
+    {"id": "current-tools", "chunking": "production", "tools": true}
+  ],
+  "annotation": {"source": "model_generated", "requested_model": "gpt-6-astra", "status": "pending", "exhaustiveness": "reference_only_not_all_possible_bugs"}
+}

@@ -1,0 +1,1169 @@
+{
+  "schema_version": "finding-reference-1",
+  "dataset_id": "scrapy-windows-2024-v1",
+  "corpus_sha256": "6f5205c01e2f8c515eedcb6df0239519877e77a7a5aba4f914d8cd1694d57c64",
+  "split": "development",
+  "status": "draft",
+  "release_version": "findings-dev-apr-draft-1",
+  "release_sha256": "",
+  "provenance": {
+    "annotation_kind": "model-generated single-window reference annotation",
+    "annotator": {
+      "agent": "Codex",
+      "system_declared_model_family": "GPT-6",
+      "requested_model": "gpt-6-astra",
+      "independently_known_serving_model": "Exact serving model identifier is not exposed; requested_model is not used as serving identity.",
+      "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+    },
+    "session": {
+      "local_review_id": "scrapy-dev-apr.3hjsBZ",
+      "client_annotation_date": "2026-10-05",
+      "client_timezone": "America/New_York",
+      "conversation_reuse": "This same conversation was used across the review passes. It contained no prior annotation answers; no saved conversation memories were read.",
+      "previous_annotation_exposure": false,
+      "cutoff_breach": false,
+      "external_or_future_source_exposure": false
+    },
+    "packet_contract": "single-window-source-cutoff-1",
+    "packet_hashes": {
+      "input_sha256": "cc7e062f62f0dd7f787bf37d9cb3037b61b5bc2dc7c940320ef2d7f3aabf3c5b",
+      "source_bundle_sha256": "106770af8c23b1b96c14c3ef20763f5749c727cd06151fbed3049baccbfe8293",
+      "prompt_sha256": "c343fa54cc98fc456fe001aca20ac340a24d0735b5b7d31ce71e5c40972a215d",
+      "all_verified": true,
+      "input_hash_method": "UTF-8 canonical json.dumps after removing input_sha256; sort_keys=True, separators=(comma,colon), ensure_ascii=False"
+    },
+    "source_access": {
+      "repository": "scrapy/scrapy",
+      "clone": "New local review-source repository cloned only from this packet source.bundle, branch window-cutoff; no fetch/pull/network.",
+      "baseline_commit": "02b97f98e74a994ad3e4d74e7ed55207e508a576",
+      "cutoff_commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+      "full_source_readable": true,
+      "all_event_commits_reachable_from_cutoff": true,
+      "archived_diffs_match_packet": true
+    },
+    "reviewed_integration_ids": [
+      "commit-f7bf3f726e3f19bf68b5e7e460f116850896eb42",
+      "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db",
+      "commit-48c5a8c98f545e35708a580e724d0b8e1ada5e6e",
+      "commit-1d11ea3a54607b436f9a88f07911902a4882f0e8",
+      "commit-5f67c01d1d2cc8a0104361b0323d755e22ed93dc",
+      "commit-b1fe97dc6c8509d58b29c61cf7801eeee1b409a9",
+      "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+      "commit-a166e9739962ec7cca8a655e5f20a18a1bce7d14",
+      "commit-57acad3c38602f4399c307c2c002f9eddde97cbc",
+      "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+    ],
+    "reviewed_changed_paths": [
+      ".git-blame-ignore-revs",
+      "docs/conf.py",
+      "docs/topics/broad-crawls.rst",
+      "docs/topics/practices.rst",
+      "scrapy/core/engine.py",
+      "scrapy/core/scheduler.py",
+      "scrapy/crawler.py",
+      "scrapy/extensions/feedexport.py",
+      "scrapy/extensions/httpcache.py",
+      "scrapy/extensions/postprocessing.py",
+      "scrapy/http/cookies.py",
+      "scrapy/linkextractors/lxmlhtml.py",
+      "scrapy/robotstxt.py",
+      "scrapy/utils/iterators.py",
+      "scrapy/utils/misc.py",
+      "tests/test_http_cookies.py",
+      "tests/test_linkextractors.py",
+      "tests/test_robotstxt_interface.py",
+      "tests/test_selector.py",
+      "tests/test_utils_python.py",
+      "tox.ini"
+    ],
+    "reviewed_scope": [
+      {
+        "event_id": "commit-f7bf3f726e3f19bf68b5e7e460f116850896eb42",
+        "commit": "f7bf3f726e3f19bf68b5e7e460f116850896eb42",
+        "at": "2024-04-01T13:37:23Z",
+        "changed_paths": [
+          "tests/test_selector.py"
+        ],
+        "full_source_readable_bytes": {
+          "tests/test_selector.py": 9412
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "scrapy/selector/unified.py"
+        ]
+      },
+      {
+        "event_id": "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db",
+        "commit": "5d31e89262a2db8baa2911fa955ca4ef87a5b6db",
+        "at": "2024-04-05T08:49:11Z",
+        "changed_paths": [
+          "scrapy/robotstxt.py",
+          "tests/test_robotstxt_interface.py"
+        ],
+        "full_source_readable_bytes": {
+          "scrapy/robotstxt.py": 4714,
+          "tests/test_robotstxt_interface.py": 8062
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "scrapy/utils/python.py:to_unicode",
+          "scrapy/downloadermiddlewares/robotstxt.py",
+          "tests/test_downloadermiddleware_robotstxt.py",
+          "docs/topics/downloader-middleware.rst:robots parsers",
+          "scrapy/settings/default_settings.py:robots defaults"
+        ]
+      },
+      {
+        "event_id": "commit-48c5a8c98f545e35708a580e724d0b8e1ada5e6e",
+        "commit": "48c5a8c98f545e35708a580e724d0b8e1ada5e6e",
+        "at": "2024-04-08T09:47:54Z",
+        "changed_paths": [
+          "scrapy/http/cookies.py",
+          "tests/test_http_cookies.py"
+        ],
+        "full_source_readable_bytes": {
+          "scrapy/http/cookies.py": 6014,
+          "tests/test_http_cookies.py": 2878
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "scrapy/downloadermiddlewares/cookies.py",
+          "scrapy/utils/python.py:to_unicode"
+        ]
+      },
+      {
+        "event_id": "commit-1d11ea3a54607b436f9a88f07911902a4882f0e8",
+        "commit": "1d11ea3a54607b436f9a88f07911902a4882f0e8",
+        "at": "2024-04-11T10:19:32Z",
+        "changed_paths": [
+          "docs/topics/practices.rst"
+        ],
+        "full_source_readable_bytes": {
+          "docs/topics/practices.rst": 10607
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "docs/topics/practices.rst:full"
+        ]
+      },
+      {
+        "event_id": "commit-5f67c01d1d2cc8a0104361b0323d755e22ed93dc",
+        "commit": "5f67c01d1d2cc8a0104361b0323d755e22ed93dc",
+        "at": "2024-04-17T08:56:26Z",
+        "changed_paths": [
+          ".git-blame-ignore-revs",
+          "docs/topics/broad-crawls.rst"
+        ],
+        "full_source_readable_bytes": {
+          ".git-blame-ignore-revs": 321,
+          "docs/topics/broad-crawls.rst": 8436
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "docs/topics/broad-crawls.rst:full",
+          ".git-blame-ignore-revs:full"
+        ]
+      },
+      {
+        "event_id": "commit-b1fe97dc6c8509d58b29c61cf7801eeee1b409a9",
+        "commit": "b1fe97dc6c8509d58b29c61cf7801eeee1b409a9",
+        "at": "2024-04-17T11:14:58Z",
+        "changed_paths": [
+          "tests/test_utils_python.py"
+        ],
+        "full_source_readable_bytes": {
+          "tests/test_utils_python.py": 7970
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "scrapy/utils/python.py:get_func_args",
+          "scrapy/http/request/rpc.py and scrapy/pipelines/images.py:call-site search",
+          "scrapy/http/request/rpc.py:full",
+          "scrapy/pipelines/images.py:130-170"
+        ]
+      },
+      {
+        "event_id": "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+        "commit": "a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+        "at": "2024-04-19T14:57:11Z",
+        "changed_paths": [
+          "scrapy/linkextractors/lxmlhtml.py",
+          "tests/test_linkextractors.py"
+        ],
+        "full_source_readable_bytes": {
+          "scrapy/linkextractors/lxmlhtml.py": 8501,
+          "tests/test_linkextractors.py": 37588
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "scrapy/link.py",
+          "scrapy/spiders/crawl.py",
+          "docs/topics/link-extractors.rst",
+          "tests/test_linkextractors.py:all bounded ranges",
+          "scrapy/dupefilters.py:full",
+          "scrapy/utils/request.py:53-161"
+        ]
+      },
+      {
+        "event_id": "commit-a166e9739962ec7cca8a655e5f20a18a1bce7d14",
+        "commit": "a166e9739962ec7cca8a655e5f20a18a1bce7d14",
+        "at": "2024-04-29T07:39:22Z",
+        "changed_paths": [
+          "docs/conf.py"
+        ],
+        "full_source_readable_bytes": {
+          "docs/conf.py": 10883
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "docs/conf.py:full"
+        ]
+      },
+      {
+        "event_id": "commit-57acad3c38602f4399c307c2c002f9eddde97cbc",
+        "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+        "at": "2024-04-29T07:43:46Z",
+        "changed_paths": [
+          "scrapy/extensions/feedexport.py",
+          "scrapy/extensions/httpcache.py",
+          "scrapy/extensions/postprocessing.py",
+          "scrapy/utils/iterators.py",
+          "tox.ini"
+        ],
+        "full_source_readable_bytes": {
+          "scrapy/extensions/feedexport.py": 28659,
+          "scrapy/extensions/httpcache.py": 16746,
+          "scrapy/extensions/postprocessing.py": 4938,
+          "scrapy/utils/iterators.py": 8098,
+          "tox.ini": 6107
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "scrapy/extensions/feedexport.py:full; patch all three bounded ranges",
+          "scrapy/extensions/httpcache.py:full",
+          "scrapy/extensions/postprocessing.py:full",
+          "scrapy/utils/iterators.py:full",
+          "tox.ini:full",
+          "tests/test_feedexport.py:204-240,278-324,504-721,722-767,902-945,1001-1101,1599-1665,1700-1778,1790-1822,2140-2277,2620-2844; additional bounded function inventories",
+          "tests/test_downloadermiddleware_httpcache.py:1-200,267-580",
+          "tests/test_utils_iterators.py:1-255,273-352",
+          "scrapy/http/headers.py:full",
+          "scrapy/utils/datatypes.py:1-240",
+          "scrapy/downloadermiddlewares/httpcache.py:full",
+          "scrapy/http/response/__init__.py:full",
+          "scrapy/responsetypes.py:full",
+          "scrapy/utils/ftp.py:full",
+          "scrapy/utils/defer.py:340-420",
+          "scrapy/utils/signal.py:65-123",
+          "docs/topics/feed-exports.rst:96-145,234-304,347-402,593-667",
+          "setup.py:full; setup.cfg:full; .github/workflows/checks.yml:full; .readthedocs.yml:full; docs/requirements.txt:full; tests/upper-constraints.txt:full",
+          "scrapy/settings/default_settings.py:feed,cache,robot defaults",
+          "scrapy/exporters.py:1-80",
+          "scrapy/statscollectors.py:1-120",
+          "scrapy/__init__.py:full; scrapy/extension.py:full"
+        ]
+      },
+      {
+        "event_id": "commit-d7da298e0637d105dcec379f6cbb3196e752ae72",
+        "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+        "at": "2024-04-29T14:14:59Z",
+        "changed_paths": [
+          "scrapy/core/engine.py",
+          "scrapy/core/scheduler.py",
+          "scrapy/crawler.py",
+          "scrapy/utils/misc.py"
+        ],
+        "full_source_readable_bytes": {
+          "scrapy/core/engine.py": 17095,
+          "scrapy/core/scheduler.py": 14570,
+          "scrapy/crawler.py": 17909,
+          "scrapy/utils/misc.py": 10895
+        },
+        "passes": [
+          "inventory",
+          "local",
+          "interaction",
+          "breadth",
+          "deduplication/consolidation"
+        ],
+        "inspected_context": [
+          "scrapy/core/engine.py:full",
+          "scrapy/core/scheduler.py:full",
+          "scrapy/crawler.py:full",
+          "scrapy/utils/misc.py:full",
+          "scrapy/pqueues.py:full",
+          "scrapy/squeues.py:full",
+          "scrapy/dupefilters.py:full",
+          "scrapy/resolver.py:full",
+          "scrapy/middleware.py:full",
+          "scrapy/core/scraper.py:1-130",
+          "tests/test_utils_misc/__init__.py:1-240",
+          "tests/test_engine.py:1-185,370-470; scheduler/startup searches",
+          "tests/test_scheduler_base.py:full",
+          "tests/test_scheduler.py:1-125,295-365",
+          "tests/test_crawler.py:1-130,752-792",
+          "tests/CrawlerProcess/default_name_resolver.py:full",
+          "tests/CrawlerProcess/caching_hostname_resolver_ipv6.py:full",
+          "docs/topics/settings.rst:520-546",
+          "scrapy/utils/request.py:53-161"
+        ]
+      }
+    ],
+    "unreviewed_integration_ids": [],
+    "unreviewed_changed_paths": [],
+    "passes_performed": [
+      "inventory",
+      "local",
+      "interaction",
+      "breadth",
+      "deduplication/consolidation"
+    ],
+    "consolidation": "Consolidated robots parser-test gaps with their decoding concerns; link filter loss, metadata loss, default-identity compatibility and repeated normalization are distinct. Kept finalization error propagation separate from stream ownership and worker cleanup. No severity, proven-bug or count gate used. Preserved all retained concerns from earlier chronological integrations.",
+    "premise_checks_and_corrections": [
+      "Did not claim historical response_url-less cache records worked: packet Response rejects None.",
+      "Did not claim ordinary Deferred, standard buffers, built-in exporters or stats collectors are falsey.",
+      "Did not claim annotation-only references to OpenBinaryMode or Concatenate raise at runtime: these are attribute annotations, not evaluated function/type aliases.",
+      "Did not assume SDKs close or leak streams, or fetch parser/SDK implementations.",
+      "Did not infer CI tool compatibility failures just from changed dependency pins."
+    ],
+    "checks_performed": {
+      "git": "Git 2.39.5; bundle verified complete, exported ref and HEAD matched cutoff; all event ancestors and exact changed-path inventory verified; every changed file readable at its integration and baseline engine readable.",
+      "hashes": "Input, prompt, source bundle and all 10 patch hashes verified; all 10 packet patches matched archived full-index diffs after surrounding whitespace normalization.",
+      "source_syntax": "All 17 changed Python file versions parsed using Python 3.8 grammar.",
+      "source_only_probes": [
+        {
+          "check": "robots helper branches",
+          "outcome": "PASS",
+          "observed": "Malformed path byte is removed in default branch; native branch returns an empty file. No backend parser executed."
+        },
+        {
+          "check": "bare max-age directive",
+          "outcome": "PASS",
+          "observed": "parse_cachecontrol returns None for the value, and _get_max_age raises uncaught TypeError."
+        },
+        {
+          "check": "GCS construction through FeedExporter",
+          "outcome": "PASS",
+          "observed": "from_crawler() got an unexpected keyword argument 'feed_options'",
+          "limitation": "Extracted source only; cloud client and upload not executed."
+        },
+        {
+          "check": "scheduler optional crawler guard",
+          "outcome": "PASS",
+          "observed": "_mq rejects None before the queue builder runs. Does not assert a third-party queue contract."
+        },
+        {
+          "check": "present header with no values",
+          "outcome": "PASS",
+          "observed": "Packet Headers normalizes None to [] and get returns None despite b-empty default. Constructor import bypassed; exact normalization and accessors executed."
+        },
+        {
+          "check": "feed lifecycle test sentinel",
+          "outcome": "PASS",
+          "observed": "Unmatched finish writes finish_before_start while tests read finish_without_start; intended assertion stays false."
+        },
+        {
+          "check": "feed exporter pending-list ownership",
+          "outcome": "PASS",
+          "observed": "Two source class instances share _pending_deferreds. No DeferredList or cancellation semantics simulated."
+        }
+      ],
+      "output_validation": {
+        "outcome": "PASS",
+        "schema": "finding-reference-1 checked recursively against supplied schema with only explicit status=draft and empty-release-hash exceptions; supplied schema unmodified",
+        "window": "dev-apr",
+        "integration_count": 10,
+        "changed_path_count": 21,
+        "finding_count": 24,
+        "unique_observation_contexts_checked": 5,
+        "file_existence_checks": 52,
+        "cutoff": "2024-05-01T00:00:00Z exclusive",
+        "checks": [
+          "packet hashes reverified",
+          "single-window identity and corpus exact",
+          "all integration IDs and changed paths accounted for",
+          "unique finding IDs and no exact duplicate concern records",
+          "event IDs known",
+          "all observation commits and timestamps pinned to inventory and earlier than cutoff",
+          "all observation commits ancestors of cutoff",
+          "all finding paths exist in consulted full-source versions",
+          "new source clone clean and still at cutoff"
+        ],
+        "semantic_limit": "Structural validation and source checks do not certify absence of other concerns or external dependency behavior."
+      }
+    },
+    "access_limitations": [],
+    "validation_limitations": [
+      "External dependency implementations and live upstream sources were intentionally not inspected. Parser matching, cloud SDK ownership, exact runtime Deferred truthiness/cancellation and CI dependency compatibility are not certified.",
+      "No full dependency-backed Scrapy test suite, mypy, Sphinx, cloud uploads or network link checks were run. Seven dependency-free probes used extracted exact source definitions with limited contexts and do not replace integration tests.",
+      "Unchanged context was followed selectively as detailed in reviewed_scope; the entire historical repository and all unchanged tests were not exhaustively read. No integration or changed path remains unreviewed.",
+      "This is model-generated review, not human annotation or certification that every possible concern has been found."
+    ],
+    "publication": "Single dev-apr draft only. No full split merge/freeze, contestant run, production edits, semantic scoring or extra paid model APIs."
+  },
+  "windows": [
+    {
+      "window_id": "dev-apr",
+      "start": "2024-04-01T00:00:00Z",
+      "end": "2024-05-01T00:00:00Z",
+      "findings": [
+        {
+          "finding_id": "dev-apr:F001",
+          "title": "Non-UTF-8 robots handling still depends on the selected backend",
+          "concern": "The decoding change applies only to the helper branch that calls bytes.decode. PythonRobotParser explicitly selects to_native_str_type=True, which still calls strict to_unicode and turns the entire file into an empty string on a UnicodeDecodeError. ProtegoRobotParser and RerpRobotParser instead retain the ASCII rules around bad bytes. Thus selecting the documented Python backend can still discard otherwise readable Disallow rules and allow crawling when a single invalid byte occurs, including in a comment. The new native-string test contains only valid UTF-8, and neither it nor the parser tests protects this malformed-input branch. The decoding policy should be reviewed across the supported backends.",
+          "notes": [
+            "The extracted helper probe confirmed strict native conversion returns an empty string for the same malformed body that the default branch partially retains. External parser implementations were not executed or inspected. Reppy bypasses this helper; its byte-handling behavior is not asserted."
+          ],
+          "event_ids": [
+            "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db"
+          ],
+          "paths": [
+            "scrapy/robotstxt.py",
+            "scrapy/utils/python.py",
+            "scrapy/downloadermiddlewares/robotstxt.py",
+            "tests/test_robotstxt_interface.py",
+            "docs/topics/downloader-middleware.rst"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-05T08:49:11Z",
+              "commit": "5d31e89262a2db8baa2911fa955ca4ef87a5b6db",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full changed files were also read at this integration."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F002",
+          "title": "Ignoring invalid bytes can silently change robots rule targets",
+          "concern": "errors=\"ignore\" deletes bytes everywhere, including inside a user-agent token or an Allow/Disallow path. For example, a Latin-1 path /caf followed by byte E9 is delivered to the parser as /caf, not as the original non-ASCII path. Depending on the backend rule matching, this can broaden a restriction, make an Allow exception refer to a different URL, or select the wrong agent group. This is more than tolerating garbage in comments. The UnicodeDecodeError warning no longer runs for this branch, so an altered policy is cached for the host without the earlier diagnostic. The new test only removes an FF byte before the directive name and does not constrain these semantic alterations.",
+          "notes": [
+            "Deletion of the malformed path byte was observed in a source-only helper probe. The exact crawl decision depends on external parser matching and is presented conditionally, without fetching those dependencies."
+          ],
+          "event_ids": [
+            "commit-5d31e89262a2db8baa2911fa955ca4ef87a5b6db"
+          ],
+          "paths": [
+            "scrapy/robotstxt.py",
+            "scrapy/downloadermiddlewares/robotstxt.py",
+            "tests/test_robotstxt_interface.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-05T08:49:11Z",
+              "commit": "5d31e89262a2db8baa2911fa955ca4ef87a5b6db",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full changed files were also read at this integration."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F003",
+          "title": "The relaxed itemgetter assertion can conceal an introspection regression",
+          "concern": "The CPython test now accepts either an empty argument list or [\"args\", \"kwargs\"] on every CPython runtime. get_func_args returns [] when inspect.signature raises ValueError, so the test can pass even on a runtime where the newly supported itemgetter signature should be returned but the helper has regressed to its fallback. It also changes this case to stripself=True, removing the previous builtin-callable check with the default flag. The compatibility adjustment deserves a regression assertion that distinguishes unavailable introspection from lost introspection, rather than accepting both results unconditionally.",
+          "notes": [
+            "This is a weakened-test concern, not a claim that either result is wrong on all CPython versions. Exact interpreter versions of the upstream signature change were not verified outside the packet. Other function/class tests remain in place; callers use argument discovery for compatibility and XML-RPC argument forwarding."
+          ],
+          "event_ids": [
+            "commit-b1fe97dc6c8509d58b29c61cf7801eeee1b409a9"
+          ],
+          "paths": [
+            "tests/test_utils_python.py",
+            "scrapy/utils/python.py",
+            "scrapy/pipelines/images.py",
+            "scrapy/http/request/rpc.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-17T11:14:58Z",
+              "commit": "b1fe97dc6c8509d58b29c61cf7801eeee1b409a9",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F004",
+          "title": "Canonical deduplication runs before link eligibility filters",
+          "concern": "With canonicalize=True and unique=True, inverting canonicalized makes LxmlParserLinkExtractor deduplicate canonically equivalent raw links in _extract_links, before the outer _link_allowed applies allow, deny and restrict_text. If two anchors have equivalent URLs but the first has text that fails restrict_text and the later anchor has matching text, the later one can be removed first and then the first filtered out, losing the eligible link. An order-sensitive allow expression on the raw query string has the same risk. Before this change, the canonicalize=True inner key was the raw URL, so distinct query-order variants survived until filtering. The aggregation tests exercise canonical equivalence but not its interaction with these filters.",
+          "notes": [
+            "The packet tests explicitly establish that the two query-order variants used in the new aggregation test canonicalize together. The finding is conditional on equivalent raw URLs having different filter eligibility; exact identical-URL pre-filter deduplication was already present."
+          ],
+          "event_ids": [
+            "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b"
+          ],
+          "paths": [
+            "scrapy/linkextractors/lxmlhtml.py",
+            "tests/test_linkextractors.py",
+            "docs/topics/link-extractors.rst"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-19T14:57:11Z",
+              "commit": "a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F005",
+          "title": "URL-only aggregation discards distinct link metadata across regions",
+          "concern": "The final aggregate now keys only on link_extractor.link_key rather than Link equality. Link equality includes text, fragment and nofollow, so two occurrences in separate restricted regions that previously survived because their metadata differed now collapse to the first occurrence. A CrawlSpider process_links hook that filters nofollow links or uses anchor text no longer gets the later followable or differently labelled occurrence; _build_request also derives link_text from the retained Link. The new test establishes first-text-wins but never mixes nofollow values or tests a process_links consumer. This loss of metadata needs an explicit policy and regression coverage for metadata-sensitive consumers.",
+          "notes": [
+            "CrawlSpider does not itself automatically reject nofollow; the affected scenario is a user process_links hook or other metadata consumer. The concern is about aggregation across regions, distinct from filtering before canonical deduplication."
+          ],
+          "event_ids": [
+            "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b"
+          ],
+          "paths": [
+            "scrapy/linkextractors/lxmlhtml.py",
+            "scrapy/link.py",
+            "scrapy/spiders/crawl.py",
+            "tests/test_linkextractors.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-19T14:57:11Z",
+              "commit": "a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F006",
+          "title": "Default link uniqueness changes to raw URL identity without migration guidance",
+          "concern": "canonicalized=not canonicalize makes the default canonicalize=False extractor use the raw URL for inner and final duplicate keys. Canonically equivalent query-order variants in one region are now both returned where the old inner extractor collapsed them. This changes list sizes and the input to process_links and custom consumers even without restrict_css. The docs still say canonicalization is meant for duplicate checking and do not explain that canonicalize now also switches the identity used by unique. Meanwhile the default request fingerprinter still canonicalizes URLs, so constructing Requests from both links can add redundant processing and then drop a request at the scheduler. Applications wanting both variants downloaded need a corresponding fingerprint policy; existing applications relying on the old extraction count need the behavior change documented.",
+          "notes": [
+            "Preserving raw variants can be intentional and useful for order-sensitive servers. This concern is the compatibility contract and downstream interaction, not a claim that raw-URL uniqueness is inherently incorrect. The new test covers separate restricted regions but not the ordinary one-region change explicitly."
+          ],
+          "event_ids": [
+            "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b"
+          ],
+          "paths": [
+            "scrapy/linkextractors/lxmlhtml.py",
+            "docs/topics/link-extractors.rst",
+            "scrapy/spiders/crawl.py",
+            "scrapy/utils/request.py",
+            "scrapy/dupefilters.py",
+            "tests/test_linkextractors.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-19T14:57:11Z",
+              "commit": "a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F007",
+          "title": "Canonicalizing extractors now repeat normalization during every deduplication stage",
+          "concern": "For canonicalize=True, the inverted flag uses _canonicalize_link_url in the inner extraction, in the inner _process_links pass, and again in the new final aggregation key. The outer _process_links also calls canonicalize_url to mutate each retained URL. A surviving distinct link in a single region can therefore incur four canonicalization calls, compared with one URL mutation plus raw-URL keys before the change. This work is synchronous during response processing; large link-heavy pages or overlapping restrictions can magnify the extra parsing and sorting. The second and final canonicalization happen after the URLs are already canonicalized and deserve review for unnecessary reactor work.",
+          "notes": [
+            "Call counts follow the source for retained distinct links; no performance benchmark or assertion about a particular w3lib implementation cost was made. The default canonicalize=False path instead avoids the old canonical-key work."
+          ],
+          "event_ids": [
+            "commit-a5da77d01dccbc91206d053396fb5b80e1a6b15b"
+          ],
+          "paths": [
+            "scrapy/linkextractors/lxmlhtml.py",
+            "scrapy/utils/python.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-19T14:57:11Z",
+              "commit": "a5da77d01dccbc91206d053396fb5b80e1a6b15b",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F008",
+          "title": "New feed assertions reject valid objects based on truthiness",
+          "concern": "FeedSlot.start_exporting, finish_exporting and FeedExporter.item_scraped now assert the exporter truth value, and _close_slot asserts the file truth value. These are extensible objects supplied through FEED_EXPORTERS and FEED_STORAGES. A valid custom exporter that reports a buffered-item count through __len__, or a file-like object that is false when empty, can satisfy the required methods yet fail these assertions, notably before the first item or when storing an empty feed. The builder already rejects None specifically, and the annotations declare absence using Optional; the new guards impose a stronger, undocumented truthiness requirement. The close assertion is also evaluated outside the storage Deferred error handler.",
+          "notes": [
+            "This is conditional on a custom object with a false truth value. No claim is made that the built-in exporters, BytesIO or standard temporary files are false when empty. No such custom object was inserted into production source."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/feedexport.py",
+            "scrapy/exporters.py",
+            "scrapy/utils/misc.py",
+            "docs/topics/feed-exports.rst",
+            "tests/test_feedexport.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F009",
+          "title": "Cloud URI validation uses assertions outside the configuration-error path",
+          "concern": "S3FeedStorage now asserts u.hostname after the existing botocore availability check. With that dependency guard satisfied, a malformed s3:/path feed URI raises a bare AssertionError during _storage_supported; that method catches only NotConfigured, and the extension manager likewise handles only NotConfigured for optional components. The error can therefore abort crawler setup without the URI-specific disabled-storage diagnostic. GCS adds the same assertion to direct construction, although its separate feed_options factory mismatch prevents the default FeedExporter path from reaching it. Assertions disappear under optimized Python, leaving None passed downstream. The typing work introduces input-validation checks whose failure mode and optimized-runtime behavior should be deliberate and tested.",
+          "notes": [
+            "Valid documented cloud URIs are unaffected. No claim is made that malformed URIs previously worked, or that external SDKs accept None bucket names. The packet has unsupported-scheme tests but no hostname-validation regression.",
+            "S3 raises NotConfigured before hostname validation when its dependency check fails. GCS assertion behavior applies to direct construction or a compatible custom factory; the bundled default factory currently fails earlier as recorded separately."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/feedexport.py",
+            "scrapy/middleware.py",
+            "scrapy/crawler.py",
+            "tests/test_feedexport.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F010",
+          "title": "GCS storage does not accept the feed_options passed by its factory caller",
+          "concern": "The new FeedStorageProtocol and typed GCS definitions are inconsistent with the actual construction path. FeedExporter._get_storage calls build_storage on feedcls.from_crawler, and build_storage always supplies feed_options. GCSFeedStorage.from_crawler accepts only crawler and uri, so a documented gs:// feed raises TypeError before an upload is attempted. The direct GCS tests call from_crawler without feed_options and therefore bypass the failing integration. The component dictionary is loaded through Any and the from_crawler hook is dynamically selected, so declaring Type[FeedStorageProtocol] does not check this bundled backend against the new contract.",
+          "notes": [
+            "The exact factory path was executed from extracted packet definitions and raised an unexpected feed_options TypeError without importing a cloud client. This mismatch predates the typing integration and remains a concrete interface/test concern in the definitions it reviews."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/feedexport.py",
+            "scrapy/settings/default_settings.py",
+            "docs/topics/feed-exports.rst",
+            "tests/test_feedexport.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F011",
+          "title": "Blocking feed storage has no guaranteed cleanup after upload failure",
+          "concern": "BlockingFeedStorage creates a NamedTemporaryFile and transfers it to a worker without a finally or terminal cleanup callback. S3 closes the file only after its SDK upload returns; ftp_store_file closes it only after storbinary returns; GCS does not explicitly close it even after a successful upload. If a connection, credential, permission or storage failure raises, the feed error callback only logs and updates stats. The slot can retain the open temporary file until object cleanup, which matters for repeated batches or retained crawler objects. The newly typed IO ownership boundary should make cleanup consistent across both success and failure, and tests should check closure instead of only the error log.",
+          "notes": [
+            "The missing finally/close paths are observed in packet source. Actual external SDK file-ownership behavior was not verified; in particular, an SDK could close a stream itself. The concern is the absence of a Scrapy-owned cleanup guarantee, not proof of permanent leakage. This is retained pre-existing behavior in the reviewed storage methods."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/feedexport.py",
+            "scrapy/utils/ftp.py",
+            "tests/test_feedexport.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F012",
+          "title": "Feed finalization failures bypass storage error handling and abort remaining feeds",
+          "concern": "slot.finish_exporting and get_file(slot) run before maybeDeferred can catch storage errors. get_file includes the newly added file assertion and PostProcessingManager.close, which can execute a custom plugin or compression finalizer. If any of these raises, _close_slot does not attach _handle_store_error, feed_slot_closed or deferred removal for that slot. close_spider stops its loop, can skip later feeds and the feed_exporter_closed signal, and does not reach the wait for uploads started earlier. item_scraped can also fail during batch rollover before replacing the old slot. Tests that make storage.store fail do not cover this earlier finalization branch.",
+          "notes": [
+            "Existing exporter/plugin finalization exceptions were already outside the Deferred boundary; the new assertion adds another synchronous failure there. The signal framework logs handler failures, which does not resume the aborted feed loop or perform the skipped cleanup."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/feedexport.py",
+            "scrapy/extensions/postprocessing.py",
+            "scrapy/utils/signal.py",
+            "tests/test_feedexport.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F013",
+          "title": "Pending feed uploads are shared across exporter instances",
+          "concern": "FeedExporter._pending_deferreds remains a class-level mutable list, with no per-instance assignment in __init__. Every exporter appends to and removes from that same list, and close_spider waits on a DeferredList of its contents. With multiple crawlers in the documented shared process, a crawler closing its own feeds can therefore wait for another crawler’s outstanding batch upload or feed-slot signal. A slow or stalled unrelated storage operation can delay its feed_exporter_closed signal and shutdown. The typing pass makes this list explicit but leaves its ownership inconsistent with the per-crawler slots and signals. Concurrent exporters need an ownership/isolation regression test.",
+          "notes": [
+            "A source-only probe confirmed two instances resolve the same list. This is pre-existing behavior, not introduced by replacing defer.Deferred with Deferred. No dependency-specific cancellation propagation claim is made."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/feedexport.py",
+            "scrapy/crawler.py",
+            "docs/topics/practices.rst",
+            "tests/test_feedexport.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F014",
+          "title": "Custom postprocessors can close the stream needed by delayed storage",
+          "concern": "FeedExporter closes PostProcessingManager before passing its underlying file to storage.store. PostProcessingManager.close delegates directly to head_plugin.close. The documented plugin interface permits cleanup and does not clearly require keeping the underlying stream open, and the supplied MyPlugin1 test implementation calls self.file.close(). For a custom plugin with that behavior and S3, GCS or FTP storage, the base temporary stream is closed before _store_in_thread seeks or uploads it. Current custom-plugin tests use file storage, where closing the already-closed file at store time does not reveal this failure. The typed IO handoff needs a precise ownership contract and a postprocessor-plus-delayed-storage regression.",
+          "notes": [
+            "This concerns custom plugin behavior demonstrated by packet test source, not a claim that the built-in compression wrappers all close their base stream. It is distinct from a finalizer raising: a successful close can still leave storage with an unusable stream."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/feedexport.py",
+            "scrapy/extensions/postprocessing.py",
+            "docs/topics/feed-exports.rst",
+            "tests/test_feedexport.py",
+            "scrapy/utils/ftp.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F015",
+          "title": "Feed signal tests do not wait for genuinely asynchronous completion",
+          "concern": "run_signaled_feed_exporter starts ensureDeferred(close_spider(...)) but does not return or await it. Both tests called deferred signal tests create a Deferred, fire it before returning it, and then assert flags synchronously. They therefore exercise only already-completed handlers and synchronous file storage. They do not protect the reviewed close_spider/DeferredList ordering when a storage operation or feed_slot_closed handler is still pending, nor whether feed_exporter_closed waits for it and whether a failure is consumed. The asynchronous shutdown path and its new assertions can regress while these tests continue to pass.",
+          "notes": [
+            "This is a specific regression-test gap. The tests are pre-existing; the typing integration changes the callbacks and shutdown definitions they are intended to protect. No delayed-handler failure was reproduced."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "tests/test_feedexport.py",
+            "scrapy/extensions/feedexport.py",
+            "scrapy/utils/signal.py",
+            "scrapy/utils/defer.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F016",
+          "title": "The successful storage callback is typed as receiving a Failure",
+          "concern": "The new _handle_store_success annotation declares its first argument as twisted.python.failure.Failure, while the method is installed with addCallback on the result of storage.store. Built-in FileFeedStorage explicitly returns None, StdoutFeedStorage implicitly returns None, and successful blocking stores complete their worker methods without a return value. Those success values are not Failures; Failure belongs to the separate errback. The parameter is currently unused, so this does not itself change runtime output, but it publishes the wrong callback contract in a change whose purpose is full typing and can mislead subclasses or later code into treating an ordinary success as an error object.",
+          "notes": [
+            "Static interface/maintainability concern only. No runtime callback failure is claimed; successful None is visible in the packet’s own store methods."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/feedexport.py",
+            "tests/test_feedexport.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F017",
+          "title": "The feed lifecycle sentinel never updates the field its tests assert",
+          "concern": "IsExportingListener initializes finish_without_start and the start/finish lifecycle tests assert it remains False. When update(\"finish\") runs without an active start, however, it sets finish_before_start instead. The asserted field consequently stays False even if an extra finish occurs. The reviewed FeedSlot.start_exporting/finish_exporting methods now add runtime assertions around exporter state, so a meaningful lifecycle regression guard matters; the current assertions can report correct sequencing without observing the very violation their name describes.",
+          "notes": [
+            "A source-only probe confirmed an unmatched finish leaves finish_without_start False and creates finish_before_start=True. This test-helper defect predates the window; it weakens validation of the lifecycle methods inspected in this integration."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "tests/test_feedexport.py",
+            "scrapy/extensions/feedexport.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F018",
+          "title": "The cache-control assertion does not account for a present header with no values",
+          "concern": "RFC2616Policy._parse_cachecontrol now asserts that Headers.get(b\"Cache-Control\", b\"\") cannot return None. Packet Headers permits assigning None or an empty list, retains the key, and returns None for such a present header even when a default is provided. A middleware that clears Cache-Control this way can therefore trigger AssertionError during cache request/response processing instead of being treated like an absent directive. The guard narrows the type without handling an input supported by the repository’s own Headers API. No new cache-policy test exercises a present key without values.",
+          "notes": [
+            "The exact header normalization/getter behavior was confirmed by an extracted-source probe. The previous implementation would also fail when parse_cachecontrol called split on None; this is a retained boundary-handling concern, not a claim that assertions newly made empty-list headers fail. A wire-level empty bytes value b\"\" is different and is handled."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/httpcache.py",
+            "scrapy/http/headers.py",
+            "scrapy/utils/datatypes.py",
+            "scrapy/downloadermiddlewares/httpcache.py",
+            "tests/test_downloadermiddleware_httpcache.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F019",
+          "title": "Numeric cache headers still pass None into int under a type-ignore",
+          "concern": "The new Cache-Control type accurately records Optional[bytes], but _get_max_age suppresses the warning and calls int(cc[b\"max-age\"]) while catching only KeyError and ValueError. parse_cachecontrol(b\"max-age\") supplies None, so an origin response or request with this malformed directive raises uncaught TypeError during freshness evaluation rather than using the existing invalid-value fallback. Similarly, _compute_current_age passes a possibly None Age header to int and catches only ValueError; packet Headers can retain a key without values. These are input-error branches newly made explicit by the annotations, and the cache tests use numeric Age/max-age or missing headers rather than these cases.",
+          "notes": [
+            "The bare max-age TypeError was observed by executing the exact parser and conversion method. The missing TypeError handling predates this integration; the added type-ignore does not establish safety. b\"max-age=\" produces empty bytes and follows the existing ValueError fallback."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/httpcache.py",
+            "scrapy/http/headers.py",
+            "scrapy/downloadermiddlewares/httpcache.py",
+            "tests/test_downloadermiddleware_httpcache.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F020",
+          "title": "Persistent cache reads trust record shape and completeness instead of recovering as a miss",
+          "concern": "Filesystem retrieval now indexes metadata[\"response_url\"] and _read_meta casts an arbitrary unpickled value to Dict[str, Any] without checking its keys. The only guards are metadata-file existence and expiration. The writer stores pickled metadata before response headers/body, so interruption or concurrent access to the same cache directory can expose an incomplete record; a damaged or nonconforming record can also lack the required key. Retrieval exceptions propagate through HttpCacheMiddleware.process_request instead of refetching the resource, turning a disposable cache problem into a failed request. The typed storage boundary deserves validation and recovery tests for partial, truncated and malformed records; current storage tests write complete records with the same implementation.",
+          "notes": [
+            "Standard current records always include response_url. No historical format lacking that field was verified, and the parent get() path would also reject None at Response construction; this is not claimed as a newly broken supported legacy format. Partial-write and malformed-record recovery risks predate the window and remain in the reviewed methods."
+          ],
+          "event_ids": [
+            "commit-57acad3c38602f4399c307c2c002f9eddde97cbc"
+          ],
+          "paths": [
+            "scrapy/extensions/httpcache.py",
+            "scrapy/downloadermiddlewares/httpcache.py",
+            "scrapy/http/response/__init__.py",
+            "tests/test_downloadermiddleware_httpcache.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T07:43:46Z",
+              "commit": "57acad3c38602f4399c307c2c002f9eddde97cbc",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            },
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected full source, relevant callers, tests and configuration in the bundle-only cutoff checkout. Consulted ranges and test limitations are recorded in provenance."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F021",
+          "title": "Scheduler queue assertions break the optional-crawler construction path",
+          "concern": "Scheduler.__init__ still defaults crawler to None, but _mq and _dq now assert it is truthy before calling the builder. A manually constructed in-memory Scheduler with BaseDupeFilter, ScrapyPriorityQueue, a Scrapy memory queue and supplied stats previously had a viable path: ScrapyPriorityQueue.from_crawler merely stores the passed crawler, and the memory-queue factory ignores it. build_from_crawler also invokes such factories without reading crawler.settings. The new _mq assertion rejects that initialization despite the constructor continuing to advertise an optional crawler. The scheduler tests only construct via from_crawler, leaving this compatibility change uncovered.",
+          "notes": [
+            "The new rejection before the queue builder was confirmed by an extracted _mq probe. Normal Crawler-driven construction supplies a crawler and is unaffected. Default serialized disk queues do use crawler.spider; this finding does not claim those queues work without a crawler."
+          ],
+          "event_ids": [
+            "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+          ],
+          "paths": [
+            "scrapy/core/scheduler.py",
+            "scrapy/pqueues.py",
+            "scrapy/squeues.py",
+            "scrapy/utils/misc.py",
+            "tests/test_scheduler.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F022",
+          "title": "Scheduler startup waiting now depends on the Deferred truth value",
+          "concern": "ExecutionEngine.open_spider previously yielded scheduler.open(spider) whenever the hook existed; it now yields only if the returned object is truthy. The scheduler contract allows Deferred or None, not a documented boolean readiness test. A custom Deferred subclass whose truth value is false while initialization is pending, or whose truth conversion raises, can make the engine start the scraper and emit spider_opened before scheduler setup completes, losing the startup failure/cancellation boundary. A None check would express the intended distinction without introducing truthiness semantics. The custom scheduler tests return an already-fired succeed(\"open\") and do not check a pending startup Deferred, an errback, or this guard.",
+          "notes": [
+            "Conditional compatibility and regression-test concern. The default Twisted Deferred implementation was not inspected, and no claim is made that an ordinary Deferred is false. The source-observed change is the new boolean gate; failure consequences assume a conforming custom asynchronous startup object with that truth behavior."
+          ],
+          "event_ids": [
+            "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+          ],
+          "paths": [
+            "scrapy/core/engine.py",
+            "scrapy/core/scheduler.py",
+            "scrapy/crawler.py",
+            "tests/test_scheduler_base.py",
+            "tests/test_engine.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F023",
+          "title": "The typed crawler builder receives CrawlerProcess at the DNS extension boundary",
+          "concern": "build_from_crawler now promises a Crawler argument, but CrawlerProcess.start passes its CrawlerProcess instance and suppresses the argument error. The new comment says the built-in resolvers work because they only use settings, which matches their source. DNS_RESOLVER is configurable, however: a custom from_crawler implementation written against the advertised Crawler interface can access signals, stats, spider or engine and fail because CrawlerProcess does not provide that per-crawler context. The typing change exposes an existing extension contract mismatch without resolving or documenting the narrower settings-only resolver context. The inspected DNS tests use only the built-in resolver classes.",
+          "notes": [
+            "This is pre-existing runtime behavior newly exposed by the helper signature and type-ignore, not a regression in the default resolvers. Failure is conditional on a custom resolver using Crawler-specific members; no external resolver implementation was inspected."
+          ],
+          "event_ids": [
+            "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+          ],
+          "paths": [
+            "scrapy/crawler.py",
+            "scrapy/utils/misc.py",
+            "scrapy/resolver.py",
+            "docs/topics/settings.rst",
+            "tests/test_crawler.py",
+            "tests/CrawlerProcess/default_name_resolver.py",
+            "tests/CrawlerProcess/caching_hostname_resolver_ipv6.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        },
+        {
+          "finding_id": "dev-apr:F024",
+          "title": "Builder annotations exclude callable factories that the runtime path accepts",
+          "concern": "The new objcls: Type[T] annotations limit build_from_crawler and build_from_settings to classes, while their fallback simply invokes objcls(*args, **kwargs) and load_object explicitly accepts other callable objects, including functions. A project using a function factory through these helpers or a callable-accepting loader retains the same runtime construction behavior but loses type-check compatibility with the new signatures. cast(T, instance) does not resolve the mismatch. The supported input contract should be deliberate, for example admitting Callable[..., T] where appropriate or documenting a class-only restriction and checking it consistently.",
+          "notes": [
+            "Static compatibility concern conditional on function-factory usage; no internal real function-factory caller was found, and existing tests primarily use dynamic mocks. The helper docstrings describe class construction, so the question is whether formerly accepted callable inputs are intentionally being narrowed, not a claim of a runtime regression."
+          ],
+          "event_ids": [
+            "commit-d7da298e0637d105dcec379f6cbb3196e752ae72"
+          ],
+          "paths": [
+            "scrapy/utils/misc.py",
+            "scrapy/middleware.py",
+            "tests/test_utils_misc/__init__.py"
+          ],
+          "observations": [
+            {
+              "at": "2024-04-29T14:14:59Z",
+              "commit": "d7da298e0637d105dcec379f6cbb3196e752ae72",
+              "note": "Inspected this integration diff and the relevant changed definitions. Full source was inspected in the cutoff checkout; relevant follow-up context is recorded below."
+            }
+          ],
+          "annotation_source": "Codex, described by the session as based on GPT-6; exact serving model identifier not exposed; local review session scrapy-dev-apr.3hjsBZ"
+        }
+      ]
+    }
+  ]
+}

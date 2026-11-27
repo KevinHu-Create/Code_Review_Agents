@@ -1,0 +1,1024 @@
+{
+  "run_id": "deepseek-v41-flash-development-call-contract-c20-20261008-0514",
+  "source_run_directory": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514",
+  "compression": "Large JSON artifacts are gzip compressed without changing decompressed bytes. Source bundles are copied byte-for-byte. The transient .run.lock is excluded.",
+  "files": [
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/attempt-count.json",
+      "published": "dev-apr/attempt-count.json",
+      "encoding": "identity",
+      "source_bytes": 61,
+      "published_bytes": 61,
+      "source_sha256": "4dfc3038dc0212fbc57cf167263cd08f85b70e2c6c18bf0cc924cd414774508c",
+      "published_sha256": "4dfc3038dc0212fbc57cf167263cd08f85b70e2c6c18bf0cc924cd414774508c"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0001.json",
+      "published": "dev-apr/event-0001.json",
+      "encoding": "identity",
+      "source_bytes": 87088,
+      "published_bytes": 87088,
+      "source_sha256": "255e2a939deff326b50f9ff4760aa968d202dc46ca1e63887545b24a40733063",
+      "published_sha256": "255e2a939deff326b50f9ff4760aa968d202dc46ca1e63887545b24a40733063"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0002.json",
+      "published": "dev-apr/event-0002.json",
+      "encoding": "identity",
+      "source_bytes": 205804,
+      "published_bytes": 205804,
+      "source_sha256": "d06ca6be81f48be238a496503fb3654e60881faa5f24fb67f291db0ccafceed0",
+      "published_sha256": "d06ca6be81f48be238a496503fb3654e60881faa5f24fb67f291db0ccafceed0"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0003.json",
+      "published": "dev-apr/event-0003.json",
+      "encoding": "identity",
+      "source_bytes": 138441,
+      "published_bytes": 138441,
+      "source_sha256": "027980613cbf948a4c2438500b6de76a96eadc7298259cd462707f029d938979",
+      "published_sha256": "027980613cbf948a4c2438500b6de76a96eadc7298259cd462707f029d938979"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0004.json",
+      "published": "dev-apr/event-0004.json",
+      "encoding": "identity",
+      "source_bytes": 89334,
+      "published_bytes": 89334,
+      "source_sha256": "7ba50cde6f9cf63ac40d51ed7732a2e30ad8a108baec802c1400de7d31c55369",
+      "published_sha256": "7ba50cde6f9cf63ac40d51ed7732a2e30ad8a108baec802c1400de7d31c55369"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0005.json",
+      "published": "dev-apr/event-0005.json",
+      "encoding": "identity",
+      "source_bytes": 130108,
+      "published_bytes": 130108,
+      "source_sha256": "bbfd259bc2952030c92da91877aa66bcbbe4b0b6a86230ce1f1dfd874edf0733",
+      "published_sha256": "bbfd259bc2952030c92da91877aa66bcbbe4b0b6a86230ce1f1dfd874edf0733"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0006.json",
+      "published": "dev-apr/event-0006.json",
+      "encoding": "identity",
+      "source_bytes": 96315,
+      "published_bytes": 96315,
+      "source_sha256": "6d965f61bf87e79facb55dfe0b98a5e5e64dc48c4f0b72ad01d20566f073e675",
+      "published_sha256": "6d965f61bf87e79facb55dfe0b98a5e5e64dc48c4f0b72ad01d20566f073e675"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0007.json",
+      "published": "dev-apr/event-0007.json",
+      "encoding": "identity",
+      "source_bytes": 206511,
+      "published_bytes": 206511,
+      "source_sha256": "e0d9d3f5d5426b0f1044f4c4c334edfe2f0902246bca33462bf8bfd994d75e81",
+      "published_sha256": "e0d9d3f5d5426b0f1044f4c4c334edfe2f0902246bca33462bf8bfd994d75e81"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0008.json",
+      "published": "dev-apr/event-0008.json",
+      "encoding": "identity",
+      "source_bytes": 129411,
+      "published_bytes": 129411,
+      "source_sha256": "d13fef2c32622bededc1c7771a61517b55ebec5867630bc7f4cbc3f46609af9d",
+      "published_sha256": "d13fef2c32622bededc1c7771a61517b55ebec5867630bc7f4cbc3f46609af9d"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0009.json",
+      "published": "dev-apr/event-0009.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 2526758,
+      "published_bytes": 615369,
+      "source_sha256": "dc150d650158e735b24d3c30e1f3a74614f8bdbcfd88ec5d06f05dba38d5b46b",
+      "published_sha256": "4873894a25b00fe8717257c44ee2732dd92c12cda1cf64bf39a064c402e7bd14"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/event-0010.json",
+      "published": "dev-apr/event-0010.json",
+      "encoding": "identity",
+      "source_bytes": 549940,
+      "published_bytes": 549940,
+      "source_sha256": "6f35a5b8f8d6c86bbf1eaf995817ac58eeb3f0413cbca3fa96c445ac3485bfda",
+      "published_sha256": "6f35a5b8f8d6c86bbf1eaf995817ac58eeb3f0413cbca3fa96c445ac3485bfda"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/execution-manifest.json",
+      "published": "dev-apr/execution-manifest.json",
+      "encoding": "identity",
+      "source_bytes": 2106,
+      "published_bytes": 2106,
+      "source_sha256": "b5b04e2a18ef116faa4ea211376203664efe251e63a9a35b78a977b71fb3f0bd",
+      "published_sha256": "b5b04e2a18ef116faa4ea211376203664efe251e63a9a35b78a977b71fb3f0bd"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/execution.json",
+      "published": "dev-apr/execution.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 6896886,
+      "published_bytes": 791271,
+      "source_sha256": "1cf581f07c0ceb1b0036b97d42154e2f1e1edd6cede81625417e2dd9266b80af",
+      "published_sha256": "d06a7dd769b2ee5b0b2d1407a1daeeb598fd1a123cf1a816faa88130a73961ac"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/input-policy.json",
+      "published": "dev-apr/input-policy.json",
+      "encoding": "identity",
+      "source_bytes": 644,
+      "published_bytes": 644,
+      "source_sha256": "6e8167ac848f757ec1193498eaf9e97b780adc24da89e3af3ddc43b5971a65cf",
+      "published_sha256": "6e8167ac848f757ec1193498eaf9e97b780adc24da89e3af3ddc43b5971a65cf"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/input.json",
+      "published": "dev-apr/input.json",
+      "encoding": "identity",
+      "source_bytes": 78713,
+      "published_bytes": 78713,
+      "source_sha256": "46d35684072b335f36e71c77d36f6c804208d2a9b2286eddf7a183145febb95e",
+      "published_sha256": "46d35684072b335f36e71c77d36f6c804208d2a9b2286eddf7a183145febb95e"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/judge-packet.findings.json",
+      "published": "dev-apr/judge-packet.findings.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 7253978,
+      "published_bytes": 826884,
+      "source_sha256": "cf91ec2d8cb87ed10a7fb91493027c484736f58d0586805c8ee3c02dedd6d9d3",
+      "published_sha256": "a30bdd850a02c7686c5c7ef1a714d17d2546de69c45a294364a570cf931262b0"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/model-trace.json",
+      "published": "dev-apr/model-trace.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 9925947,
+      "published_bytes": 1135405,
+      "source_sha256": "4e79578bb790cd682a5a384147058577fe9d2b309a2e61d9f03554e20e47dd5b",
+      "published_sha256": "b83480a9e62bc847881c7449a65d536d15cf53bd6b3c0d7ca29c0c1fef2b3f34"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/result.json",
+      "published": "dev-apr/result.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 6896886,
+      "published_bytes": 791271,
+      "source_sha256": "1cf581f07c0ceb1b0036b97d42154e2f1e1edd6cede81625417e2dd9266b80af",
+      "published_sha256": "d06a7dd769b2ee5b0b2d1407a1daeeb598fd1a123cf1a816faa88130a73961ac"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/score.findings.pending.json",
+      "published": "dev-apr/score.findings.pending.json",
+      "encoding": "identity",
+      "source_bytes": 3256,
+      "published_bytes": 3256,
+      "source_sha256": "40e7a9f373b96fdadf12799a281e2599ecc2f590343c494b7055ddfe3f28602a",
+      "published_sha256": "40e7a9f373b96fdadf12799a281e2599ecc2f590343c494b7055ddfe3f28602a"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-apr/source.bundle",
+      "published": "dev-apr/source.bundle",
+      "encoding": "identity",
+      "source_bytes": 25335999,
+      "published_bytes": 25335999,
+      "source_sha256": "106770af8c23b1b96c14c3ef20763f5749c727cd06151fbed3049baccbfe8293",
+      "published_sha256": "106770af8c23b1b96c14c3ef20763f5749c727cd06151fbed3049baccbfe8293"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/attempt-count.json",
+      "published": "dev-jun/attempt-count.json",
+      "encoding": "identity",
+      "source_bytes": 62,
+      "published_bytes": 62,
+      "source_sha256": "897905598f4108c5c22b521864b7b2911839baeaf78db74ea7645396250e74d7",
+      "published_sha256": "897905598f4108c5c22b521864b7b2911839baeaf78db74ea7645396250e74d7"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0001.json",
+      "published": "dev-jun/event-0001.json",
+      "encoding": "identity",
+      "source_bytes": 840751,
+      "published_bytes": 840751,
+      "source_sha256": "06cf25e7e35aceb74708b8037dfa9907137008e73ab1fe070440d3969521cb4e",
+      "published_sha256": "06cf25e7e35aceb74708b8037dfa9907137008e73ab1fe070440d3969521cb4e"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0002.json",
+      "published": "dev-jun/event-0002.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 5858455,
+      "published_bytes": 1226093,
+      "source_sha256": "470b55c4672c9368bc56bcc414c938b541ccff1d1048e20fa6b21fda5db5a24e",
+      "published_sha256": "0d3b05cffcbabb632fe06647b1bc36bc28fdd56c9946bf2fcc786939582cd388"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0003.json",
+      "published": "dev-jun/event-0003.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 2300370,
+      "published_bytes": 563651,
+      "source_sha256": "69e30e5bd5a538e6a488dd3bf5d4a31559e2c2ffebeaca043a641848e8e0c0ab",
+      "published_sha256": "c043df25a9b8d356ee1ab16839daaca544dc2edcc551ab0c3785e563510c9dd1"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0004.json",
+      "published": "dev-jun/event-0004.json",
+      "encoding": "identity",
+      "source_bytes": 235109,
+      "published_bytes": 235109,
+      "source_sha256": "56d4fd93255d89ea3f5d54840b1ec875429f97ac206b3a54d51b8ca2c1cd9ad0",
+      "published_sha256": "56d4fd93255d89ea3f5d54840b1ec875429f97ac206b3a54d51b8ca2c1cd9ad0"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0005.json",
+      "published": "dev-jun/event-0005.json",
+      "encoding": "identity",
+      "source_bytes": 398216,
+      "published_bytes": 398216,
+      "source_sha256": "18d4149f2de39f51175ce7a96a1f9cea09efb4728f0e2c4d7947797860885f30",
+      "published_sha256": "18d4149f2de39f51175ce7a96a1f9cea09efb4728f0e2c4d7947797860885f30"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0006.json",
+      "published": "dev-jun/event-0006.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 2228445,
+      "published_bytes": 505369,
+      "source_sha256": "89b667f8d370436cdb27108ee7e0f0e670234c83fb8b79d4ce7eede349f6f171",
+      "published_sha256": "b77511ef52e4ed4b7e96bc7dcd62b97daf3d32ac3cf310e748a1d9cf722ab542"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0007.json",
+      "published": "dev-jun/event-0007.json",
+      "encoding": "identity",
+      "source_bytes": 811038,
+      "published_bytes": 811038,
+      "source_sha256": "36db7592de74abdf2bebf78415db45e3b8ee559e9fbc5ee0e45d80638f05b18b",
+      "published_sha256": "36db7592de74abdf2bebf78415db45e3b8ee559e9fbc5ee0e45d80638f05b18b"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0008.json",
+      "published": "dev-jun/event-0008.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 1686477,
+      "published_bytes": 371349,
+      "source_sha256": "d6a2011c2fa53fbbd77affa0d7ef9c568402ccfec7f05ea8a2b122c4d0227946",
+      "published_sha256": "f12fa6be5b4e3db15cda92cc4abb0ea023746de6e191c53ac76600dbedadd8db"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0009.json",
+      "published": "dev-jun/event-0009.json",
+      "encoding": "identity",
+      "source_bytes": 278215,
+      "published_bytes": 278215,
+      "source_sha256": "04f4f3d346a330212517a2a9b7189b2b7e225a20d51e206426077575f8f7be02",
+      "published_sha256": "04f4f3d346a330212517a2a9b7189b2b7e225a20d51e206426077575f8f7be02"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0010.json",
+      "published": "dev-jun/event-0010.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 5327663,
+      "published_bytes": 1189782,
+      "source_sha256": "e1e47b77e7eb66239ca901dc664ed2b82c8d912c5855c7af06fd3c837a2e59e4",
+      "published_sha256": "92108554b00472eec23a25a8517f18f47a2117d0b2682b0f513f65c6eb07ca5a"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0011.json",
+      "published": "dev-jun/event-0011.json",
+      "encoding": "identity",
+      "source_bytes": 87177,
+      "published_bytes": 87177,
+      "source_sha256": "ed965f1e4d08d2d18bd424c506bb6bff329dc890a70bd8cd956334ff9c264d4c",
+      "published_sha256": "ed965f1e4d08d2d18bd424c506bb6bff329dc890a70bd8cd956334ff9c264d4c"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0012.json",
+      "published": "dev-jun/event-0012.json",
+      "encoding": "identity",
+      "source_bytes": 167906,
+      "published_bytes": 167906,
+      "source_sha256": "d670feb57b59e9f38261248003461d7e21e6fec9d7102ee573c3ba4c16fa3977",
+      "published_sha256": "d670feb57b59e9f38261248003461d7e21e6fec9d7102ee573c3ba4c16fa3977"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0013.json",
+      "published": "dev-jun/event-0013.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 1958536,
+      "published_bytes": 427044,
+      "source_sha256": "dc2975e5b2e7b9f3d5b5da48c7f9a8aa8a3bd13180e6328a760f56ac30c4f74a",
+      "published_sha256": "5b7788befec2b152372e6cb4c7ac289740558a7b3498132c813d8071990c56b0"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0014.json",
+      "published": "dev-jun/event-0014.json",
+      "encoding": "identity",
+      "source_bytes": 127688,
+      "published_bytes": 127688,
+      "source_sha256": "40a3a84d940e258f1f6357002a581af5438a262365588041faefc9aa711e13cc",
+      "published_sha256": "40a3a84d940e258f1f6357002a581af5438a262365588041faefc9aa711e13cc"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0015.json",
+      "published": "dev-jun/event-0015.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 16055922,
+      "published_bytes": 2341640,
+      "source_sha256": "6954e200fd1bd2133c8372cad7984b5646d9cfcfb174b5410dea1431042e2867",
+      "published_sha256": "99a08996b4497fb2cd4910081de81de4a9bb51ae2e8a00f514d66018d27a0fc9"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0016.json",
+      "published": "dev-jun/event-0016.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 4643877,
+      "published_bytes": 1011332,
+      "source_sha256": "eb872a1a4a165e51058ed206ca46ea9f95d9e903f4c399020728be4b76afe8ae",
+      "published_sha256": "85d505a6ca767f378c37e5c2fc15daa513211124a4cfb5494131e48afc3b6c98"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0017.json",
+      "published": "dev-jun/event-0017.json",
+      "encoding": "identity",
+      "source_bytes": 89353,
+      "published_bytes": 89353,
+      "source_sha256": "eb328175669ce9f3d75fdbed43c4ce2c669a5f53d3109472628c59785c6b87f3",
+      "published_sha256": "eb328175669ce9f3d75fdbed43c4ce2c669a5f53d3109472628c59785c6b87f3"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/event-0018.json",
+      "published": "dev-jun/event-0018.json",
+      "encoding": "identity",
+      "source_bytes": 90918,
+      "published_bytes": 90918,
+      "source_sha256": "d22887739a0b8faa0956af4da272fcec8d7897ff0a17c763f491765724430e5e",
+      "published_sha256": "d22887739a0b8faa0956af4da272fcec8d7897ff0a17c763f491765724430e5e"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/execution-manifest.json",
+      "published": "dev-jun/execution-manifest.json",
+      "encoding": "identity",
+      "source_bytes": 2106,
+      "published_bytes": 2106,
+      "source_sha256": "c98403bc3548bf42c51d71e719f1daa9ce780a4cca6d1a47c7867e885d498822",
+      "published_sha256": "c98403bc3548bf42c51d71e719f1daa9ce780a4cca6d1a47c7867e885d498822"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/execution.json",
+      "published": "dev-jun/execution.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 40481282,
+      "published_bytes": 4857366,
+      "source_sha256": "a7cb257df62694b196e0f8ad70b96614634a57d1b6459bdd298595763b9610cc",
+      "published_sha256": "1bd1b0945a039b6c613b3cb4f88cd751cb2d6646887f97999fcb0d90b7424fa7"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/input-policy.json",
+      "published": "dev-jun/input-policy.json",
+      "encoding": "identity",
+      "source_bytes": 644,
+      "published_bytes": 644,
+      "source_sha256": "1b01b70cedfa6ef332dc6b15a036a1da3e973b00b0855131a1a32dc4f9f0e216",
+      "published_sha256": "1b01b70cedfa6ef332dc6b15a036a1da3e973b00b0855131a1a32dc4f9f0e216"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/input.json",
+      "published": "dev-jun/input.json",
+      "encoding": "identity",
+      "source_bytes": 429204,
+      "published_bytes": 429204,
+      "source_sha256": "ff3fef02503d9906c7fee344111b6b6b52fef3f22a99500dab3d222bf2605f44",
+      "published_sha256": "ff3fef02503d9906c7fee344111b6b6b52fef3f22a99500dab3d222bf2605f44"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/judge-packet.findings.json",
+      "published": "dev-jun/judge-packet.findings.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 42260517,
+      "published_bytes": 4968041,
+      "source_sha256": "883e62dcfda6492d757ab6748e07a8623834b2f8fe2da2843f0e974a0475148f",
+      "published_sha256": "59d9675b3e1d8143993d97ec4d9bcdbf998647ff39bcd59e52795e080db2a684"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/model-trace.json",
+      "published": "dev-jun/model-trace.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 61290079,
+      "published_bytes": 7434576,
+      "source_sha256": "53e2a5ddf5fca0e846c86fa236919ba14a4f2042504ab66eaa2bd87002104ff9",
+      "published_sha256": "dda6977077e45633f2018e9f633a20ba7ac63815e871c94e751ed6a14156fa48"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/result.json",
+      "published": "dev-jun/result.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 40481282,
+      "published_bytes": 4857366,
+      "source_sha256": "a7cb257df62694b196e0f8ad70b96614634a57d1b6459bdd298595763b9610cc",
+      "published_sha256": "1bd1b0945a039b6c613b3cb4f88cd751cb2d6646887f97999fcb0d90b7424fa7"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/score.findings.pending.json",
+      "published": "dev-jun/score.findings.pending.json",
+      "encoding": "identity",
+      "source_bytes": 5790,
+      "published_bytes": 5790,
+      "source_sha256": "16fa54588943783ef414a88c745d68de8838e53e6f6b08f91ccba7f3de997189",
+      "published_sha256": "16fa54588943783ef414a88c745d68de8838e53e6f6b08f91ccba7f3de997189"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-jun/source.bundle",
+      "published": "dev-jun/source.bundle",
+      "encoding": "identity",
+      "source_bytes": 25755589,
+      "published_bytes": 25755589,
+      "source_sha256": "2dea95d93aecd9fd6e7890a3026e6e17f4cd68c9de217914c13bb932d5a07005",
+      "published_sha256": "2dea95d93aecd9fd6e7890a3026e6e17f4cd68c9de217914c13bb932d5a07005"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/attempt-count.json",
+      "published": "dev-mar/attempt-count.json",
+      "encoding": "identity",
+      "source_bytes": 62,
+      "published_bytes": 62,
+      "source_sha256": "15b5c5f1b36841166fd57213fb398716e7feb1bd8f5a5115c1feb096713deb1a",
+      "published_sha256": "15b5c5f1b36841166fd57213fb398716e7feb1bd8f5a5115c1feb096713deb1a"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0001.json",
+      "published": "dev-mar/event-0001.json",
+      "encoding": "identity",
+      "source_bytes": 200597,
+      "published_bytes": 200597,
+      "source_sha256": "a43ab10e7bb3202f05bf9970abeb6e0c37435ad415e50212dd9184076cf830f2",
+      "published_sha256": "a43ab10e7bb3202f05bf9970abeb6e0c37435ad415e50212dd9184076cf830f2"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0002.json",
+      "published": "dev-mar/event-0002.json",
+      "encoding": "identity",
+      "source_bytes": 669513,
+      "published_bytes": 669513,
+      "source_sha256": "2d04a5f07b39e48df2a831bc1d8057f1cce2c5583be3a814decbbbe3a5fcbac0",
+      "published_sha256": "2d04a5f07b39e48df2a831bc1d8057f1cce2c5583be3a814decbbbe3a5fcbac0"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0003.json",
+      "published": "dev-mar/event-0003.json",
+      "encoding": "identity",
+      "source_bytes": 682344,
+      "published_bytes": 682344,
+      "source_sha256": "76315106b89d3e628a02ef239e2ef96574b31b70e768dabca86405550fa1306b",
+      "published_sha256": "76315106b89d3e628a02ef239e2ef96574b31b70e768dabca86405550fa1306b"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0004.json",
+      "published": "dev-mar/event-0004.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 4624254,
+      "published_bytes": 1029255,
+      "source_sha256": "908ec4420c5cc8c086b36163c03b2b13d49757308af7ff33c5ad4378efd137ca",
+      "published_sha256": "71eecf63a8062146acbc043be31da7ded56e15f0284023f798ee5a7428e7c020"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0005.json",
+      "published": "dev-mar/event-0005.json",
+      "encoding": "identity",
+      "source_bytes": 590461,
+      "published_bytes": 590461,
+      "source_sha256": "247bf31af1a4e634f4ba97472c8e5eb6a11d0435dfc1dad8b44540120181d809",
+      "published_sha256": "247bf31af1a4e634f4ba97472c8e5eb6a11d0435dfc1dad8b44540120181d809"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0006.json",
+      "published": "dev-mar/event-0006.json",
+      "encoding": "identity",
+      "source_bytes": 892211,
+      "published_bytes": 892211,
+      "source_sha256": "a821954deadad3fae04952d946462a5498bc5d6f1e7c4128a45f18bf13d36b61",
+      "published_sha256": "a821954deadad3fae04952d946462a5498bc5d6f1e7c4128a45f18bf13d36b61"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0007.json",
+      "published": "dev-mar/event-0007.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 1530733,
+      "published_bytes": 367874,
+      "source_sha256": "0312fd8a6dd9ef3807933ec051fbe024943f9f7f1bd34c0f84b5bfddd5f555f5",
+      "published_sha256": "a0c9f410f096b23f5484e5d37d38695869c49872c662a51a4c6ef37ba6a3be0b"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0008.json",
+      "published": "dev-mar/event-0008.json",
+      "encoding": "identity",
+      "source_bytes": 127908,
+      "published_bytes": 127908,
+      "source_sha256": "e966763aa55e778dddf99715005fd6a0517aac27b0830298dd1eb7a98f577256",
+      "published_sha256": "e966763aa55e778dddf99715005fd6a0517aac27b0830298dd1eb7a98f577256"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0009.json",
+      "published": "dev-mar/event-0009.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 1567122,
+      "published_bytes": 375611,
+      "source_sha256": "1b2592a6c37e114de58d517acbaa3972cf9b2d85ea406f7164a64cb3eb1bac73",
+      "published_sha256": "40597591b4b8af30ed02f42f3de0fa9a3d57b030e715a5971c76dab7fd93d7e4"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0010.json",
+      "published": "dev-mar/event-0010.json",
+      "encoding": "identity",
+      "source_bytes": 771675,
+      "published_bytes": 771675,
+      "source_sha256": "e708f71901db51d991f96d69ee2a9db38ca9e324b9fdfc35bcab2ccfc820b7f7",
+      "published_sha256": "e708f71901db51d991f96d69ee2a9db38ca9e324b9fdfc35bcab2ccfc820b7f7"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0011.json",
+      "published": "dev-mar/event-0011.json",
+      "encoding": "identity",
+      "source_bytes": 98288,
+      "published_bytes": 98288,
+      "source_sha256": "3516712da307974c01c166a25370e527f51ea49debb281280af67ff47e9c4e6c",
+      "published_sha256": "3516712da307974c01c166a25370e527f51ea49debb281280af67ff47e9c4e6c"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0012.json",
+      "published": "dev-mar/event-0012.json",
+      "encoding": "identity",
+      "source_bytes": 396010,
+      "published_bytes": 396010,
+      "source_sha256": "8d25df074a2df804b8786928bcad8eeeb89cf787d9de830e5433df238cdf1d2f",
+      "published_sha256": "8d25df074a2df804b8786928bcad8eeeb89cf787d9de830e5433df238cdf1d2f"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0013.json",
+      "published": "dev-mar/event-0013.json",
+      "encoding": "identity",
+      "source_bytes": 147425,
+      "published_bytes": 147425,
+      "source_sha256": "f6359c878ace31c545c9270ecdb27a5e8348ab504c5645624d7546d34a4c55a7",
+      "published_sha256": "f6359c878ace31c545c9270ecdb27a5e8348ab504c5645624d7546d34a4c55a7"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/event-0014.json",
+      "published": "dev-mar/event-0014.json",
+      "encoding": "identity",
+      "source_bytes": 150713,
+      "published_bytes": 150713,
+      "source_sha256": "203fa705aef80f7b783cfa5bf54a2969de6291913316b409ead3b1a5afe0df30",
+      "published_sha256": "203fa705aef80f7b783cfa5bf54a2969de6291913316b409ead3b1a5afe0df30"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/execution-manifest.json",
+      "published": "dev-mar/execution-manifest.json",
+      "encoding": "identity",
+      "source_bytes": 2106,
+      "published_bytes": 2106,
+      "source_sha256": "a81d8b507aa1872829e4d4f930ffdfecee7c66b7c33cf7da9d5142d622291777",
+      "published_sha256": "a81d8b507aa1872829e4d4f930ffdfecee7c66b7c33cf7da9d5142d622291777"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/execution.json",
+      "published": "dev-mar/execution.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 21306245,
+      "published_bytes": 2496714,
+      "source_sha256": "c9898dabd60811749e4f0beb130c0aca12dc2a1d39aab547e8129b7410e018d4",
+      "published_sha256": "a67748c5be98953af8700ee614dfe0582c9a649b87322e77a4aa68cffc24ceda"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/input-policy.json",
+      "published": "dev-mar/input-policy.json",
+      "encoding": "identity",
+      "source_bytes": 644,
+      "published_bytes": 644,
+      "source_sha256": "6e8167ac848f757ec1193498eaf9e97b780adc24da89e3af3ddc43b5971a65cf",
+      "published_sha256": "6e8167ac848f757ec1193498eaf9e97b780adc24da89e3af3ddc43b5971a65cf"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/input.json",
+      "published": "dev-mar/input.json",
+      "encoding": "identity",
+      "source_bytes": 189329,
+      "published_bytes": 189329,
+      "source_sha256": "f3713df27fe1b0c14b07c5c0d446031cbe0b35a0df3ba7cfeaefc0e08cab3c71",
+      "published_sha256": "f3713df27fe1b0c14b07c5c0d446031cbe0b35a0df3ba7cfeaefc0e08cab3c71"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/judge-packet.findings.json",
+      "published": "dev-mar/judge-packet.findings.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 22274389,
+      "published_bytes": 2573929,
+      "source_sha256": "dfd21ced283ff62b3ba682d517d01b9dd30a22156a7373ae7a00757779073f13",
+      "published_sha256": "0ccd6ba71e2b4ac2c7509c526dec2c6ca7a3ecb48ad3474d90f7746abc2a5a71"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/model-trace.json",
+      "published": "dev-mar/model-trace.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 30650928,
+      "published_bytes": 3680432,
+      "source_sha256": "fb568dc6abccd3e4f06bb674214a8ae8cbbe14dbdc02983c53b8174396834dd2",
+      "published_sha256": "0179e7ea4de8270b4d3d46f1ca5555a974ae2abe02029d6a33c430101ea5bc31"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/result.json",
+      "published": "dev-mar/result.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 21306245,
+      "published_bytes": 2496714,
+      "source_sha256": "c9898dabd60811749e4f0beb130c0aca12dc2a1d39aab547e8129b7410e018d4",
+      "published_sha256": "a67748c5be98953af8700ee614dfe0582c9a649b87322e77a4aa68cffc24ceda"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/score.findings.pending.json",
+      "published": "dev-mar/score.findings.pending.json",
+      "encoding": "identity",
+      "source_bytes": 3713,
+      "published_bytes": 3713,
+      "source_sha256": "41741fd5611be6e6f3d682420e16d3fe75a5c46a3b489539af0fe2714ef9aed0",
+      "published_sha256": "41741fd5611be6e6f3d682420e16d3fe75a5c46a3b489539af0fe2714ef9aed0"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar/source.bundle",
+      "published": "dev-mar/source.bundle",
+      "encoding": "identity",
+      "source_bytes": 25289902,
+      "published_bytes": 25289902,
+      "source_sha256": "76b63fd69ca781700edaa1b5c043b51f4da77a4b87b26eb9b95b43f95a9b34c4",
+      "published_sha256": "76b63fd69ca781700edaa1b5c043b51f4da77a4b87b26eb9b95b43f95a9b34c4"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-mar-apr",
+      "published": "dev-mar-apr",
+      "encoding": "identity",
+      "source_bytes": 658,
+      "published_bytes": 658,
+      "source_sha256": "ca0d5cbe573a43f85fcbe38cc90430caabd0535d3ccd74ab3da607b4734f6f6d",
+      "published_sha256": "ca0d5cbe573a43f85fcbe38cc90430caabd0535d3ccd74ab3da607b4734f6f6d"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/attempt-count.json",
+      "published": "dev-may/attempt-count.json",
+      "encoding": "identity",
+      "source_bytes": 62,
+      "published_bytes": 62,
+      "source_sha256": "1bd7fbd96f6eca08bc1614085b988645113c16e89ef124098ba53fa9dc75a64d",
+      "published_sha256": "1bd7fbd96f6eca08bc1614085b988645113c16e89ef124098ba53fa9dc75a64d"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0001.json",
+      "published": "dev-may/event-0001.json",
+      "encoding": "identity",
+      "source_bytes": 97264,
+      "published_bytes": 97264,
+      "source_sha256": "0221bf2d98fa7b000c4bfa62156668cfb4eeb88fbf9d87f89c89f2b3e6369d2c",
+      "published_sha256": "0221bf2d98fa7b000c4bfa62156668cfb4eeb88fbf9d87f89c89f2b3e6369d2c"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0002.json",
+      "published": "dev-may/event-0002.json",
+      "encoding": "identity",
+      "source_bytes": 410490,
+      "published_bytes": 410490,
+      "source_sha256": "892ae62f1c7be8cdc35701d737b71b9d8f59be78dfac1c81834afa8efc70b3b1",
+      "published_sha256": "892ae62f1c7be8cdc35701d737b71b9d8f59be78dfac1c81834afa8efc70b3b1"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0003.json",
+      "published": "dev-may/event-0003.json",
+      "encoding": "identity",
+      "source_bytes": 648817,
+      "published_bytes": 648817,
+      "source_sha256": "c1402108af2e1fd6dfa96b3aba5d16d7de143671b369bd71fd995252b92c0d92",
+      "published_sha256": "c1402108af2e1fd6dfa96b3aba5d16d7de143671b369bd71fd995252b92c0d92"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0004.json",
+      "published": "dev-may/event-0004.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 2094185,
+      "published_bytes": 477410,
+      "source_sha256": "5f7b87396c0fdb695e2f62769a687c903fd8ee29404329cd9b897e7738f359a9",
+      "published_sha256": "6b95a9e66a1bfa95dad890a4ddf889e09e9a371798421e55de2c59a6530e96f3"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0005.json",
+      "published": "dev-may/event-0005.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 2993081,
+      "published_bytes": 713934,
+      "source_sha256": "c6b16541719194c3dd682ad3ee64bf59139cc64d883fda2a7289202d5a038aa4",
+      "published_sha256": "adee7217282d0356c553be0751b0b457b046773a0d2086ad49c9ac58fb672ea7"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0006.json",
+      "published": "dev-may/event-0006.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 2361638,
+      "published_bytes": 567879,
+      "source_sha256": "e6c365976849210614fbeeefb394c26b136a2c389a38bcdd9d13b0868857719c",
+      "published_sha256": "7e9de69e065208cb17442b34bbbb2e188a93115c276aa02faebbc2808881996b"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0007.json",
+      "published": "dev-may/event-0007.json",
+      "encoding": "identity",
+      "source_bytes": 142514,
+      "published_bytes": 142514,
+      "source_sha256": "e965e83d4a1a087225652fc9943751bacf51be84c8a88e0b2df7fe43fa7868ea",
+      "published_sha256": "e965e83d4a1a087225652fc9943751bacf51be84c8a88e0b2df7fe43fa7868ea"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0008.json",
+      "published": "dev-may/event-0008.json",
+      "encoding": "identity",
+      "source_bytes": 193724,
+      "published_bytes": 193724,
+      "source_sha256": "c00d605ce7535134493d07dda83bbedd99213394ca2314096603b0cb40fa576c",
+      "published_sha256": "c00d605ce7535134493d07dda83bbedd99213394ca2314096603b0cb40fa576c"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0009.json",
+      "published": "dev-may/event-0009.json",
+      "encoding": "identity",
+      "source_bytes": 148511,
+      "published_bytes": 148511,
+      "source_sha256": "5c13298741ec445e57d2bd87d6b3920005c07d0513f459691eb594ed1d376f21",
+      "published_sha256": "5c13298741ec445e57d2bd87d6b3920005c07d0513f459691eb594ed1d376f21"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0010.json",
+      "published": "dev-may/event-0010.json",
+      "encoding": "identity",
+      "source_bytes": 485759,
+      "published_bytes": 485759,
+      "source_sha256": "a31e2f05c70ecabcc338d6cad42d4feed37e79595ac5b6601d29fdea4ffb65e5",
+      "published_sha256": "a31e2f05c70ecabcc338d6cad42d4feed37e79595ac5b6601d29fdea4ffb65e5"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0011.json",
+      "published": "dev-may/event-0011.json",
+      "encoding": "identity",
+      "source_bytes": 358103,
+      "published_bytes": 358103,
+      "source_sha256": "989fca6a1d176a82f3aece5eb54768f5bfc7b95376761cdee0d137aa1cab3d61",
+      "published_sha256": "989fca6a1d176a82f3aece5eb54768f5bfc7b95376761cdee0d137aa1cab3d61"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0012.json",
+      "published": "dev-may/event-0012.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 2235433,
+      "published_bytes": 523068,
+      "source_sha256": "3d7211dc37617d9d814af41dd3eb13e0385a6ac791d14b5cf6135db5044f1648",
+      "published_sha256": "8358e84b2c5b022de3c223d6a432833f1fb08450875a5559be7d3b079d7fab43"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0013.json",
+      "published": "dev-may/event-0013.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 1176782,
+      "published_bytes": 287005,
+      "source_sha256": "6e9762013085f29a203ffe3f0a97777f4f594cd155e05cf104aa8ba78700e024",
+      "published_sha256": "802581d7937f78b8613dd1f0e2f654b8bee268cd9476f539efce7a9f2a03be98"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0014.json",
+      "published": "dev-may/event-0014.json",
+      "encoding": "identity",
+      "source_bytes": 454132,
+      "published_bytes": 454132,
+      "source_sha256": "4002e14f1e589c199eff37cfef3ea121f4480491356214252e219b9e48d7e70b",
+      "published_sha256": "4002e14f1e589c199eff37cfef3ea121f4480491356214252e219b9e48d7e70b"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0015.json",
+      "published": "dev-may/event-0015.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 3486967,
+      "published_bytes": 760517,
+      "source_sha256": "9a693575b60da46c71c53ef028b68cd2d1ab5daacec3bc08b8d441554080142a",
+      "published_sha256": "06ea017128667f4320bb3de5ac29a3c7901f6cf9edb94c38c258d984269c789e"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0016.json",
+      "published": "dev-may/event-0016.json",
+      "encoding": "identity",
+      "source_bytes": 497092,
+      "published_bytes": 497092,
+      "source_sha256": "e8c602247c75e396577951482999a203a397b8a4484004961c49df3eb003c653",
+      "published_sha256": "e8c602247c75e396577951482999a203a397b8a4484004961c49df3eb003c653"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0017.json",
+      "published": "dev-may/event-0017.json",
+      "encoding": "identity",
+      "source_bytes": 190979,
+      "published_bytes": 190979,
+      "source_sha256": "5b9e72ff14af28b0e85e963ab1bd8b87595323fa422b9e0d7cad68baa362e757",
+      "published_sha256": "5b9e72ff14af28b0e85e963ab1bd8b87595323fa422b9e0d7cad68baa362e757"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0018.json",
+      "published": "dev-may/event-0018.json",
+      "encoding": "identity",
+      "source_bytes": 594697,
+      "published_bytes": 594697,
+      "source_sha256": "c3592fc2854f2a3e74f09381cd52864b8be8a84e91f718fee4be9478aa5c78a0",
+      "published_sha256": "c3592fc2854f2a3e74f09381cd52864b8be8a84e91f718fee4be9478aa5c78a0"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0019.json",
+      "published": "dev-may/event-0019.json",
+      "encoding": "identity",
+      "source_bytes": 230703,
+      "published_bytes": 230703,
+      "source_sha256": "c0643d3d48e816fe2490efdf4a87cc324368678fd9edf9b963723a6133002adf",
+      "published_sha256": "c0643d3d48e816fe2490efdf4a87cc324368678fd9edf9b963723a6133002adf"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0020.json",
+      "published": "dev-may/event-0020.json",
+      "encoding": "identity",
+      "source_bytes": 93367,
+      "published_bytes": 93367,
+      "source_sha256": "d5d2d0611b5e4472a4398492a2554be6158b62d8d3605d711afb1df8327ed625",
+      "published_sha256": "d5d2d0611b5e4472a4398492a2554be6158b62d8d3605d711afb1df8327ed625"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0021.json",
+      "published": "dev-may/event-0021.json",
+      "encoding": "identity",
+      "source_bytes": 946543,
+      "published_bytes": 946543,
+      "source_sha256": "c883e7629ce92234d2b283c27d4d90e7182170d6256aa5cc4044a3d57585584a",
+      "published_sha256": "c883e7629ce92234d2b283c27d4d90e7182170d6256aa5cc4044a3d57585584a"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0022.json",
+      "published": "dev-may/event-0022.json",
+      "encoding": "identity",
+      "source_bytes": 156987,
+      "published_bytes": 156987,
+      "source_sha256": "150093be69b108a3d000726d1cc1759be3a98c6189778ca05bfc1d5ac1497719",
+      "published_sha256": "150093be69b108a3d000726d1cc1759be3a98c6189778ca05bfc1d5ac1497719"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0023.json",
+      "published": "dev-may/event-0023.json",
+      "encoding": "identity",
+      "source_bytes": 813663,
+      "published_bytes": 813663,
+      "source_sha256": "ae55e1315ffa18acc27ba2b71aee2976fe178afcfd407bff3ba73a06f3a8047d",
+      "published_sha256": "ae55e1315ffa18acc27ba2b71aee2976fe178afcfd407bff3ba73a06f3a8047d"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/event-0024.json",
+      "published": "dev-may/event-0024.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 1178910,
+      "published_bytes": 272918,
+      "source_sha256": "8702f07c257cde9dde805a54552a69835ca63bc987a51c8a56c70204d7798394",
+      "published_sha256": "2c8fbefd7a23c03c8b1e54e658c3dc55a125ec533c880cac407e00b82c7ddbbe"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/execution-manifest.json",
+      "published": "dev-may/execution-manifest.json",
+      "encoding": "identity",
+      "source_bytes": 2106,
+      "published_bytes": 2106,
+      "source_sha256": "e82fdb2943fae9a9176b76684a5869a0edc75cd528a61ccef71d61ca6164af48",
+      "published_sha256": "e82fdb2943fae9a9176b76684a5869a0edc75cd528a61ccef71d61ca6164af48"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/execution.json",
+      "published": "dev-may/execution.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 39671406,
+      "published_bytes": 4955921,
+      "source_sha256": "51b76a07a075056c9fc98b5066ecc5299cef5c3da51fcef8ac9b62cd0a765398",
+      "published_sha256": "8a8a7f8d4c7774e0c285ebe9c9e09e8c892958b04dcad2ae30609e1bfa3ce15b"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/input-policy.json",
+      "published": "dev-may/input-policy.json",
+      "encoding": "identity",
+      "source_bytes": 644,
+      "published_bytes": 644,
+      "source_sha256": "d58b77c29bfff9fcaf28920f1e18ab4a4505c9e390e3a907f7a7231a556de71f",
+      "published_sha256": "d58b77c29bfff9fcaf28920f1e18ab4a4505c9e390e3a907f7a7231a556de71f"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/input.json",
+      "published": "dev-may/input.json",
+      "encoding": "identity",
+      "source_bytes": 427994,
+      "published_bytes": 427994,
+      "source_sha256": "12c9d3a912cabc65ba6997ba75edbae58498e0c8d05f11583a50fff5205e98fe",
+      "published_sha256": "12c9d3a912cabc65ba6997ba75edbae58498e0c8d05f11583a50fff5205e98fe"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/judge-packet.findings.json",
+      "published": "dev-may/judge-packet.findings.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 41444296,
+      "published_bytes": 5088299,
+      "source_sha256": "570ff359e05afbca64b5fe568aabc1733e47d6a30ed4e066868cb7452f4ecd80",
+      "published_sha256": "aa208f634a5396867456b85ea26e48f5e78ad444f7ee948d406c56f0515968b5"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/model-trace.json",
+      "published": "dev-may/model-trace.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 55884469,
+      "published_bytes": 7031863,
+      "source_sha256": "1994a7a1de8afe2ad27102dacb21449a0707e032630ca57af1bfd78a11e7b8ad",
+      "published_sha256": "21475dca461f418e4bf4ffbae32e80a69409bfb665744e4b8c598845749c3edb"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/result.json",
+      "published": "dev-may/result.json.gz",
+      "encoding": "gzip",
+      "source_bytes": 39671406,
+      "published_bytes": 4955921,
+      "source_sha256": "51b76a07a075056c9fc98b5066ecc5299cef5c3da51fcef8ac9b62cd0a765398",
+      "published_sha256": "8a8a7f8d4c7774e0c285ebe9c9e09e8c892958b04dcad2ae30609e1bfa3ce15b"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/score.findings.pending.json",
+      "published": "dev-may/score.findings.pending.json",
+      "encoding": "identity",
+      "source_bytes": 5854,
+      "published_bytes": 5854,
+      "source_sha256": "d9a6a63703e4cf73ae8a67766bfd9b8d36c90355a9a0dccb4e4e373b85449553",
+      "published_sha256": "d9a6a63703e4cf73ae8a67766bfd9b8d36c90355a9a0dccb4e4e373b85449553"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/dev-may/source.bundle",
+      "published": "dev-may/source.bundle",
+      "encoding": "identity",
+      "source_bytes": 25539398,
+      "published_bytes": 25539398,
+      "source_sha256": "84eefe2ca5a45828fc482cea3d6b473965344675906c34234c2f6f83ab5e4e6d",
+      "published_sha256": "84eefe2ca5a45828fc482cea3d6b473965344675906c34234c2f6f83ab5e4e6d"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/progress.json",
+      "published": "progress.json",
+      "encoding": "identity",
+      "source_bytes": 972,
+      "published_bytes": 972,
+      "source_sha256": "c835f2f46d54d105e4beedf25913702b7f5a14959e85b5f183fa8f8bcbe24fb5",
+      "published_sha256": "c835f2f46d54d105e4beedf25913702b7f5a14959e85b5f183fa8f8bcbe24fb5"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/provisional/deepseek-v41-flash-development-c20-apr-provisional-20261008/semantic-review.json",
+      "published": "provisional/deepseek-v41-flash-development-c20-apr-provisional-20261008/semantic-review.json",
+      "encoding": "identity",
+      "source_bytes": 12055,
+      "published_bytes": 12055,
+      "source_sha256": "51d0b19c14f74218b705475570d7d1caaad68dc7b32948598d90e97d7d6c90f2",
+      "published_sha256": "51d0b19c14f74218b705475570d7d1caaad68dc7b32948598d90e97d7d6c90f2"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/provisional/deepseek-v41-flash-development-c20-mar-provisional-20261008/semantic-review.json",
+      "published": "provisional/deepseek-v41-flash-development-c20-mar-provisional-20261008/semantic-review.json",
+      "encoding": "identity",
+      "source_bytes": 10954,
+      "published_bytes": 10954,
+      "source_sha256": "d9fab81314ef263b4c187b7eadca4d533ed986b4166a62b593a6fa95e76aca89",
+      "published_sha256": "d9fab81314ef263b4c187b7eadca4d533ed986b4166a62b593a6fa95e76aca89"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/provisional/deepseek-v41-flash-development-c20-may-jun-provisional-20261008/semantic-review.json",
+      "published": "provisional/deepseek-v41-flash-development-c20-may-jun-provisional-20261008/semantic-review.json",
+      "encoding": "identity",
+      "source_bytes": 17489,
+      "published_bytes": 17489,
+      "source_sha256": "a1e304003742760f24dd041bc5563e74565b09c562ac0da27e06f17fa8b345fc",
+      "published_sha256": "a1e304003742760f24dd041bc5563e74565b09c562ac0da27e06f17fa8b345fc"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/run.json",
+      "published": "run.json",
+      "encoding": "identity",
+      "source_bytes": 7165,
+      "published_bytes": 7165,
+      "source_sha256": "1f94e022b256e7a6a23d8f584738986bce44b0cd997163394487755566439b7e",
+      "published_sha256": "1f94e022b256e7a6a23d8f584738986bce44b0cd997163394487755566439b7e"
+    },
+    {
+      "source": "reports/business/deepseek-v41-flash-development-call-contract-c20-20261008-0514/stop-after.json",
+      "published": "stop-after.json",
+      "encoding": "identity",
+      "source_bytes": 776,
+      "published_bytes": 776,
+      "source_sha256": "8e0d290506f91fd64e35c2569b29c431730b0a4296e1f70eee87d69b89a128ea",
+      "published_sha256": "8e0d290506f91fd64e35c2569b29c431730b0a4296e1f70eee87d69b89a128ea"
+    }
+  ]
+}

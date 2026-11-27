@@ -1,0 +1,1353 @@
+{
+  "summary": "Window dev-jun (2024-06-01..2024-07-01) contains 18 integrations, traversed in integration order: #6386, #6385, #6387, #6388, #6394, #6391, #6143, #6392, #6397, #6395, #6402, #6403, #6406, #6411, #6413, #6414, #6416, #6415 (cutoff). All 125 supplied child findings are accounted for in 121 findings; the only merges are four pairs whose child reports describe the same symbol, mechanism and scenario (headers_dict_to_raw casts in httpcache; the dead stat_file errback in media_to_download; new deprecations missing from news.rst; DeferredListResultListT). The window is dominated by typing/annotation PRs (#6385, #6387, #6391, #6395, #6413, #6414, #6143) that bundle non-annotation changes; the two most material items are runtime-evaluated `Deferred[...]` subscripts in the only touched module without `from __future__ import annotations` (W072, high) and the FTP store asserts that reject previously valid configurations (W020/W021). In-window resolutions are recorded rather than erased: PR #6391 removed the `cast(bytes, headers_dict_to_raw(...))` wrappers flagged by #6385 (W008, runtime-neutral, residual w3lib floor divergence), PR #6414 deleted the `DeferredListResultListT` copy that #6395 had flagged (W085), and #6413 re-touched but did not fix the media_to_download errback (W036). Pre-existing concerns in touched code are preserved (contracts silent skip, csviter/process_chain_both deprecations, files.py errbacks, S3 epoch conversion, walk_callable, unpinned lint plugins).",
+  "findings": [
+    {
+      "finding_id": "W001",
+      "title": "Media-pipeline callbacks silently dropped, undocumented",
+      "concern": "`MediaPipeline._process_request` no longer saves or chains `request.callback` (head keeps only `request.callback = NO_CALLBACK`), so a callback set on a request returned by `get_media_requests()` is discarded with no warning or error and its side effects (e.g. follow-up request scheduling) are lost. The change is backwards incompatible and undocumented (docs/news.rst unreleased section has no entry; docs/topics/media-pipeline.rst never mentions callbacks); only custom pipelines are affected because built-in Files/Images pipelines already pass `callback=NO_CALLBACK`.",
+      "source_event_ids": [
+        "commit-492c3bce9dfc6cccdad8fc7002db4bec49cfcb35"
+      ],
+      "child_finding_ids": [
+        "commit-492c3bce9dfc6cccdad8fc7002db4bec49cfcb35:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W002",
+      "title": "No regression test for the new callbacks-are-not-run contract",
+      "concern": "The PR deletes the only assertion that a media-request callback runs (dropping `_callback` and the `\"request_callback\"` expectation) and adds no test asserting non-invocation; the remaining guard, `_mocked_download_func`'s `assert request.callback is NO_CALLBACK`, also held at base (base overwrote the attribute but still ran `cb`), so a regression re-adding `addCallback(cb)`/`wad.addCallback(cb)` would pass the suite on both the fresh-download and cached-fingerprint paths.",
+      "source_event_ids": [
+        "commit-492c3bce9dfc6cccdad8fc7002db4bec49cfcb35"
+      ],
+      "child_finding_ids": [
+        "commit-492c3bce9dfc6cccdad8fc7002db4bec49cfcb35:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W003",
+      "title": "Callbacks removed while errbacks still run on internal media requests",
+      "concern": "In the same method callbacks are suppressed but errbacks are still captured and re-attached (`eb = request.errback`, `d.addErrback(eb)`, `wad.addErrback(eb)`), and the retained `test_result_failure` asserts the user errback runs. Because an errback returning a non-Failure value makes the deferred succeed, user code can still run on these pipeline-internal requests and change the `item_completed` entry from `(False, failure)` to `(True, value)`, contrary to the stated goal, with no documented errback contract.",
+      "source_event_ids": [
+        "commit-492c3bce9dfc6cccdad8fc7002db4bec49cfcb35"
+      ],
+      "child_finding_ids": [
+        "commit-492c3bce9dfc6cccdad8fc7002db4bec49cfcb35:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W004",
+      "title": "LogFormatterResult declared non-Optional although None-return is the documented contract",
+      "concern": "`LogFormatterResult` is the declared (non-Optional) return of crawled/scraped/dropped/item_error/spider_error/download_error and the parameter of `logformatter_adapter`, but the class docstring and `tests/test_logformatter.py::SkipMessagesLogFormatter` establish that returning None means \"omit logging\", and the adapter reads level/msg/args via `.get()` with fallbacks. A subclass overriding with `Optional[LogFormatterResult]` is thus an incompatible override, the engine's `if logkws is not None` guard looks unreachable, and `total=True` overstates the keys accepted.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W005",
+      "title": "Unguarded logformatter_adapter calls crash on None formatter result",
+      "concern": "`handle_spider_error` (spider_error), `_log_download_errors` (both download_error branches) and `_itemproc_finished` (item_error) pass the formatter result straight into `logformatter_adapter` with no `is not None` guard, unlike the crawled/dropped/scraped paths. A custom LogFormatter returning None for those actions (the documented way to skip logging) makes `logkws.get(\"level\", ...)` raise AttributeError: 'NoneType' object has no attribute 'get' inside the error path.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W006",
+      "title": "get_header_size returns -2 for an empty header mapping",
+      "concern": "The unchanged body of `get_header_size` returns `0 + len(b\"\\r\\n\") * (0 - 1)` = -2 for an empty mapping; `Response.__init__` uses `Headers(headers or {})`, so a response without headers feeds a negative header size into reslen and undercounts downloader/response_bytes (making it smaller than body+status). No test covers the empty-headers case.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W007",
+      "title": "get_header_size annotated with str keys but receives bytes keys",
+      "concern": "The tightened signature declares `str` keys, but the only in-repo caller passes `response.headers`, whose `Headers.items()` yields bytes keys; because Headers/CaselessDict subclass an unparameterized dict, mypy resolves it as `dict[Any, Any]`, so the annotation both documents the wrong key type and gets no call-site validation.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W008",
+      "title": "headers_dict_to_raw casts mask None / w3lib floor divergence",
+      "concern": "Both write sites in `FilesystemCacheStorage.store_response` (and `Headers.to_string`) wrap `headers_dict_to_raw(...)` in `cast(bytes, ...)`, a runtime no-op over a value w3lib returns as None for an empty/falsy mapping, so a header-less request/response reaches `f.write(None)` and raises TypeError while caching, with no test driving empty headers through store_response. In-window follow-up: PR #6391 removed those casts (runtime-neutral) on the strength of w3lib's improved hint, which is pinned only in tox.ini (`w3lib >= 2.2.0`) while setup.py still declares `w3lib>=1.17.0`, so the None-on-empty-header path and the version dependency remain unverified.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6",
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:5",
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W009",
+      "title": "CookiesT/VerboseCookie narrow public cookie values to str",
+      "concern": "The new public alias `CookiesT = Union[Dict[str, str], List[VerboseCookie]]` (re-exported via scrapy/http/response/__init__.py and used for Request/Response/TextResponse follow/follow_all) narrows cookie values to `str`, while `CookiesMiddleware._format_cookie` deliberately accepts bool/float/int and decodes bytes and the docs state numeric values are cast to str. Runtime is unchanged, but previously type-valid calls such as `cookies={\"k\": b\"v\"}` or a pre-built `List[Dict[str, str]]` now produce type-checker errors, with no release note.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W010",
+      "title": "VerboseCookie references TYPE_CHECKING-only NotRequired at runtime",
+      "concern": "`VerboseCookie` is defined unconditionally at module level but its optional fields use `NotRequired`, imported only inside `if TYPE_CHECKING`; with `from __future__ import annotations` the import succeeds, yet `typing.get_type_hints(VerboseCookie)` raises NameError and the string-based `__required_keys__`/`__optional_keys__` metadata cannot reflect `NotRequired`, even though Scrapy now imports VerboseCookie at runtime.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W011",
+      "title": "cookies middleware imports VerboseCookie at runtime for annotations only",
+      "concern": "`from scrapy.http.request import VerboseCookie` executes at module import although the name is used only in annotations (the module already confines `Self` to TYPE_CHECKING and has PEP 563 active), so importing the cookie middleware now depends at import time on a new, non-public class that a later move/rename would break.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W012",
+      "title": "utils/log.py takes runtime edges onto logformatter and a private settings alias",
+      "concern": "The low-level util now imports `LogFormatterResult` (scrapy.logformatter) and the private `_SettingsKeyT` (scrapy.settings) at runtime although both appear only in postponed annotations, adding runtime import edges onto scrapy.logformatter/http and onto a non-public symbol, while its other type-only import (Crawler) is guarded under TYPE_CHECKING.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W013",
+      "title": "Spider.custom_settings annotation depends on private TYPE_CHECKING-only alias",
+      "concern": "The public class attribute `Spider.custom_settings: Optional[Dict[_SettingsKeyT, Any]]` references `_SettingsKeyT`, which is imported only under `if TYPE_CHECKING` and is a private alias of scrapy.settings; runtime introspection (`get_type_hints(Spider)`) now raises NameError where `Optional[dict]` previously resolved, and the public spider API statically depends on a private symbol.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W014",
+      "title": "New runtime assert isinstance(nr, int) in _get_clickable",
+      "concern": "A typing PR adds a runtime `assert isinstance(nr, int)` in `_get_clickable` to narrow user-supplied clickdata: index-like values (e.g. numpy integers) that previously indexed the list now raise AssertionError, the assert is stripped under `python -O` (then a bare TypeError returns), and the public annotation `Optional[Dict[str, Union[str, int]]]` still admits a str `nr`.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W015",
+      "title": "FormdataVType excludes the documented None value",
+      "concern": "`FormdataVType = Union[str, Iterable[str]]` excludes None, but the docs state that a None value means the field is omitted and `_get_inputs` implements that (`if v is not None`); the dict form was previously unparameterized, so type-checker users of `FormRequest(..., formdata={\"field\": None})` now get a static error for a documented, runtime-supported call.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W016",
+      "title": "_get_inputs consumes one-shot formdata twice (pre-existing, preserved)",
+      "concern": "In `_get_inputs`, `dict(formdata or ()).keys()` exhausts a one-shot iterable and the later `isinstance(formdata, dict)` is False for it, so `formdata_items` is the already-exhausted iterator and all user pairs are silently dropped even though the docs advertise an iterable of (key, value) tuples; the refactor that introduces `formdata_items` preserves the pre-existing behavior.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W017",
+      "title": "_read_dqs_state cast asserts an unchecked JSON contract",
+      "concern": "`_read_dqs_state` now declares `List[int]` while the value is an unchecked `cast(List[int], json.load(f))`; a corrupted or foreign active.json (JSON object or non-int values) flows straight into `ScrapyPriorityQueue.init_prios` (`min(startprios)` and priority-keyed dicts), where mixed/non-int priorities raise TypeError or mis-key queues.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W018",
+      "title": "FEED_EXPORTERS casts to Dict[str, str] mask the real value contract",
+      "concern": "The new `cast(Dict[str, str], settings.getwithbase(\"FEED_EXPORTERS\"))` asserts a value type the settings layer never guarantees: `getwithbase` returns BaseSettings (MutableMapping[str, Any]) and `load_object` accepts callables/classes, while only `.keys()` is consumed. The identical cast is added in `FeedExporter._load_components`, so both sites silence future value-type errors.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W019",
+      "title": "HTTP/2 proxy connection key changed from str to bytes; alias unverified",
+      "concern": "`ScrapyProxyH2Agent.get_key` now returns the bytes literal `b\"http-proxy\"` instead of `\"http-proxy\"` — a real runtime value change in a typing PR — and the new `ConnectionKeyT = Tuple[bytes, bytes, int]` must also fit keys built from `twisted.web.client.URI` scheme/host as well as http11.py's str literal. The alias's element types could not be verified against the non-vendored URL dependency and no test asserts the proxy connection-key value.",
+      "source_event_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6"
+      ],
+      "child_finding_ids": [
+        "commit-2b9e32f1ca491340148e6a1918d1df70443823e6:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W020",
+      "title": "assert u.port rejects portless FTP store URIs",
+      "concern": "New `assert u.port` in `FTPFilesStore.__init__` makes a portless store URI such as `ftp://user:pass@host/dir` raise AssertionError at pipeline initialisation, where the base defaulted to port 21 (the still-present `int(u.port or 21)` fallback is now unreachable). Under `python -O` the assert is stripped and the old behavior returns, making the check inconsistent; no test builds a portless URI.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W021",
+      "title": "FTP username/password asserts reject URI-only credentials",
+      "concern": "`assert self.FTP_USERNAME`/`assert self.FTP_PASSWORD` require the class attributes to be truthy before `u.username or self.FTP_USERNAME`, so directly constructing `FTPFilesStore(\"ftp://user:pass@host:2121/dir\")` — or `from_settings` when FTP_USER/FTP_PASSWORD are unset — now raises AssertionError even though URI credentials and None were previously tolerated; the asserts also vanish under `python -O`.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W022",
+      "title": "GCS stat_file passes a runtime-evaluated Deferred subscription to cast()",
+      "concern": "`GCSFilesStore.stat_file` passes a non-string `Deferred[StatInfo]` to `cast()` (evaluated at call time, unlike the lazy annotations); on a Twisted without `Deferred.__class_getitem__` (Scrapy declares Twisted>=18.9.0) GCS stat_file raises TypeError, while every other cast in this PR uses the string form. GCS tests skip without a URI, so CI would not catch it.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W023",
+      "title": "Type-narrowing asserts in media.py change runtime error behavior",
+      "concern": "`assert crawler.request_fingerprinter`, `assert self.crawler.engine` (a download path not exercised by tests, which inject download_func) and `assert isinstance(value, Failure)` turn previously tolerated values into AssertionError at construction/execution, and all three are removed under `python -O`.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W024",
+      "title": "process_item return type does not match the settled value",
+      "concern": "`process_item` is annotated `-> Deferred[List[FileInfoOrError]]` but returns `dfd.addCallback(self.item_completed, ...)`, and `item_completed` (files.py, images.py) returns the item, so the declared success type does not match the value passed to the next pipeline.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W025",
+      "title": "get_media_requests -> List[Request] contradicts the documented generator pattern",
+      "concern": "The `get_media_requests -> List[Request]` annotations (media.py, images.py) contradict the documented generator override pattern in docs/topics/media-pipeline.rst and the consumer's `arg_to_iter`, so type-checked user subclasses following the docs are flagged as incompatible overrides.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W026",
+      "title": "download_func annotation omits Deferred/coroutine returns",
+      "concern": "`download_func: Optional[Callable[[Request, Spider], Response]]` (files.py/images.py `__init__`) omits Deferred- and coroutine-returning functions that `mustbe_deferred` explicitly supports, producing false type errors for the normal async downloader case.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W027",
+      "title": "from_settings overrides typed Settings instead of BaseSettings",
+      "concern": "The `from_settings` overrides declare `settings: Settings` (files.py, images.py) while `scrapy.utils.misc.build_from_settings` forwards a BaseSettings and other component overrides annotate BaseSettings, so a generic caller holding a BaseSettings may pass the builder yet fail when calling these directly.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W028",
+      "title": "persist_file Deferred never chained; upload failures unhandled",
+      "concern": "FilesPipeline.file_downloaded calls `self.store.persist_file(...)` without chaining the returned Deferred (unlike the adjacent stat_file call wrapped in maybeDeferred), so S3/GCS/FTP upload failures surface only as unhandled Deferreds while status 'downloaded' is recorded. The behavior is pre-existing but is now formalized by FilesStoreProtocol's `-> Optional[Deferred[Any]]` contract.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W029",
+      "title": "S3 _onsuccess converts tz-aware UTC LastModified as local time",
+      "concern": "S3FilesStore._onsuccess computes the epoch with `time.mktime(last_modified.timetuple())` on botocore's tz-aware UTC `LastModified`, interpreting UTC wall-clock as local time; on non-UTC hosts the skew (up to the local offset) shifts the expires/re-download decision in FilesPipeline.media_to_download near the boundary. Pre-existing, in the touched callback, and the existing test uses a naive datetime so it cannot detect it.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W030",
+      "title": "cast(str, mimetypes.guess_extension(...)) can leak None into the path",
+      "concern": "`media_ext = cast(str, mimetypes.guess_extension(media_type))` asserts non-None although `guess_extension` returns Optional[str] and the surrounding comment promises an empty-string default, so a None result can leak into the path while the mypy diagnostic is silenced.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W031",
+      "title": "assert spider.crawler.stats tests truthiness of a user-configurable collector",
+      "concern": "`assert spider.crawler.stats` in inc_stats tests truthiness of a user-configurable STATS_CLASS instance, so a valid but falsy mapping-like collector now raises AssertionError on every media item where the previous plain attribute access worked; the assert also vanishes under `python -O`.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W032",
+      "title": "assert checksum is not None in image_downloaded",
+      "concern": "The added `assert checksum is not None` in `image_downloaded` makes an overridden `get_images` that yields no items raise (re-raised as FileException) where it previously returned None, while under `python -O` the assert is stripped and None is returned again despite the `-> str` contract.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W033",
+      "title": "Private MediaPipeline._expects_item attribute removed in a typing PR",
+      "concern": "The PR deletes the write-only private attribute `self._expects_item = {}` from `MediaPipeline.__init__`, an unrelated private-API change bundled into a typing PR; a third-party MediaPipeline subclass reading it would now hit AttributeError, and the removal is not called out in the changelog.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W034",
+      "title": "Annotation-only runtime imports in media.py/images.py",
+      "concern": "Annotation-only symbols are imported at runtime (Crawler, Spider, Response, Request, RequestFingerprinter in media.py; MediaPipeline/FileInfoOrError in images.py) while PIL is guarded by TYPE_CHECKING, creating a runtime media -> scrapy.crawler edge even though equivalent imports are guarded in scrapy/addons.py and scrapy/core/downloader/__init__.py.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W035",
+      "title": "GCS _onsuccess blob parameter left unannotated",
+      "concern": "`GCSFilesStore._onsuccess`'s `blob` parameter is left unannotated, so the `bucket.get_blob()` None branch and the `blob.md5_hash`/`blob.updated` accesses remain unchecked — a residual gap in a full-typing PR.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W036",
+      "title": "stat_file failures are silently swallowed by an unreachable logging errback",
+      "concern": "In `FilesPipeline.media_to_download` the chain registers `dfd2.addErrback(lambda _: None)` before the errback that logs 'store.stat_file' failures, so the first errback converts any Failure to success and the logging errback is unreachable: stat/store failures are swallowed with no log entry. The chain is unchanged from base (pre-existing) and PR #6413 re-touched the call as `maybeDeferred(self.store.stat_file, path, info)` without fixing the ordering; no test drives stat_file raising.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9",
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:17",
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W037",
+      "title": "images.py annotations present unchecked user settings as validated",
+      "concern": "`self.thumbs: Dict[str, Tuple[int, int]]` and `self.images_urls_field: str` assert types for user-supplied settings (malformed values fail later in `get_images`), and the IMAGES_URLS_FIELD/IMAGES_RESULT_FIELD override hooks are annotated only on the conditional fallback, so subclass overrides stay unchecked.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:18"
+      ]
+    },
+    {
+      "finding_id": "W038",
+      "title": "convert_image response_body annotation rejects the deprecated override signature",
+      "concern": "Annotating the now-required `response_body` parameter of `convert_image` makes the deprecated no-`response_body` override signature, which the pipeline still detects and supports at runtime, statically incompatible for type-checked subclasses, with no note in docs or changelog.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:19"
+      ]
+    },
+    {
+      "finding_id": "W039",
+      "title": "No tests for the new runtime behavior introduced by PR 6387",
+      "concern": "The PR changes no tests, so the new runtime behavior is uncovered: the FTP asserts (portless URI, URI-only credentials), the GCS stat_file cast path and `image_downloaded`'s empty-result assert have no test, and the S3 stat test uses a naive datetime and therefore cannot detect the local-time epoch conversion.",
+      "source_event_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9"
+      ],
+      "child_finding_ids": [
+        "commit-e56b425198bfe3e86f2c578e7bc1f2988c7d3ec9:pr:20"
+      ]
+    },
+    {
+      "finding_id": "W040",
+      "title": "Unparsable @-contract lines are silently skipped, disabling contract testing",
+      "concern": "`extract_contracts` now `continue`s on any `@`-line failing `re.match(r\"@(\\w+)\\s*(.*)\", line)` (base asserted the match). For a line such as `@ url http://scrapy.org` the line is dropped with no warning; if it was the method's only contract, `extract_contracts` returns [] and `from_method` returns None, while `tested_methods_from_spidercls` still selects the method via `^\\s*@`, so `scrapy check` reports success and the callback is never contract-tested.",
+      "source_event_ids": [
+        "commit-3f76853bd27d84f53ebaaa97cb819e8a29195a89"
+      ],
+      "child_finding_ids": [
+        "commit-3f76853bd27d84f53ebaaa97cb819e8a29195a89:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W041",
+      "title": "Contract tests do not pin the parsed outcome or callback result",
+      "concern": "`test_regex` only checks that no failure/error was recorded: it never asserts `from_method(spider.invalid_regex, self.results) is None` nor that the mixed fixture extracts exactly one UrlContract, and `self.should_succeed()` runs before `request.callback(response)` for `invalid_regex_with_valid_contract`, so the parsed `@url` contract and callback result are unverified (callback exceptions are swallowed into `results`).",
+      "source_event_ids": [
+        "commit-3f76853bd27d84f53ebaaa97cb819e8a29195a89"
+      ],
+      "child_finding_ids": [
+        "commit-3f76853bd27d84f53ebaaa97cb819e8a29195a89:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W042",
+      "title": "invalid_regex fixture names misdescribe an unparsable contract marker",
+      "concern": "The new fixtures/methods are named `invalid_regex`/`invalid_regex_with_valid_contract` although the case is an unparsable contract marker (`@ Scrapy is awsome`), not a regex, which misdescribes the behavior under test.",
+      "source_event_ids": [
+        "commit-3f76853bd27d84f53ebaaa97cb819e8a29195a89"
+      ],
+      "child_finding_ids": [
+        "commit-3f76853bd27d84f53ebaaa97cb819e8a29195a89:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W043",
+      "title": "Selector docstring documents \"json\" inference that _st() does not implement",
+      "concern": "The new docstring bullet says `\"json\"` is inferred for `~scrapy.http.TextResponse`, but `_st()` returns `\"xml\"` only for XmlResponse and `\"html\"` for everything else, and `Selector.__init__` passes that value directly to parsel as `type=`. A `JsonResponse` (a TextResponse subclass) is therefore dispatched as `type=\"html\"`, so the documented `\"json\"` inference is not implemented by this PR.",
+      "source_event_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff"
+      ],
+      "child_finding_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W044",
+      "title": "No test pins the inferred selector type",
+      "concern": "No test asserts the selector type inferred for a plain TextResponse or a JsonResponse; the existing JMESPath tests only exercise parsel's text re-parsing through `resp.jmespath(...)`, so the new docstring claim is unverified and the doc/code mismatch goes undetected.",
+      "source_event_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff"
+      ],
+      "child_finding_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W045",
+      "title": "jmespath automethod entries omit the parsel>=1.8.1 requirement",
+      "concern": "The new `.. automethod:: jmespath` entries for Selector and SelectorList document jmespath unconditionally, but setup.py still declares `parsel>=1.5.0` and `TextResponse.jmespath` raises `AttributeError(\"Please install parsel >= 1.8.1 to get jmespath support\")`; users on parsel 1.5-1.8.0 following these docs hit that error, and only news.rst records the version requirement.",
+      "source_event_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff"
+      ],
+      "child_finding_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W046",
+      "title": "Malformed :func:`response.json()` reference in dynamic-content docs",
+      "concern": "Line 121 replaces the working `:func:`json.loads`` reference with `:func:`response.json()``, but `json` is a method (TextResponse.json), not a module-level function, so the untargeted reference does not resolve and renders as plain text (other pages use `:meth:`TextResponse.json <scrapy.http.TextResponse.json>``).",
+      "source_event_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff"
+      ],
+      "child_finding_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W047",
+      "title": "Overlapping JSON guidance in dynamic-content selectors bullets",
+      "concern": "The updated selectors bullet says JSON is handled \"as usual\" (line 119) while the next bullet still says JSON is loaded with `response.json()` (line 121), so the two bullets overlap and disagree on the recommended path; selecting inside JSON requires `jmespath()`/`type=\"json\"` because `_st()` types a JsonResponse as html, matching the overstatement in unified.py.",
+      "source_event_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff"
+      ],
+      "child_finding_ids": [
+        "commit-d9d7bd170b1dbba539a5ed456afb6653e65a08ff:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W048",
+      "title": "New MutableAsyncChain assert breaks the async recovery path",
+      "concern": "The newly added `assert isinstance(recover_to, MutableAsyncChain)` in `_evaluate_iterable`'s `process_async` can raise AssertionError on the sync-to-async upgrade path: in `_process_spider_output` the `need_upgrade` branch sets `result = as_async_generator(result)` while `recovered` stays a MutableChain, yet passes that `recovered` as `recover_to`. When an exception then surfaces during consumption of the async result and `_process_spider_exception` returns an iterable, the base code did `recover_to.extend(exception_result)` (a valid MutableChain.extend) but the assert now aborts instead of recovering.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W049",
+      "title": "process_sync can extend a sync chain with a MutableAsyncChain (pre-existing)",
+      "concern": "Pre-existing: `process_sync` casts the `_process_spider_exception` result to MutableChain and calls `recover_to.extend(exception_result)`, but that result can be a MutableAsyncChain when a process_spider_exception handler returns an async iterable; `MutableChain.extend` feeds it to `itertools.chain.from_iterable`, which raises TypeError when the recovered chain is consumed. The new `isinstance(recover_to, MutableChain)` assert does not guard this direction.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W050",
+      "title": "_process_spider_exception casts away the Failure case",
+      "concern": "In `_process_spider_exception` the local `dfd` is annotated `Deferred[Union[MutableChain[_T], MutableAsyncChain[_T]]]` and `dfd.result` is cast to that union, excluding Failure, although the `@inlineCallbacks` Deferred can be immediately failed. Behavior is unchanged (callers still isinstance-check), but the narrowed cast contradicts the method's declared return type.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W051",
+      "title": "iterate_spider_output coroutine overload declares the wrong resolved type",
+      "concern": "The coroutine overload of `iterate_spider_output` declares `-> Deferred[_T]`, but the implementation registers `d.addCallback(iterate_spider_output)`, so the Deferred resolves to the re-processed output (the `arg_to_iter` result, an iterable) rather than the coroutine's return value; a coroutine returning a single item or None resolves to `[item]`/`[]`, misleading downstream typed consumers.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W052",
+      "title": "Same Deferred[_T] overload mismatch in commands/parse.py",
+      "concern": "Same mechanism as scrapy/utils/spider.py: the async-generator/coroutine overload declares `-> Deferred[_T]`, but `d.addCallback(self.iterate_spider_output)` makes the Deferred resolve to the recursive call's result, i.e. an iterable, disagreeing with the implementation's own `Union[Iterable[Any], Deferred]` and the iterating consumer `_get_items_and_requests`.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W053",
+      "title": "New csviter encoding deprecation branch is untested",
+      "concern": "The new `if encoding is not None: warn(...ScrapyDeprecationWarning...)` branch in `csviter` is never exercised: tests/test_utils_iterators.py is not modified by the PR and no existing case passes `encoding`, so the deprecation path is unverified at runtime even though pytest.ini does not turn ScrapyDeprecationWarning into an error.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W054",
+      "title": "New deprecations shipped without release-notes entries",
+      "concern": "New user-visible ScrapyDeprecationWarnings ship with no changelog entry: docs/news.rst's unreleased Deprecations section still lists only the `_get_slot_key` deprecation after PR #6391 deprecated `csviter(..., encoding=...)` and after PR #6397 deprecated `scrapy.utils.defer.process_chain_both()`, although docs/contributing.rst requires new deprecations to be documented in the release notes, leaving users unable to discover the change.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f",
+        "commit-ddc98fe91b454a0944a8558daa2000da08921b62"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:7",
+        "commit-ddc98fe91b454a0944a8558daa2000da08921b62:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W055",
+      "title": "walk_callable does not prune ast.AsyncFunctionDef (pre-existing)",
+      "concern": "Pre-existing gap in the touched function: `walk_callable` prunes only `ast.FunctionDef`, not the distinct `ast.AsyncFunctionDef`, so a nested `async def` with a return value is descended into and `is_generator_with_return_value` reports True, causing spurious \"is a generator and includes a return statement\" warnings for callbacks that merely define a nested async helper.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W056",
+      "title": "_serialize_headers annotated although it is dead code",
+      "concern": "`_serialize_headers` is now annotated `-> Iterable[bytes]` but still has no callers anywhere in the repository (the `fingerprint()` logic inlines the same loop), so the annotation describes dead code that can silently drift from the live implementation.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W057",
+      "title": "Public return annotations widened/narrowed for follow_all and xmliter_lxml",
+      "concern": "Public return annotations are changed for static typing: `Response.follow_all` moves from `Generator[Request, None, None]` to `Iterable[Request]` and the documented `xmliter_lxml` moves to `Iterator[Selector]`, dropping generator guarantees (next()/send()/close()) for downstream type checkers even though the runtime objects remain generators, with no release note.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W058",
+      "title": "Unbindable _T TypeVar in handle_spider_output",
+      "concern": "The new `_T = TypeVar(\"_T\")` is unconstrained and appears only in `handle_spider_output`'s parameter annotation, never in its return type, and the only caller goes through an unparameterized Deferred callback chain, so the generic cannot be bound at the call site and carries no more element-type information than `Iterable[Any]`.",
+      "source_event_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f"
+      ],
+      "child_finding_ids": [
+        "commit-b24ecca4d0ee962a46fa4229c3cb1866d5caee6f:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W059",
+      "title": "JsonRequest.replace(cls=RequestSubclass) type-checks but raises TypeError",
+      "concern": "`JsonRequest.replace(cls=X)` type-checks for any `Request` subclass and the new mypy fixture asserts `JsonRequest(...).replace(cls=MyRequest)` returns `MyRequest`, but `Request.replace` copies every `self.attributes` entry into `cls(...)` and `JsonRequest.attributes` adds `dumps_kwargs`, so a non-JsonRequest target reaches `Request.__init__` without a `dumps_kwargs` parameter and raises TypeError: the asserted return type is unreachable at runtime.",
+      "source_event_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac"
+      ],
+      "child_finding_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W060",
+      "title": "Response.replace(cls=Response) from a TextResponse type-checks but raises TypeError",
+      "concern": "The `cls: Type[ResponseTypeVar]` overload accepts any Response subclass, but `replace` forwards all copied attributes into `cls(...)`; `TextResponse.attributes` includes `encoding` while `Response.__init__` has no `encoding` parameter, so `HtmlResponse(\"data:,\").replace(cls=Response)` type-checks yet raises TypeError at runtime, and no test covers this direction.",
+      "source_event_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac"
+      ],
+      "child_finding_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W061",
+      "title": "replace overloads narrow a public overridable method",
+      "concern": "Declaring `replace` via overloads with `cls` keyword-only typed `Type[<subclass>]` means an existing third-party Response/Request subclass that overrides `replace` with a narrower `cls` annotation (e.g. `Optional[Type[MyResponse]]`) is no longer a valid override and fails mypy downstream, where the previous permissive `(*args, **kwargs)` signature accepted it.",
+      "source_event_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac"
+      ],
+      "child_finding_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W062",
+      "title": "Explicit cls=None is now treated as 'not provided'",
+      "concern": "`replace` now treats an explicitly passed `cls=None` as 'not provided' (`if cls is None: cls = self.__class__`), whereas base did `kwargs.pop(\"cls\", self.__class__)` and called `None(...)`; both Request and Response gain this behavior, so callers forwarding a value from a possibly-empty lookup silently get a same-class copy instead of a loud failure, and redirect/httpcompression now rely on the fallback.",
+      "source_event_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac"
+      ],
+      "child_finding_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W063",
+      "title": "Optional[Type[...]] cls matches no overload; replace(**kwargs) reveals Any",
+      "concern": "The overload set only resolves for a literal `cls` (`Type[...]` or `None`), so a variable typed `Optional[Type[Response]]`/`Optional[Type[Request]]` matches no overload (mypy error) and the common `replace(**kwargs)` call now reveals `Any`, regressing the concrete return type the base typing provided.",
+      "source_event_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac"
+      ],
+      "child_finding_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W064",
+      "title": "_build_redirect_request injects cls=None alongside **kwargs",
+      "concern": "`_build_redirect_request` now injects an explicit `cls=None` keyword into every `replace` call alongside `**kwargs`; a caller that also places `cls` in kwargs now hits `TypeError: got multiple values for keyword argument 'cls'`, and a third-party Request subclass whose `replace` forwards kwargs to its constructor receives an unexpected `cls`. In-repo callers only pass url/body/method, so the framework itself is unaffected.",
+      "source_event_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac"
+      ],
+      "child_finding_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W065",
+      "title": "replace runtime behavior covered only by non-executed tests_typing fixtures",
+      "concern": "The runtime behavior touched here (`replace(cls=...)`, the new `cls=None` fallback, and redirect preserving a custom Request subclass) is covered only by the mypy-only tests_typing fixtures; no test in tests/ calls `replace(cls=...)` or `cls=None`, so the type-endorsed runtime failures go undetected by the suite.",
+      "source_event_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac"
+      ],
+      "child_finding_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W066",
+      "title": "Typing-only RequestTypeVar/ResponseTypeVar at runtime",
+      "concern": "`RequestTypeVar` is imported at runtime in json_request.py although it is used only in lazy annotations, and `ResponseTypeVar` is created as a public module-level object at import time though both are typing-only; the repo convention keeps such names under `if TYPE_CHECKING:`/private.",
+      "source_event_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac"
+      ],
+      "child_finding_ids": [
+        "commit-a4778d2bdff70668405b34b928899a7b0f4fcfac:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W067",
+      "title": "Removed runtime Python-version precondition in scrapy/__init__.py",
+      "concern": "Base lines 41-43 removed the only runtime precondition that printed \"Scrapy <ver> requires Python 3.8+\" and exited 1 on Python < 3.8; the remaining enforcement is setup.py's `python_requires=\">=3.8\"`, which only covers installers that honor Requires-Python, so a 3.7 interpreter reaching a source/editable or vendored copy now gets a generic SyntaxError/ImportError from 3.8+ syntax instead of the actionable message.",
+      "source_event_ids": [
+        "commit-163e7d925edf5e5e1be54a83ac3591000100157c"
+      ],
+      "child_finding_ids": [
+        "commit-163e7d925edf5e5e1be54a83ac3591000100157c:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W068",
+      "title": "pyupgrade source-rewriting hook ordered after the validators",
+      "concern": "pyupgrade is a source-modifying hook but is appended last, after the validating/linting hooks flake8 and black/isort; pre-commit runs hooks sequentially over the same snapshot, so in one pass flake8/black validate pre-rewrite content and a rewrite that leaves a lint/format violation (e.g. an import whose only use pyupgrade rewrote away, yielding F401) is only surfaced by the next run.",
+      "source_event_ids": [
+        "commit-163e7d925edf5e5e1be54a83ac3591000100157c"
+      ],
+      "child_finding_ids": [
+        "commit-163e7d925edf5e5e1be54a83ac3591000100157c:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W069",
+      "title": "pyupgrade rewrite SHA missing from .git-blame-ignore-revs",
+      "concern": "The repo-wide pyupgrade rewrite is committed across 19 source/test files but .git-blame-ignore-revs still lists only the three black reformat SHAs and is not part of this PR's changed paths, so `git blame` loses attribution for the mechanically rewritten lines.",
+      "source_event_ids": [
+        "commit-163e7d925edf5e5e1be54a83ac3591000100157c"
+      ],
+      "child_finding_ids": [
+        "commit-163e7d925edf5e5e1be54a83ac3591000100157c:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W070",
+      "title": "Only test of process_chain_both deleted without replacement",
+      "concern": "The PR deletes the only test of `process_chain_both` (covering the success and Failure-input paths) and adds no replacement; at head the file no longer imports the function and contains no ScrapyDeprecationWarning reference, so neither the new warning nor the still-shipping function's behavior is verified.",
+      "source_event_ids": [
+        "commit-ddc98fe91b454a0944a8558daa2000da08921b62"
+      ],
+      "child_finding_ids": [
+        "commit-ddc98fe91b454a0944a8558daa2000da08921b62:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W071",
+      "title": "Orphaned eb1 helper in tests/test_utils_defer.py",
+      "concern": "Deleting `test_process_chain_both` leaves the `eb1` helper referenced only by its own definition at head, i.e. dead test scaffolding.",
+      "source_event_ids": [
+        "commit-ddc98fe91b454a0944a8558daa2000da08921b62"
+      ],
+      "child_finding_ids": [
+        "commit-ddc98fe91b454a0944a8558daa2000da08921b62:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W072",
+      "title": "Runtime-evaluated parameterized Deferred in webclient.py can TypeError on supported Twisted",
+      "concern": "webclient.py is the only module touched by PR #6395 without `from __future__ import annotations`, yet it now has attribute-target annotations `self.deferred: defer.Deferred[Response]` and `self._disconnectedDeferred: defer.Deferred[None]` inside `ScrapyHTTPClientFactory.__init__`, which CPython evaluates at construction (base used a bare `defer.Deferred`). The PR's own comment (scraper.py) states parameterized Deferreds require Twisted 21.7.0 while setup.py allows `Twisted>=18.9.0` and the pinned tox env installs `Twisted[http2]==18.9.0` and runs the full suite (tests/test_webclient.py constructs this factory), so the HTTP/1.0 path can raise `TypeError: 'type' object is not subscriptable` on a supported dependency range; the subscriptability boundary is an external Twisted fact not verifiable in this snapshot.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W073",
+      "title": "download_func call changed from keyword to positional arguments",
+      "concern": "In `DownloaderMiddlewareManager.download` the call changed from `download_func(request=request, spider=spider)` to positional `download_func(request, spider)` in the same method whose hint was retyped to `Callable[[Request, Spider], Deferred[Response]]`. Any externally supplied download callable that accepts only keyword arguments (or whose signature relied on the keyword form) now raises TypeError at request time, and in-repo callers/tests are positional-compatible so nothing in the suite catches it.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W074",
+      "title": "ScrapeFunc annotation misdescribes its only implementation",
+      "concern": "`ScrapeFunc` now returns `Union[Iterable[_T], AsyncIterable[_T]]`, but the sole function passed as `scrape_func` is `Scraper.call_spider`, which returns `Deferred[Union[Iterable[Any], AsyncIterable[Any]]]` and is consumed by `mustbe_deferred`; `_T` also appears only in the return position so it can never bind, and `_process_spider_input` returning `scrape_func(...)` is inconsistent with a Deferred result.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W075",
+      "title": "DownloadHandlerProtocol omits the close/lazy members actually consumed",
+      "concern": "`DownloadHandlerProtocol` declares only `download_request`, but `_handlers` is now `Dict[str, DownloadHandlerProtocol]` and `_close` relies on an optional `close()` via `hasattr` (and the loader on `getattr(dhcls, \"lazy\", True)`); `_close` also yields `Deferred[Any]` while `H2DownloadHandler.close()` returns `None`, so the protocol does not describe the interface actually consumed and the close path stays unchecked.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W076",
+      "title": "dhcls typed as a class although load_object may return a callable or instance",
+      "concern": "`dhcls: Type[DownloadHandlerProtocol] = load_object(path)` asserts a class, but `path` comes from `self._schemes: Dict[str, Union[str, Callable[..., Any]]]` and `load_object` returns callables/instances unchanged, so for a factory function or pre-instantiated handler the annotation is false and propagates through `build_from_crawler` to the local `dh`.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W077",
+      "title": "http10 _connect annotated as Deferred but returns an IConnector",
+      "concern": "`download_request` now declares `Deferred[Response]` and calls `self._connect(factory)`, but `_connect` is still annotated `-> Deferred` while it returns `reactor.connectSSL/connectTCP`, i.e. an IConnector; setup.cfg's `follow_imports = skip` for twisted.internet.reactor lets the wrong hint survive as misleading documentation (the value is currently discarded at the call site).",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W078",
+      "title": "HTTP11 close() annotated Deferred[None] but fires a list on timeout",
+      "concern": "`HTTP11DownloadHandler.close()` and its local `d` are annotated `Deferred[None]`, but the timeout path fires the deferred with a list: `reactor.callLater(self._disconnect_timeout, d.callback, [])`; nothing in the repo verifies what `closeCachedConnections()` yields and no static check catches the `[]` argument (the bound method goes through callLater), so annotation and code disagree.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W079",
+      "title": "http11 _ResultT/QueueTuple and shared aliases unresolvable at runtime",
+      "concern": "`_ResultT` uses `NotRequired`, imported only under `if TYPE_CHECKING`; with PEP 563 the name is absent from module globals, so `typing.get_type_hints` on it raises NameError and the runtime key metadata does not see the optional marker. The same pattern makes scraper.py's `_HandleOutputDeferred`/`QueueTuple` (TYPE_CHECKING-only, and now imported by engine.py) unresolvable at runtime, and `QueueTuple` — module-level at base — is no longer importable at runtime at all.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W080",
+      "title": "Slot.closing/close_spider Deferred[Spider] misstates the settled result",
+      "concern": "`Slot.closing: Optional[Deferred[Spider]]` and `close_spider(...) -> Deferred[Spider]` describe the value passed to `self.slot.closing.callback(spider)`, but `close_spider` also adds `self.itemproc.close_spider` as a callback and the item pipeline manager settles with `[x[1] for x in r]`, so callers/type checkers relying on a Spider result are misled even though engine.close_spider discards the value.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W081",
+      "title": "parallel/parallel_async fabricate an Iterator element type",
+      "concern": "`parallel`/`parallel_async` declare each DeferredList entry as `Iterator[_T2]` (mirrored in scraper.py's `_ParallelResult`), but the entry value is whatever `coop.coiterate(work)` completes with — the callable's results are not collected into an iterator — so the `_T2`/iterator data dependency is fabricated; because the in-tree user instantiates the alias with `Any`, no checker catches it and callers typing against this public helper are misled.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W082",
+      "title": "Blanket type: ignore[return-value] bridges scraper/spidermw boundaries",
+      "concern": "`# type: ignore[return-value]` is used at `_scrape2`'s `spidermw.scrape_response(...)` and at `handle_spider_output`'s `return dfd` to bridge invariance between `Deferred[Union[MutableChain[_T], MutableAsyncChain[_T]]]` and `Deferred[Union[Iterable[Any], AsyncIterable[Any]]]`/`_HandleOutputDeferred`, and `_process_spidermw_output` is reduced to `Optional[Deferred[Any]]`. These blanket suppressions hide the only checker-validated link between the two modules, so a later element-type change would pass silently.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W083",
+      "title": "Scheduler Deferred[None] guarantee not anchored in the dupefilter interface",
+      "concern": "`BaseScheduler.open`/`Scheduler.open`/`close` now declare `Optional[Deferred[None]]`, but the default implementation returns the dupefilter's Deferred, still typed as bare `Optional[Deferred]` (= `Deferred[Any]`) in scrapy/dupefilters.py; custom dupefilters may resolve with any value, so the new `[None]` guarantee is assumed rather than enforced.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W084",
+      "title": "defer_succeed ignores Twisted's Deferred-chaining; async cooperator adapter not generic",
+      "concern": "`defer_succeed` is now `result: _T -> Deferred[_T]` but forwards `result` to `d.callback(result)`, and Twisted chains a Deferred argument, so `defer_succeed(some_deferred)` resolves with the inner value rather than `Deferred[Deferred[...]]`; siblings `defer_fail`/`defer_result` keep bare `Deferred`, so the new precision is not propagated. `_AsyncCooperatorAdapter.__init__` similarly binds `_T2` although the class is not Generic, so the callable's return type is not propagated to `parallel_async`.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W085",
+      "title": "DeferredListResultListT copy of a Twisted-internal alias, then removed",
+      "concern": "`DeferredListResultListT` was introduced in PR #6395 as a module-level runtime copy of a Twisted-internal construct (imported and subscripted at import time by scrapy/core/scraper.py), so a change to DeferredList's item shape in Twisted would silently leave the copy stale. In-window follow-up: PR #6414 deleted the name entirely, so at head it exists nowhere and a third-party `from scrapy.utils.defer import DeferredListResultListT` now raises ImportError with no changelog note.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce",
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:14",
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W086",
+      "title": "Aliased fluent Deferred chains carry contradictory element types",
+      "concern": "engine.py's `d2: Deferred[None] = d.addBoth(_remove_request)` and spidermw.py's `dfd`/`dfd2` bind the same Deferred object that Twisted's `addBoth`/`addCallback` return (`d2 is d`), so the two names carry contradictory element types for one chain, and `_on_complete(_: _T) -> _T` registered via `addBoth` also receives a Failure on the errback path without being typed for it.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W087",
+      "title": "http2 handler Deferred[Response] relies on an unparameterized callee",
+      "concern": "`ScrapyH2Agent.download_request` now declares `Deferred[Response]`, but the callee `H2Agent.request` remains a bare `-> Deferred` (i.e. `Deferred[Any]`), so the new parameter is not actually verified at this call site.",
+      "source_event_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce"
+      ],
+      "child_finding_ids": [
+        "commit-1282ddf8f77299edf613679c2ee0b606e96808ce:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W088",
+      "title": "markupsafe unpin depends on live extra-deps resolution",
+      "concern": "The only markupsafe pin (`markupsafe < 2.1.0`) and its rationale are deleted while `extra-deps` still installs `{[testenv]deps}` (mitmproxy) together with `Twisted[http2]`. If resolution still selects an old mitmproxy/jinja2 (<3.1), markupsafe>=2.1 is installed and jinja2's removed `markupsafe.soft_unicode` import fails, breaking the extra-deps proxy tests; the outcome depends on live PyPI metadata and is not verifiable at this revision (it would surface as a CI failure rather than a product defect).",
+      "source_event_ids": [
+        "commit-a364560fadbbc0dd7cca78670bbd9d3c00d4d366"
+      ],
+      "child_finding_ids": [
+        "commit-a364560fadbbc0dd7cca78670bbd9d3c00d4d366:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W089",
+      "title": "Bug-oriented bugbear rules disabled repo-wide as bugbear is enabled",
+      "concern": "Bugbear is enabled via .pre-commit-config.yaml while .flake8's global `ignore` disables its bug-oriented rules B003/B006/B008/B012 (and B007/B026/B028) for all files, not just existing violations, so these real-bug patterns will never be reported in future code; the record shows a prior effort to re-enable erroneously disabled flake8 checks, i.e. the opposite direction.",
+      "source_event_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956"
+      ],
+      "child_finding_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W090",
+      "title": "flake8 plugin additional_dependencies are unpinned",
+      "concern": "The five flake8 plugin `additional_dependencies` carry no version specifiers, unlike `black==24.2.0` and every hook `rev` in the same file; pre-commit resolves these names from PyPI at hook-install time, so a new upstream release that adds a check or raises its flake8/python requirement can change or break the pre-commit CI job for unrelated PRs, and `pre-commit autoupdate` will not manage them.",
+      "source_event_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956"
+      ],
+      "child_finding_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W091",
+      "title": "flake8 config uses ignore instead of extend-ignore",
+      "concern": "The rewritten line keeps `ignore` rather than `extend-ignore`; flake8 documents that a configured `ignore` replaces its built-in default ignore list, and of the dropped defaults only E704/W503 are re-listed, so the others (E121, E123, E126, E226, E24, W504) are silently enforced. The behavior is inherited from base, but the much longer list now makes it hard to see which defaults were dropped.",
+      "source_event_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956"
+      ],
+      "child_finding_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W092",
+      "title": "maybeDeferred_coro's bare except is suppressed rather than documented",
+      "concern": "`maybeDeferred_coro`'s bare `except:` catches BaseException (KeyboardInterrupt/SystemExit) and returns a failed Deferred; the patch extends the line to `# noqa: E722,B001` without narrowing the clause or explaining that swallowing BaseException is intentional (the function mirrors Twisted's maybeDeferred), so a genuine smell is suppressed rather than documented.",
+      "source_event_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956"
+      ],
+      "child_finding_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W093",
+      "title": "get_spec keeps the unreliable hasattr callability test with noqa B004",
+      "concern": "The new `# noqa: B004` keeps the unreliable `hasattr(func, \"__call__\")` callability test in `get_spec`: an object whose class lacks `__call__` but which has an instance-level `__call__` attribute is not callable, yet hasattr returns True and `inspect.getfullargspec(func.__call__)` returns a spec instead of raising the intended TypeError.",
+      "source_event_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956"
+      ],
+      "child_finding_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W094",
+      "title": "Timer-thread timeout AssertionError never fails the test",
+      "concern": "The B011 rewrite to `raise AssertionError(\"Command took too much time to complete\")` runs inside the `threading.Timer(15, kill_proc)` thread (same pattern in test_engine.py), where exceptions are routed to threading.excepthook rather than to the main test thread, which continues to `p.communicate()` and passes; a command exceeding 15s is killed but never reported as a timeout failure. The old `assert False` had the same effect, so this is a pre-existing gap the rewrite preserves.",
+      "source_event_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956"
+      ],
+      "child_finding_ids": [
+        "commit-0e78ac609df6ba3f02451524d2bcf097a0381956:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W095",
+      "title": "Repo-wide runtime namespace reduction via TYPE_CHECKING import moves",
+      "concern": "Annotation-only imports (and previously incidental re-exports) were moved under `if TYPE_CHECKING:` while `from __future__ import annotations` stringifies signatures, so the names are absent from module globals at runtime: previously importable bindings now fail (e.g. `from scrapy.http.response import Certificate, IPv4Address`, `scrapy.core.scheduler.ScrapyPriorityQueue`) and `typing.get_type_hints`/`inspect.signature(eval_str=True)` on these public functions raise NameError across scheduler/pipelines/handler/middleware modules. Scrapy itself never resolves annotations and the docs CI still builds, so the impact is confined to external introspection/imports — but it is a deliberate, undocumented public-namespace reduction.",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W096",
+      "title": "flake8-type-checking added unpinned while TC006 is hard-coded",
+      "concern": "`flake8-type-checking` is added unpinned to the flake8 hook (flake8 itself is pinned via `rev: 7.0.0`), while .flake8 selects the whole `TC` family and hard-codes `TC006`. Every pre-commit run resolves the latest plugin from PyPI, so new/renumbered codes or a newer flake8 requirement can change pass/fail without any repo commit.",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:2"
+      ]
+    },
+    {
+      "finding_id": "W097",
+      "title": "extend-select = TC, TC1 is redundant",
+      "concern": "`extend-select = TC, TC1` — flake8 treats an entry as a code prefix, so `TC` already selects the `TC1xx` family and `TC1` adds nothing, obscuring which rule family was intended.",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W098",
+      "title": "TC006 globally ignored with no rationale",
+      "concern": "`TC006` is added to the global `ignore` list with no rationale, silently disabling the only check covering `typing.cast()` annotations (there are ~86 unquoted `cast(` sites under scrapy/); the tradeoff is unreviewable and can be dropped unnoticed later.",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W099",
+      "title": "scheduler.py sphinx noqa for Spider is unexplained",
+      "concern": "scrapy/core/scheduler.py keeps `Spider` (and `Deferred`) as runtime imports with `# noqa: TC001` citing the sphinx#10400 workaround, while `Crawler`/`Request` — used in the very signatures autodoc renders for BaseScheduler/Scheduler — are TYPE_CHECKING-only; the sphinx comment sits on the Deferred import, so the Spider noqa is unexplained and the workaround's scope is ambiguous.",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W100",
+      "title": "Asymmetric Settings/BaseSettings imports in feedexport.py",
+      "concern": "`Settings` stays a runtime import in scrapy/extensions/feedexport.py while the sibling `BaseSettings` is moved under TYPE_CHECKING, although both are used only in string annotations; the asymmetry leaves a runtime import the new TC rules would otherwise flag and is inconsistent with the PR's goal.",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W101",
+      "title": "reactor-import comment now sits on the new Failure import in mail.py",
+      "concern": "The `# imports twisted.internet.reactor` comment now immediately precedes the newly added `from twisted.python.failure import Failure`, so it reads as if it also explains that type-only import, which it does not (Failure is used only in `_sent_failed` annotations).",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W102",
+      "title": "deferToThread/maybeDeferred bound at import time in decorators.py",
+      "concern": "Replacing `defer.maybeDeferred`/`threads.deferToThread` module lookups with import-time bindings means patching `twisted.internet.defer.maybeDeferred`/`twisted.internet.threads.deferToThread` or the removed `defer`/`threads` re-exports no longer affects `defers`/`inthread`; no in-repo test or extension does this, so the risk is external (monkeypatch-sensitive) only.",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W103",
+      "title": "data_path annotated os.PathLike[str] while Python 3.8 is supported",
+      "concern": "`data_path` is retyped to `os.PathLike[str]` although setup.py declares `python_requires=\">=3.8\"` and subscripting `os.PathLike` at runtime is only valid from 3.9; the annotation is safe only as long as the newly added `from __future__ import annotations` keeps it unevaluated, so any runtime hint resolution on 3.8 raises TypeError (sibling modules keep the bare `os.PathLike`).",
+      "source_event_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5"
+      ],
+      "child_finding_ids": [
+        "commit-d08f559600f0bb45b916be158a06e033753d45f5:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W104",
+      "title": "Dead _T TypeVar scaffolding in robotstxt middleware",
+      "concern": "The PR adds `TypeVar` to the imports and defines `_T = TypeVar(\"_T\")` in scrapy/downloadermiddlewares/robotstxt.py, but no annotation in the module references `_T` (the generic-looking `cb`/`robot_parser` use concrete types), leaving dead typing scaffolding that the configured linters do not flag.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:1"
+      ]
+    },
+    {
+      "finding_id": "W105",
+      "title": "_ParallelResult re-spells the DeferredList item shape",
+      "concern": "`_ParallelResult = List[Tuple[bool, Iterator[Any]]]` in scraper.py now re-spells the DeferredList `(bool, value)` shape that `scrapy.utils.defer.parallel`/`parallel_async` also spell out, so a future change to the shape in one module can silently leave the other stale.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:3"
+      ]
+    },
+    {
+      "finding_id": "W106",
+      "title": "FeedStorageProtocol.store narrowed to Optional[Deferred[None]]",
+      "concern": "`FeedStorageProtocol.store` is narrowed to `Optional[Deferred[None]]`, making any third-party storage registered via FEED_STORAGES that resolves its deferred with a payload statically incompatible, even though the sole consumer wraps the result with `maybeDeferred` and discards the value.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:4"
+      ]
+    },
+    {
+      "finding_id": "W107",
+      "title": "Unexplained type: ignore[arg-type] at the feed storage call site",
+      "concern": "The PR adds `# type: ignore[arg-type]` to `d: Deferred[None] = maybeDeferred(slot.storage.store, get_file(slot))` to absorb the `Optional[Deferred[None]]`-vs-overload mismatch, which silences argument/result checking for the storage callable at its only call site and is added without explanation.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:5"
+      ]
+    },
+    {
+      "finding_id": "W108",
+      "title": "FeedExporter._pending_deferreds is shared class-level mutable state",
+      "concern": "`_pending_deferreds: List[Deferred[None]] = []` is a class attribute that is mutated per instance (`self._pending_deferreds.append/remove`) and read in `close_spider`, so FeedExporter instances in one process share one list and entries whose deferreds never fire leak into later instances; the PR re-annotates but does not fix this pre-existing state.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:6"
+      ]
+    },
+    {
+      "finding_id": "W109",
+      "title": "ProcessTest.execute annotated with the wrong resolved type",
+      "concern": "`ProcessTest.execute` is annotated `-> Deferred[TestProcessProtocol]`, but it returns `pp.deferred` after `_process_finished` has converted the value to `Tuple[int, bytes, bytes]`; callers unpack that 3-tuple (e.g. `_, out, _ = yield self.execute(...)`), so the type parameter misdescribes the resolved value.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:7"
+      ]
+    },
+    {
+      "finding_id": "W110",
+      "title": "Response added as a runtime import in http2/protocol.py for annotations only",
+      "concern": "`Response` is added to the runtime import from scrapy.http although it is referenced only in annotations, while the file already has a TYPE_CHECKING block for annotation-only names (Request must stay a runtime import for its isinstance check).",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:8"
+      ]
+    },
+    {
+      "finding_id": "W111",
+      "title": "conn_lost_deferred docstring contradicts its new Deferred[List[BaseException]] type",
+      "concern": "The newly typed `conn_lost_deferred: Deferred[List[BaseException]]` is documented two lines below as firing \"with the reason: Failure\", while `connectionLost` actually callbacks with `self._conn_lost_errors` (a list), so the annotation exposes a stale docstring.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:9"
+      ]
+    },
+    {
+      "finding_id": "W112",
+      "title": "spidermw cast widens away the mutable-chain guarantee",
+      "concern": "To satisfy the new `maybe_deferred_to_future[_T]` generic, `_process_callback_output` now passes `cast(\"Deferred[Union[Iterable[_T], AsyncIterable[_T]]]\", self._process_spider_output(...))` where the actual value is `Union[MutableChain[_T], MutableAsyncChain[_T]]`; the unchecked cast widens the element type and loses the mutable-chain guarantee that was previously inferred.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:10"
+      ]
+    },
+    {
+      "finding_id": "W113",
+      "title": "middleware.py casts assert callables the declared deques do not guarantee",
+      "concern": "The new casts assert `Iterable[Callable[Concatenate[_T, _P], _T2]]` while the underlying `self.methods` deques are declared to hold `None` or `(callable, callable)` tuples, so a non-callable entry routed to `process_parallel`/`process_chain` would only fail at runtime instead of being flagged.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:11"
+      ]
+    },
+    {
+      "finding_id": "W114",
+      "title": "_process_chain/_process_parallel keep *args: Any, so _P constrains nothing",
+      "concern": "`_process_chain`/`_process_parallel` keep the signature `*args: Any, **kwargs: Any` while the new casts claim `Callable[Concatenate[_T, _P], ...]`, so `_P` never constrains the extra arguments callers actually pass (e.g. spidermw passes `spider`).",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:12"
+      ]
+    },
+    {
+      "finding_id": "W115",
+      "title": "Shell._schedule annotated Deferred[Any] instead of the (response, spider) pair",
+      "concern": "`Shell._schedule` is annotated `defer.Deferred[Any]`, but it resolves to the `(response, spider)` pair that `Shell.fetch` unpacks (`response, spider = threads.blockingCallFromThread(...)`), discarding type information already known at the site.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:13"
+      ]
+    },
+    {
+      "finding_id": "W116",
+      "title": "scrapy.spiders.Deferred no longer a runtime module attribute",
+      "concern": "Moving the `twisted.internet.defer.Deferred` import from module level into `if TYPE_CHECKING:` removes the previously importable `scrapy.spiders.Deferred` runtime attribute and makes runtime resolution of `Spider.close`'s `Deferred[...]` forward reference raise NameError for external code or annotation introspectors.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:14"
+      ]
+    },
+    {
+      "finding_id": "W117",
+      "title": "Spider.close casts an arbitrary user callback to Optional[Deferred[None]]",
+      "concern": "`Spider.close` casts `closed(reason)` to `Optional[Deferred[None]]`, asserting that a None value is fired even though `closed` is an arbitrary user callback (Scrapy's own close-signal path fires a differently shaped deferred), so the type parameter is an unchecked assertion that can mislead overriders.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:15"
+      ]
+    },
+    {
+      "finding_id": "W118",
+      "title": "process_chain requires callbacks to resolve to exactly _T",
+      "concern": "`process_chain` now requires `callbacks: Iterable[Callable[Concatenate[_T, _P], _T]]`, i.e. callbacks must resolve to exactly `_T`, while the implementation (`d.addCallback`) and Scrapy's own chained callables (e.g. `deferred_f_from_coro_f`-wrapped pipeline methods) return Deferreds; the mismatch is hidden by a `cast` in scrapy/middleware.py.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:16"
+      ]
+    },
+    {
+      "finding_id": "W119",
+      "title": "process_parallel docstring contradicts its fail-fast behavior",
+      "concern": "`process_parallel`'s docstring still advertises \"output of all successful calls\", but it builds `DeferredList(..., fireOnOneErrback=True, consumeErrors=True)` and errbacks with `f.value.subFailure`, so the returned Deferred fails entirely on the first callback failure; the new `Deferred[List[_T2]]` success annotation reflects only the all-succeed path.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:17"
+      ]
+    },
+    {
+      "finding_id": "W120",
+      "title": "_crawl's identity-typed _done does not model the Failure path",
+      "concern": "crawler.py's `_crawl` is declared `-> Deferred[None]` and strings `d.addBoth(_done)` where `_done(result: _T) -> _T` is identity-typed, but `addBoth` also invokes the callback with a Failure on the errback path, so the new precise annotations are mutually inconsistent at that site.",
+      "source_event_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3"
+      ],
+      "child_finding_ids": [
+        "commit-e47110f9a5a16f0628e53e16b9cb5f6a4f9721d3:pr:18"
+      ]
+    },
+    {
+      "finding_id": "W121",
+      "title": "MultipleInvalid no longer importable from scrapy.crawler",
+      "concern": "In the base revision `MultipleInvalid` was bound at module scope in scrapy.crawler (including a `MultipleInvalid = None` fallback), so it was an importable module attribute; after this deletion `from scrapy.crawler import MultipleInvalid` in external code raises ImportError. The name is undocumented and was never referenced inside scrapy/ (tests import directly from zope.interface.exceptions), so this is a compatibility note rather than a defect, but the removal is not surfaced in the changelog.",
+      "source_event_ids": [
+        "commit-41e15e93e7459673e93ff2591462b47b7ae01566"
+      ],
+      "child_finding_ids": [
+        "commit-41e15e93e7459673e93ff2591462b47b7ae01566:pr:1"
+      ]
+    }
+  ],
+  "limitations": [
+    "Only supplied PR reports and integration metadata were used; there are no source/chunk tools at this stage, so no new source inspection is claimed and no later (post-cutoff) repair was investigated.",
+    "PR #6413 is marked partial: 1 of 175 generated chunks failed (pr-6413:scrapy/signalmanager.py:hunk-1), so that file's TYPE_CHECKING import relocation is unreviewed in this window; the PR-level aggregate finding (W095) is preserved but that chunk's evidence is missing.",
+    "PRs #6402, #6411 and #6416 (and the report bodies of #6403/#6415 beyond their single findings) supply no child findings, so no child IDs can be assigned; absence of findings is not evidence of safety. Recorded report-level gaps: #6416's residual question whether twine 5.0.0's `twine check` behavior changes for Scrapy's sdist (observable only by running the CI job), and #6403's resolution-dependent concern (retained as W088).",
+    "Several retained findings rest on external facts not verifiable from this snapshot: Twisted `Deferred.__class_getitem__` availability and the outcome of the pinned `Twisted[http2]==18.9.0` tox env (W072, W022); w3lib's `headers_dict_to_raw` Optional return and the >=2.2.0 typing hint versus setup.py's >=1.17.0 floor (W008); parsel internals for selector type dispatch (W043); botocore tz-aware LastModified and the GCS client (W029, W035); and live PyPI resolution for the `extra-deps` env (W088).",
+    "Where child reports disagreed, only the supplied evidence was used: the aggregate merge in W095 is retained as reported (including its stated reconciliation that the docs CI job does build the scheduler pages), and the report-level refutations of the tests/test_cmdline getattr, utils/signal B023 and test_command_version encoding concerns from #6406, and of the unquoted-annotation concerns from #6392, were accepted as stated rather than re-derived.",
+    "Findings are ordered by integration (parent-chain) order: #6386, #6385, #6387, #6388, #6394, #6391, #6143, #6392, #6397, #6395, #6402, #6403, #6406, #6411, #6413, #6414, #6416, #6415; the only merges are W008, W036, W054 and W085, each combining two child findings that share symbol, mechanism and scenario."
+  ],
+  "window_id": "dev-jun"
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "binding_sha256": "f8b180cd26aa76f4ddf22ece078e154b09a1ed792268b1929df3c5e614e83a8e",
+  "input_sha256": "842f2083108a9cd2cc46864575c9433ca4e49631965b6e37aa213487e568432d",
+  "files_sha256": "b42b227228adf1b242a537a9bb45085e35a1d3a0167e394beaeaf3cecf0965f6",
+  "repo_context_sha256": "1637fd46696befbf5792ca65557c8da9606b83fb151eb2b0dd38684e25d1d76a",
+  "config": {
+    "execution_contract": "production-current-window-findings-v7",
+    "arm": "current",
+    "tools": true,
+    "model": "deepseek-flash",
+    "provider_identity": {
+      "provider": "deepseek",
+      "base_url": "https://api.deepseek.com",
+      "api_mode": "chat_completions",
+      "reasoning_effort": "high",
+      "max_output_tokens": 393216,
+      "structured_output": {
+        "version": "strict-submit-review-v1",
+        "endpoint": "https://api.deepseek.com/beta"
+      }
+    },
+    "production_config": {
+      "max_chunk_chars": 12000,
+      "pr_review_workers": 0,
+      "chunk_review_workers": 0,
+      "max_review_retries": 2,
+      "max_failed_review_tasks": 1000000,
+      "review_retry_base_seconds": 2.0,
+      "review_attempt_timeout_seconds": 0.0
+    },
+    "implementation_sha256": {
+      "evals/business/execute.py": "1ab16d6d2168fe3f6cf83c6456782257726737d0d73defbd8c6b4b25d7aee6f5",
+      "src/github_ai_review/chunking.py": "eb8d4e3f82877172fc1b5cd80d33378363481d301a7bc69a6d26f1374d6be2ba",
+      "src/github_ai_review/nodes.py": "26884d94a49269de266b649eeda69c4a2104895aa2df7473249de2db82526958",
+      "src/github_ai_review/review_policy.py": "4015161e20e242673159d2dbb6fb1f1efa3880b35f3a6d963a37a5f5a60a0285"
+    },
+    "chunk_id_contract": "full-path-chunk-id-v2",
+    "chunking_contract": "lossless-size-bounded-v1",
+    "review_input_contract": "full-review-no-chunk-ranking-v1",
+    "production_contract_sha256": "8368947a4449a58efce77c7f7d508c43f46b7bb9a39604776f756959da9ba99f",
+    "window_contract_sha256": "269f14d43e5052fcc0243eec905a9f08ef35d0a0131ea168589ae9617aba0ec5"
+  },
+  "artifact_sha256": "c19527be84eb25b593adff096b9f1e5b641c0c277e4618513cbcf159f7c22ab5"
+}

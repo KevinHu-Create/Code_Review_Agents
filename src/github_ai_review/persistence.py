@@ -34,6 +34,8 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
+from github_ai_review.session_locks import SessionLocks
+
 
 CHECKPOINT_NAMESPACE = "github_ai_review"
 LOGGER = logging.getLogger(__name__)
@@ -160,6 +162,7 @@ class CheckpointStore:
                 "options": f"-csearch_path={schema},pg_catalog",
             },
         )
+        self._session_locks = SessionLocks(database_url)
         self._pool.open()
         try:
             self._initialize()
@@ -168,6 +171,7 @@ class CheckpointStore:
             raise
 
     def close(self) -> None:
+        self._session_locks.close()
         self._pool.close()
 
     def __enter__(self) -> "CheckpointStore":
@@ -912,28 +916,16 @@ class SideEffectStore:
     def execution_guard(self, effect_id: str) -> Iterator[bool]:
         """Nonblocking, process-safe single flight; a crashed session releases it.
 
-        A dedicated autocommit connection holds only a session advisory lock,
+        The store's multiplexed autocommit session holds an advisory lock,
         never a DB transaction across network I/O. It does not occupy a pool
-        slot needed to persist acceptance/results. A partition can still allow
+        slot or allocate a connection per waiting worker. A partition can still allow
         remote overlap, so this is not an external exactly-once guarantee.
         """
         lock_key = _lock_key(
             [self.checkpoint_store.schema, "effect-execution", effect_id]
         )
-        with psycopg.connect(
-            self.checkpoint_store._pool.conninfo,
-            autocommit=True,
-            connect_timeout=5,
-            application_name="github_ai_review_effect_guard",
-        ) as connection:
-            acquired = connection.execute(
-                "SELECT pg_try_advisory_lock(%s)", (lock_key,)
-            ).fetchone()[0]
-            try:
-                yield acquired
-            finally:
-                if acquired and not connection.closed:
-                    connection.execute("SELECT pg_advisory_unlock(%s)", (lock_key,))
+        with self.checkpoint_store._session_locks.exclusive(lock_key) as acquired:
+            yield acquired
 
     def begin_attempt(self, effect_id: str, *, run_id: str, task_id: str | None) -> str:
         attempt_id = uuid.uuid4().hex

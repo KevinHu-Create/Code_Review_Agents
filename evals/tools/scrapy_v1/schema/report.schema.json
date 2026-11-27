@@ -1,0 +1,596 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/scrapy-tool-retrieval-v1/report.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.3"
+    },
+    "runner_version": {
+      "type": "string"
+    },
+    "evaluation_kind": {
+      "const": "fixed_query_tool_retrieval"
+    },
+    "evaluation_domain": {
+      "const": "tools"
+    },
+    "evaluation_layer": {
+      "const": "tools"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dataset_id": {
+      "type": "string"
+    },
+    "fixtures_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expectations_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "implementation_sha256": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "snapshots": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/snapshot"
+      }
+    },
+    "normal_metrics": {
+      "$ref": "#/$defs/metrics"
+    },
+    "normal_scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/normal"
+      }
+    },
+    "boundary_summary": {
+      "type": "object",
+      "properties": {
+        "scenario_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded_from_normal_metrics": {
+          "const": true
+        }
+      },
+      "required": [
+        "scenario_count",
+        "passed",
+        "excluded_from_normal_metrics"
+      ],
+      "additionalProperties": false
+    },
+    "boundary_scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/boundary"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "runner_version",
+    "evaluation_kind",
+    "evaluation_domain",
+    "evaluation_layer",
+    "created_at",
+    "dataset_id",
+    "fixtures_sha256",
+    "expectations_sha256",
+    "implementation_sha256",
+    "snapshots",
+    "normal_metrics",
+    "normal_scenarios",
+    "boundary_summary",
+    "boundary_scenarios",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "unit": {
+      "type": "object",
+      "properties": {
+        "unit_id": {
+          "type": "string"
+        },
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retrieved": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "unit_id",
+        "sha",
+        "path",
+        "start_line",
+        "end_line",
+        "retrieved"
+      ],
+      "additionalProperties": false
+    },
+    "match": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "code": {
+          "type": "string"
+        },
+        "blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line",
+        "code",
+        "blob_sha",
+        "content_sha256"
+      ],
+      "additionalProperties": true
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": "string"
+        },
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "revision": {
+          "enum": [
+            "base",
+            "head"
+          ]
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/match"
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "repo",
+        "sha",
+        "revision",
+        "matches",
+        "truncated",
+        "warnings"
+      ],
+      "additionalProperties": true
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "error"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "call_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "elapsed_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "status",
+        "name",
+        "call_id",
+        "result",
+        "error",
+        "elapsed_ms"
+      ],
+      "additionalProperties": false
+    },
+    "audit": {
+      "type": "object",
+      "properties": {
+        "metadata_valid": {
+          "type": "boolean"
+        },
+        "delivered_match_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_match_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_match_indexes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "metadata_valid",
+        "delivered_match_count",
+        "verified_match_count",
+        "verified_match_indexes",
+        "errors"
+      ],
+      "additionalProperties": false
+    },
+    "call": {
+      "type": "object",
+      "properties": {
+        "request": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "enum": [
+                "read_source",
+                "search_repository",
+                "query_symbol"
+              ]
+            },
+            "arguments": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "name",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        "response": {
+          "$ref": "#/$defs/response"
+        },
+        "audit": {
+          "$ref": "#/$defs/audit"
+        }
+      },
+      "required": [
+        "request",
+        "response",
+        "audit"
+      ],
+      "additionalProperties": false
+    },
+    "normal": {
+      "type": "object",
+      "properties": {
+        "scenario_id": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "max_output_chars": {
+          "type": "integer",
+          "minimum": 2048,
+          "maximum": 128000
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/call"
+          }
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "evidence_units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unit"
+          }
+        },
+        "complete_evidence": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "snapshot",
+        "max_output_chars",
+        "calls",
+        "purpose",
+        "evidence_units",
+        "complete_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {
+        "scenario_id": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "max_output_chars": {
+          "type": "integer",
+          "minimum": 2048,
+          "maximum": 128000
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/call"
+          }
+        },
+        "expected_behavior": {
+          "type": "object",
+          "properties": {
+            "behavior": {
+              "enum": [
+                "error",
+                "empty",
+                "truncated"
+              ]
+            },
+            "error_codes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "behavior"
+          ],
+          "additionalProperties": false
+        },
+        "passed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "snapshot",
+        "max_output_chars",
+        "calls",
+        "expected_behavior",
+        "passed"
+      ],
+      "additionalProperties": false
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "scenario_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "planned_call_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "successful_call_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_response_call_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_evidence_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retrieved_evidence_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete_evidence_scenario_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delivered_source_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_source_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "call_success_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "valid_response_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "expected_evidence_retrieval_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "complete_evidence_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source_integrity_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "execution_status_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "required": [
+        "scenario_count",
+        "planned_call_count",
+        "successful_call_count",
+        "valid_response_call_count",
+        "expected_evidence_units",
+        "retrieved_evidence_units",
+        "complete_evidence_scenario_count",
+        "delivered_source_matches",
+        "verified_source_matches",
+        "call_success_rate",
+        "valid_response_rate",
+        "expected_evidence_retrieval_rate",
+        "complete_evidence_rate",
+        "source_integrity_rate",
+        "execution_status_counts"
+      ],
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "type": "object",
+      "properties": {
+        "repo_id": {
+          "const": "https://github.com/scrapy/scrapy"
+        },
+        "source_pr": {
+          "type": "integer"
+        },
+        "case_id": {
+          "enum": [
+            "case_baeaab68493a",
+            "case_f4c08161c960"
+          ]
+        },
+        "split": {
+          "const": "development"
+        },
+        "head_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "base_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "required": [
+        "repo_id",
+        "source_pr",
+        "case_id",
+        "split",
+        "head_sha",
+        "base_sha"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

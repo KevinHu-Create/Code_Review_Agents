@@ -1,4 +1,13 @@
-# Testing and recovery reliability
+# Testing: execution tiers, business layers and recovery reliability
+
+System, Tools, Trajectory and Business are four independent evaluation blocks.
+The `unit` / `integration` / `reliability` directories describe execution tiers;
+registered checks additionally carry `eval_system`, `eval_tools`,
+`eval_trajectory` or `eval_business` markers. See [the evaluation map](../evals/README.md).
+`python evals/run.py check all` runs registered offline implementation checks,
+not LLM quality trials or database fault injection. No existing recovery test
+or guarantee is replaced. Retired Business label/scorer regressions are removed;
+current finding-coverage and execution-coverage contracts have their own tests.
 
 Recovery correctness is evaluated without an LLM judge or paid API. A passing
 unit-test count is **not** a count of crash/recovery trials. The test layers have
@@ -43,6 +52,90 @@ trials are additional. Existing fresh-process/guard tests are retained because
 they cheaply localize failures that a full crash trial cannot isolate.
 
 ## Running
+
+### Provider admission and diagnostics
+
+`unit/test_provider_transport.py` checks rate/concurrency bounds, shared cooldown,
+Retry-After dates/seconds and reset hints, jitter, adaptive limits, cancellation,
+and exclusion of nested admission waits from controller deadlines. Clock-driven
+policy tests and short bounded thread tests use no external service.
+Regression cases verify 40 RPM without a two-request in-flight cap, uncapped
+nested PR/chunk fan-out, and continued execution beyond 400 logical calls.
+`integration/test_session_locks.py` holds 500 simultaneous guards/reader leases
+on one PostgreSQL session, tests local/cross-session exclusivity, reader
+reference counting, unlock progress during contention and lost-session errors.
+Existing fresh-process crash tests verify guard/lease release still works.
+`unit/test_openai_client.py` additionally verifies safe diagnostics survive the
+eval wrapper/controller, failed polls retain their UUID, and cached replay
+neither enters admission nor double counts usage. `integration/test_nvidia_provider.py`
+checks actual PostgreSQL error/attempt persistence and POST→GET→GET recovery.
+These are operational contracts, not Business model-quality scores or a live
+measurement of NVIDIA account quotas. Run unit tests normally and opt into the
+existing disposable-schema PostgreSQL fixture for integration tests.
+
+DeepSeek cases in `unit/test_config.py`, `unit/test_provider_identity.py` and
+`unit/test_openai_client.py` verify provider-isolated credentials, V4.1 Flash's
+`deepseek-flash` ID, thinking/JSON-mode wire fields, schema validation, safe 429
+diagnostics and no hidden SDK retries. `integration/test_deepseek_provider.py`
+checks exact frozen-body persistence, completed-result replay, invalid/unknown
+outcome resubmission through the controller, no invented result-retrieval calls,
+and model isolation. All provider responses in these tests are mocked.
+
+### PR-discovery correctness regressions
+
+`unit/test_pr_discovery.py` exercises the real HTTP pagination/splitting code
+against a page-size-sensitive provider double. It asserts exact expected PR
+identity sets at 0/100/150/1,000/1,001/2,501 boundaries, preservation of author,
+status and merge/creation windows, second-resolution partition boundaries,
+same-second repository-list fallback, all-user discovery and PR planning fan-out.
+The double enforces the search cap, so increasing the page number past 10 cannot
+accidentally pass. Incomplete/count-drifting/short/duplicate responses must raise,
+not publish a partial success. Explicit `--limit` is tested as a safety budget.
+Rate-limit contract tests verify same-page retries after reset/Retry-After,
+bounded secondary-limit retries, immediate permission failures and rejection of
+resets exceeding the automatic wait budget, with a fake clock and no real sleeps.
+
+`integration/test_discovery_workflow.py` verifies that discovery failure cannot
+persist `source:search` or start LLM review, and that a completed legacy truncated
+checkpoint cannot be reused by the new discovery contract. Subsequent runs under
+the new contract must resume without refetching or re-reviewing.
+
+These tests cover deterministic input completeness, separately from the existing
+fixed-fixture crash matrix and from model-output quality. They do not contact
+GitHub; live search indexing and concurrent remote mutation remain limitations.
+
+### Chunk identity and coverage regressions
+
+Lossless chunking additionally tests more than 20 hunks in one file, more than
+four subchunks in one hunk, oversized single lines and headers, and exact
+retention of diff content while bounding every chunk. A PostgreSQL-backed
+workflow test persists a legacy capped review, verifies that the new chunking
+policy cannot treat it as complete, then verifies replay of the new full plan.
+
+`unit/test_chunking.py` checks full-path hunk/subchunk identities, reversible
+encoding of delimiters/percent signs/Unicode, file-order stability, separate PR
+scopes, missing filenames and duplicate-ID rejection. `unit/test_review_selection.py`
+passes `src/a_b.py` and `src_a/b.py` through the actual PR fan-out and aggregation
+in serial and parallel modes, asserting that both chunks reach review. Forced
+duplicate IDs must fail before any LLM invocation.
+
+Chunk-input regressions compare the same first chunk in 1- and 175-chunk PRs:
+its request must be identical, with no sibling ranking, preliminary weight or
+scoring call. All 175 patches must reach review and aggregation in generation
+order, including docs/tests/config/source changes. The input-contract migration
+test persists ranked requests, checks that the unranked workflow starts a separate
+checkpoint scope, and verifies subsequent resume makes no extra model calls.
+These are offline payload/coverage/recovery checks, not model-quality scores.
+
+`integration/test_chunk_identity_workflow.py` persists a completed legacy workflow
+with the original silent collision, verifies the new contract reviews both files
+and records distinct successful writes, then verifies a subsequent resume makes
+no extra source reads or LLM calls. `integration/test_worker_resume.py` checks
+that only the failed chunk runs again, including the formerly colliding pair.
+The 3-PR x 4-chunk reliability workload also contains this pair in every PR, so
+the crash matrix exercises the new identities across real process/DB failures.
+
+### Commands
 
 Install the repository with its dev dependencies first (`pip install -e '.[dev]'`).
 Run commands from the repository root. Docker must be running for isolated tests,

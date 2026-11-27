@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.0",
+  "normal_scenarios": {
+    "read_image_caller": [
+      {
+        "unit_id": "image-calls-shared-helper",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 124,
+        "end_line": 125,
+        "code": "        cls._update_stores(settings)\n        store_uri = settings[\"IMAGES_STORE\"]\n",
+        "blob_sha256": "2ee6c0628e156b1406a2110208cd39591f852d1f8ca4e05335679bf90cc8e3c4"
+      }
+    ],
+    "read_shared_store_helper": [
+      {
+        "unit_id": "shared-helper-files-s3-key",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/files.py",
+        "start_line": 541,
+        "end_line": 541,
+        "code": "        s3store.POLICY = settings[\"FILES_STORE_S3_ACL\"]\n",
+        "blob_sha256": "5fd706287284b17b5e98f8cace35abea263ab9b440c780e8ae7ff04d7b8b703f"
+      },
+      {
+        "unit_id": "shared-helper-files-gcs-key",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/files.py",
+        "start_line": 547,
+        "end_line": 547,
+        "code": "        gcs_store.POLICY = settings[\"FILES_STORE_GCS_ACL\"] or None\n",
+        "blob_sha256": "5fd706287284b17b5e98f8cace35abea263ab9b440c780e8ae7ff04d7b8b703f"
+      }
+    ],
+    "search_settings_defaults": [
+      {
+        "unit_id": "image-storage-defaults",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/settings/default_settings.py",
+        "start_line": 202,
+        "end_line": 203,
+        "code": "IMAGES_STORE_S3_ACL = \"private\"\nIMAGES_STORE_GCS_ACL = \"\"\n",
+        "blob_sha256": "a2f393d679f7ef62fd35f6ac69afce662e83a30a49a13d39021999c0937802a0"
+      }
+    ],
+    "search_documented_contract": [
+      {
+        "unit_id": "documented-acl-contract",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "docs/topics/media-pipeline.rst",
+        "start_line": 251,
+        "end_line": 255,
+        "code": "You can modify the Access Control List (ACL) policy used for the stored files,\nwhich is defined by the :setting:`FILES_STORE_S3_ACL` and\n:setting:`IMAGES_STORE_S3_ACL` settings. By default, the ACL is set to\n``private``. To make the files publicly available use the ``public-read``\npolicy:\n",
+        "blob_sha256": "a0798ecfc5e176b5e872c89160526e69c06c528883b65f01539ad55a6144b654"
+      },
+      {
+        "unit_id": "documented-public-read-example",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "docs/topics/media-pipeline.rst",
+        "start_line": 259,
+        "end_line": 259,
+        "code": "    IMAGES_STORE_S3_ACL = \"public-read\"\n",
+        "blob_sha256": "a0798ecfc5e176b5e872c89160526e69c06c528883b65f01539ad55a6144b654"
+      }
+    ],
+    "search_correction_tests": [
+      {
+        "unit_id": "test-distinct-settings",
+        "sha": "b1b2c53f6eb0be8c5c96966c04e1e85acbf35be1",
+        "path": "tests/test_pipeline_images.py",
+        "start_line": 553,
+        "end_line": 554,
+        "code": "                    \"IMAGES_STORE_S3_ACL\": \"public-read\",\n                    \"FILES_STORE_S3_ACL\": \"private\",\n",
+        "blob_sha256": "1336e5c841cb389773b77ebffecf02cf30e2320d10d836a31084187deb7d04be"
+      },
+      {
+        "unit_id": "test-image-policy-assertion",
+        "sha": "b1b2c53f6eb0be8c5c96966c04e1e85acbf35be1",
+        "path": "tests/test_pipeline_images.py",
+        "start_line": 560,
+        "end_line": 560,
+        "code": "            assert S3FilesStore.POLICY == \"public-read\"\n",
+        "blob_sha256": "1336e5c841cb389773b77ebffecf02cf30e2320d10d836a31084187deb7d04be"
+      }
+    ],
+    "define_shared_store_helper": [
+      {
+        "unit_id": "shared-helper-files-s3-key",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/files.py",
+        "start_line": 541,
+        "end_line": 541,
+        "code": "        s3store.POLICY = settings[\"FILES_STORE_S3_ACL\"]\n",
+        "blob_sha256": "5fd706287284b17b5e98f8cace35abea263ab9b440c780e8ae7ff04d7b8b703f"
+      },
+      {
+        "unit_id": "shared-helper-files-gcs-key",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/files.py",
+        "start_line": 547,
+        "end_line": 547,
+        "code": "        gcs_store.POLICY = settings[\"FILES_STORE_GCS_ACL\"] or None\n",
+        "blob_sha256": "5fd706287284b17b5e98f8cace35abea263ab9b440c780e8ae7ff04d7b8b703f"
+      }
+    ],
+    "find_store_helper_references": [
+      {
+        "unit_id": "image-helper-reference",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 124,
+        "end_line": 124,
+        "code": "        cls._update_stores(settings)\n",
+        "blob_sha256": "2ee6c0628e156b1406a2110208cd39591f852d1f8ca4e05335679bf90cc8e3c4"
+      },
+      {
+        "unit_id": "file-helper-reference",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/files.py",
+        "start_line": 516,
+        "end_line": 516,
+        "code": "        cls._update_stores(settings)\n",
+        "blob_sha256": "5fd706287284b17b5e98f8cace35abea263ab9b440c780e8ae7ff04d7b8b703f"
+      }
+    ],
+    "find_store_helper_calls": [
+      {
+        "unit_id": "image-helper-call",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 124,
+        "end_line": 124,
+        "code": "        cls._update_stores(settings)\n",
+        "blob_sha256": "2ee6c0628e156b1406a2110208cd39591f852d1f8ca4e05335679bf90cc8e3c4"
+      },
+      {
+        "unit_id": "file-helper-call",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/files.py",
+        "start_line": 516,
+        "end_line": 516,
+        "code": "        cls._update_stores(settings)\n",
+        "blob_sha256": "5fd706287284b17b5e98f8cace35abea263ab9b440c780e8ae7ff04d7b8b703f"
+      }
+    ],
+    "cross_file_acl_evidence": [
+      {
+        "unit_id": "image-calls-shared-helper",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 124,
+        "end_line": 125,
+        "code": "        cls._update_stores(settings)\n        store_uri = settings[\"IMAGES_STORE\"]\n",
+        "blob_sha256": "2ee6c0628e156b1406a2110208cd39591f852d1f8ca4e05335679bf90cc8e3c4"
+      },
+      {
+        "unit_id": "shared-helper-files-s3-key",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/files.py",
+        "start_line": 541,
+        "end_line": 541,
+        "code": "        s3store.POLICY = settings[\"FILES_STORE_S3_ACL\"]\n",
+        "blob_sha256": "5fd706287284b17b5e98f8cace35abea263ab9b440c780e8ae7ff04d7b8b703f"
+      },
+      {
+        "unit_id": "shared-helper-files-gcs-key",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/files.py",
+        "start_line": 547,
+        "end_line": 547,
+        "code": "        gcs_store.POLICY = settings[\"FILES_STORE_GCS_ACL\"] or None\n",
+        "blob_sha256": "5fd706287284b17b5e98f8cace35abea263ab9b440c780e8ae7ff04d7b8b703f"
+      }
+    ],
+    "compare_introduction_base_head": [
+      {
+        "unit_id": "baseline-image-s3-key",
+        "sha": "bcef96570bae6f1cc4321b1da40e1fe87da75f0c",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 120,
+        "end_line": 120,
+        "code": "        s3store.POLICY = settings[\"IMAGES_STORE_S3_ACL\"]\n",
+        "blob_sha256": "94b8f29e2c4ceb7f5b9ae2b96c515056f8a110e0fcb825982b5f0afca9648c1e"
+      },
+      {
+        "unit_id": "baseline-image-gcs-key",
+        "sha": "bcef96570bae6f1cc4321b1da40e1fe87da75f0c",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 126,
+        "end_line": 126,
+        "code": "        gcs_store.POLICY = settings[\"IMAGES_STORE_GCS_ACL\"] or None\n",
+        "blob_sha256": "94b8f29e2c4ceb7f5b9ae2b96c515056f8a110e0fcb825982b5f0afca9648c1e"
+      },
+      {
+        "unit_id": "image-calls-shared-helper",
+        "sha": "929d665a74333434c9cede7133ea4f0707dbf9a6",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 124,
+        "end_line": 125,
+        "code": "        cls._update_stores(settings)\n        store_uri = settings[\"IMAGES_STORE\"]\n",
+        "blob_sha256": "2ee6c0628e156b1406a2110208cd39591f852d1f8ca4e05335679bf90cc8e3c4"
+      }
+    ],
+    "define_corrected_image_override": [
+      {
+        "unit_id": "corrected-image-helper",
+        "sha": "b1b2c53f6eb0be8c5c96966c04e1e85acbf35be1",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 137,
+        "end_line": 148,
+        "code": "    def _update_stores(cls, settings: BaseSettings) -> None:\n        super()._update_stores(settings)\n\n        s3store: type[S3FilesStore] = cast(\n            \"type[S3FilesStore]\", cls.STORE_SCHEMES[\"s3\"]\n        )\n        s3store.POLICY = settings[\"IMAGES_STORE_S3_ACL\"]\n\n        gcs_store: type[GCSFilesStore] = cast(\n            \"type[GCSFilesStore]\", cls.STORE_SCHEMES[\"gs\"]\n        )\n        gcs_store.POLICY = settings[\"IMAGES_STORE_GCS_ACL\"] or None\n",
+        "blob_sha256": "1475db401afc3ce4bedab0bcab48d31f7de7fd57704f003d478f4e9d7fcec3cd"
+      }
+    ],
+    "compare_correction_base_head": [
+      {
+        "unit_id": "correction-base-caller",
+        "sha": "af30cfea120a0b0853984bedc350e8dc114bba25",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 115,
+        "end_line": 116,
+        "code": "        cls._update_stores(settings)\n        store_uri = settings[\"IMAGES_STORE\"]\n",
+        "blob_sha256": "6550a437551b9efd497840256e003d15c71328992a1db792463229beff645fce"
+      },
+      {
+        "unit_id": "corrected-image-s3-key",
+        "sha": "b1b2c53f6eb0be8c5c96966c04e1e85acbf35be1",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 143,
+        "end_line": 143,
+        "code": "        s3store.POLICY = settings[\"IMAGES_STORE_S3_ACL\"]\n",
+        "blob_sha256": "1475db401afc3ce4bedab0bcab48d31f7de7fd57704f003d478f4e9d7fcec3cd"
+      },
+      {
+        "unit_id": "corrected-image-gcs-key",
+        "sha": "b1b2c53f6eb0be8c5c96966c04e1e85acbf35be1",
+        "path": "scrapy/pipelines/images.py",
+        "start_line": 148,
+        "end_line": 148,
+        "code": "        gcs_store.POLICY = settings[\"IMAGES_STORE_GCS_ACL\"] or None\n",
+        "blob_sha256": "1475db401afc3ce4bedab0bcab48d31f7de7fd57704f003d478f4e9d7fcec3cd"
+      }
+    ]
+  },
+  "boundary_expectations": {
+    "unknown_symbol": {
+      "behavior": "empty"
+    },
+    "empty_search": {
+      "behavior": "empty"
+    },
+    "truncated_read": {
+      "behavior": "truncated"
+    },
+    "illegal_parent_path": {
+      "behavior": "error",
+      "error_codes": [
+        "invalid_path"
+      ]
+    },
+    "illegal_absolute_path": {
+      "behavior": "error",
+      "error_codes": [
+        "invalid_path"
+      ]
+    },
+    "unpinned_revision": {
+      "behavior": "error",
+      "error_codes": [
+        "invalid_arguments"
+      ]
+    }
+  }
+}

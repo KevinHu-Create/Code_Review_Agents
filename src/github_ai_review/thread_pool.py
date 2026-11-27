@@ -1,4 +1,4 @@
-"""Bounded thread-pool fan-out helpers with retry envelopes."""
+"""Task-sized or explicitly capped fan-out with controller-owned retry envelopes."""
 
 from __future__ import annotations
 
@@ -8,10 +8,13 @@ import time
 from collections import deque
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
+from contextvars import copy_context
 from heapq import heappop, heappush
 from typing import Any, Callable, Mapping
 
 from github_ai_review.side_effects import RetryableSideEffectError
+from github_ai_review.admission import ATTEMPT_CLOCKS, AttemptClock
+from github_ai_review.provider_transport import safe_provider_error
 
 LOGGER = logging.getLogger(__name__)
 
@@ -42,6 +45,10 @@ class RunningAttempt:
     submitted_at: float
     deadline_at: float | None
     timed_out: bool = False
+    clock: AttemptClock = field(default_factory=AttemptClock)
+
+    def effective_deadline(self):
+        return self.clock.deadline(self.deadline_at)
 
 
 def run_thread_pool_tasks(
@@ -56,16 +63,19 @@ def run_thread_pool_tasks(
     recovered_envelopes: Mapping[str, Mapping[str, Any]] | None = None,
     envelope_sink: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Run tasks with bounded fan-out and controller-level retry scheduling.
+    """Run tasks with controller-level retry scheduling.
 
+    ``max_workers=0`` admits the finite ready task set without an extra pool cap.
     Previously checkpointed success envelopes are accepted before submission.
     Newly finalized envelopes are sent to ``envelope_sink`` synchronously by
     this controller thread; worker threads never write orchestration state.
     """
+    if type(max_workers) is not int or max_workers < 0:
+        raise ValueError("max_workers must be nonnegative (0 = task-sized fan-out)")
     if not tasks:
         return _result(task_group=task_group, envelopes=[], max_failed_tasks=max_failed_tasks, attempts=[], controller={})
 
-    worker_count = max(1, max_workers)
+    worker_count = max_workers or len(tasks)
     timeout_seconds = _attempt_timeout_seconds(attempt_timeout_seconds)
     LOGGER.info("Starting %s fan-out: tasks=%s max_workers=%s", task_group, len(tasks), worker_count)
     envelopes: list[dict[str, Any]] = []
@@ -177,17 +187,21 @@ def run_thread_pool_tasks(
                 attempt_number = int(state["attempts"])
                 state["status"] = "running"
                 submitted_at = time.monotonic()
+                clock = AttemptClock()
                 future = executor.submit(
+                    copy_context().run,
                     _run_one_attempt,
                     task=task,
                     task_group=task_group,
                     attempt=attempt_number,
+                    clock=clock,
                 )
                 running[future] = RunningAttempt(
                     task_index=task_index,
                     attempt=attempt_number,
                     submitted_at=submitted_at,
                     deadline_at=_deadline_at(submitted_at, timeout_seconds),
+                    clock=clock,
                 )
                 LOGGER.info("%s task attempt submitted: %s attempt=%s", task_group, task.task_id, attempt_number)
 
@@ -359,7 +373,9 @@ def _run_one_attempt(
     task: ThreadPoolTask,
     task_group: str,
     attempt: int,
+    clock: AttemptClock | None = None,
 ) -> dict[str, Any]:
+    token = ATTEMPT_CLOCKS.set((*ATTEMPT_CLOCKS.get(), clock or AttemptClock()))
     try:
         result = task.fn()
         return {
@@ -378,6 +394,8 @@ def _run_one_attempt(
             attempt=attempt,
             error=_classify_error(exc),
         )
+    finally:
+        ATTEMPT_CLOCKS.reset(token)
 
 
 def _result(
@@ -547,7 +565,8 @@ def _mark_controller_timeouts(
 ) -> tuple[int, bool]:
     detached = False
     for future, attempt_ref in list(running.items()):
-        if attempt_ref.timed_out or attempt_ref.deadline_at is None or attempt_ref.deadline_at > now:
+        deadline = attempt_ref.effective_deadline()
+        if attempt_ref.timed_out or deadline is None or deadline > now:
             continue
         state = states[attempt_ref.task_index]
         task = state["task"]
@@ -558,6 +577,7 @@ def _mark_controller_timeouts(
             continue
 
         attempt_ref.timed_out = True
+        attempt_ref.clock.cancelled.set()
         can_retry = _has_retry_budget(state, max_retries)
         attempts.append(_controller_timeout_attempt_envelope(task=task, task_group=task_group, attempt=attempt_ref.attempt, retryable=can_retry))
         LOGGER.warning(
@@ -667,6 +687,7 @@ def _abort_unfinalized_tasks(
 
     for future, attempt_ref in list(running.items()):
         running.pop(future)
+        attempt_ref.clock.cancelled.set()
         state = states[attempt_ref.task_index]
         task = state["task"]
         attempts.append(_abandoned_attempt_envelope(task=task, task_group=task_group, attempt=attempt_ref.attempt, reason=reason))
@@ -689,6 +710,7 @@ def _abandon_task_attempts(
         if attempt_ref.task_index != task_index:
             continue
         running.pop(future)
+        attempt_ref.clock.cancelled.set()
         task = states[attempt_ref.task_index]["task"]
         attempts.append(_abandoned_attempt_envelope(task=task, task_group=task_group, attempt=attempt_ref.attempt, reason=reason))
         if not future.cancel():
@@ -725,7 +747,10 @@ def _next_wait_timeout(
     now = time.monotonic()
     if retry_queue:
         wakeups.append(retry_queue[0][0])
-    wakeups.extend(attempt.deadline_at for attempt in running.values() if not attempt.timed_out and attempt.deadline_at is not None)
+    for attempt in running.values():
+        if not attempt.timed_out and attempt.deadline_at is not None:
+            deadline = attempt.effective_deadline()
+            wakeups.append(deadline if deadline is not None else now + .1)
     if not wakeups:
         return None
     return max(0.0, min(wakeups) - now)
@@ -769,9 +794,10 @@ def _classify_error(exc: Exception, retryable: bool | None = None) -> dict[str, 
         retryable = _is_retryable(exc, status_code)
     return {
         "type": error_type,
-        "message": _truncate(str(exc) or exc.__class__.__name__),
+        "message": _truncate(safe_provider_error(exc)["message"] or exc.__class__.__name__),
         "retryable": retryable,
         "status_code": status_code,
+        **({"provider_http": exc.provider_diagnostics} if getattr(exc, "provider_diagnostics", None) else {}),
     }
 
 
@@ -798,6 +824,8 @@ def _error_type(exc: Exception, status_code: int | None) -> str:
     if isinstance(exc, json.JSONDecodeError):
         return "schema_or_json"
     name = exc.__class__.__name__.lower()
+    if name == "reviewlengthlimiterror":
+        return "generation_length_limit"
     if "timeout" in name:
         return "timeout"
     if "ratelimit" in name or "rate_limit" in name:
@@ -808,6 +836,8 @@ def _error_type(exc: Exception, status_code: int | None) -> str:
 
 
 def _is_retryable(exc: Exception, status_code: int | None) -> bool:
+    if getattr(exc, "retryable", None) is False:
+        return False
     if status_code in {429, 408, 500, 502, 503, 504}:
         return True
     if status_code in {400, 401, 403, 404}:

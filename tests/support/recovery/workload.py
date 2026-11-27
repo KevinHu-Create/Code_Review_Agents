@@ -18,9 +18,12 @@ class Workload(FakeService):
                 for number in range(1, 4)]
 
     def get_change_files(self, pr_number):
-        files = [{"filename": f"src/module_{index}.py", "status": "modified", "additions": 1, "deletions": 1,
+        # Exercise the formerly colliding directory/underscore pair in every
+        # real crash trial, not only in the chunk-ID unit tests.
+        paths = ("src/a_b.py", "src_a/b.py", "src/module_2.py", "src/module_3.py")
+        files = [{"filename": path, "status": "modified", "additions": 1, "deletions": 1,
                   "changes": 2, "patch": f"@@ -1 +1 @@\n-old_{index}\n+new_{index}_v{self.revision if pr_number == 1 else 0}"}
-                 for index in range(4)]
+                 for index, path in enumerate(paths)]
         random.Random(self.seed + pr_number).shuffle(files)
         return files
 
@@ -31,7 +34,7 @@ class Workload(FakeService):
         ordered = []
         for number in numbers:
             chunks = sorted(chunk["chunk_id"] for chunk in build_review_chunks(self.get_change_files(number),
-                pr_number=number, max_chunk_chars=12000, max_subchunks_per_hunk=4, max_chunks_per_file=20)[0])
+                pr_number=number, max_chunk_chars=12000)[0])
             # Target a runnable slot; gating queued work behind occupied slots
             # would manufacture a harness deadlock rather than an app fault.
             target = rng.choice(chunks[:2+self.seed % 3])
@@ -59,7 +62,7 @@ def business_projection(result: dict) -> dict:
     reviews = state["artifacts"]["pr_reviews"]
     return {"report": result["report"], "context": state["context"],
             "input_generation": state["_durability"]["input_generation"],
-            "prs": [{key: item[key] for key in ("pull_request", "file_summary", "chunk_warnings", "triage_result",
+            "prs": [{key: item[key] for key in ("pull_request", "file_summary", "chunk_warnings", "chunk_plan",
                                                "chunk_reviews", "failed_chunk_reviews", "pr_report")}
                     for item in sorted(reviews, key=lambda item: item["pull_request"]["number"])],
             "failures": state["execution"]["failed_pr_reviews"]}

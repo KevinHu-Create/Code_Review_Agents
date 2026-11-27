@@ -4,11 +4,15 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .env
+.env.nvidia
+.env.deepseek
 .coverage
 htmlcov/
 dist/
 build/
 *.egg-info/
-reports/
+# Keep only the latest published evaluation in Git.
+reports/*
+!reports/latest/
 logs/
 .DS_Store

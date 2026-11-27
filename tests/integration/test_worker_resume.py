@@ -1,11 +1,15 @@
 from argparse import Namespace
+from collections import Counter
 
+import pytest
 
+from github_ai_review.chunking import build_review_chunks
 from github_ai_review.nodes import PRReviewNode
 from github_ai_review.persistence import CheckpointRun
 
 
-def test_pr_resume_only_reexecutes_failed_chunk(postgres_store) -> None:
+@pytest.mark.parametrize("separate_files", [False, True])
+def test_pr_resume_only_reexecutes_failed_chunk(postgres_store, separate_files) -> None:
     store = postgres_store
     calls: list[str] = []
     failed_once = False
@@ -16,7 +20,7 @@ def test_pr_resume_only_reexecutes_failed_chunk(postgres_store) -> None:
             if name == "chunk_review":
                 chunk_id = payload["chunk"]["chunk_id"]
                 calls.append(chunk_id)
-                if chunk_id.endswith("hunk-2") and not failed_once:
+                if chunk_id == failed_id and not failed_once:
                     failed_once = True
                     raise RuntimeError("chunk failed")
                 return {
@@ -45,9 +49,7 @@ def test_pr_resume_only_reexecutes_failed_chunk(postgres_store) -> None:
 
     args = Namespace(
         max_chunk_chars=12_000,
-        max_subchunks_per_hunk=4,
-        max_file_chunks=20,
-        chunk_review_workers=1,
+        chunk_review_workers=2,
         max_review_retries=0,
         max_failed_review_tasks=2,
         review_retry_base_seconds=0,
@@ -65,6 +67,11 @@ def test_pr_resume_only_reexecutes_failed_chunk(postgres_store) -> None:
             "patch": "@@ -1 +1 @@\n-old\n+new\n@@ -10 +10 @@\n-before\n+after",
         }
     ]
+    if separate_files:
+        files = [{**files[0], "filename": path, "patch": "@@ -1 +1 @@\n-old\n+new"}
+                 for path in ("src/a_b.py", "src_a/b.py")]
+    chunks, _ = build_review_chunks(files, pr_number=1)
+    successful_id, failed_id = [chunk["chunk_id"] for chunk in chunks]
     candidate = {"change": change, "pull_request": {"number": 1}, "files": files}
     first_run = CheckpointRun(store, "thread", "run-1", {"job": "review"})
     first_checkpoint = first_run.start_step(
@@ -90,8 +97,8 @@ def test_pr_resume_only_reexecutes_failed_chunk(postgres_store) -> None:
     ).run(candidate, {})
 
     assert second_result["failed_chunk_reviews"] == []
-    assert sum(chunk_id.endswith("hunk-1") for chunk_id in calls) == 1
-    assert sum(chunk_id.endswith("hunk-2") for chunk_id in calls) == 2
+    assert Counter(calls) == {successful_id: 1, failed_id: 2}
+    assert {review["chunk_id"] for review in second_result["chunk_reviews"]} == {successful_id, failed_id}
     assert (
         second_result["chunk_review_thread_pool"]["controller"]["recovered_successes"]
         == 1

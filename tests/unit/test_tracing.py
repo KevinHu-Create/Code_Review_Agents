@@ -1,4 +1,8 @@
-from github_ai_review.tracing import ReviewRunTrace
+from types import SimpleNamespace
+
+import pytest
+
+from github_ai_review.tracing import ReviewRunTrace, extract_usage
 
 
 def test_review_run_trace_aggregates_latency_tokens_and_cost() -> None:
@@ -21,3 +25,19 @@ def test_review_run_trace_aggregates_latency_tokens_and_cost() -> None:
     assert payload["aggregate"]["total_tokens"] == 1200
     assert payload["aggregate"]["estimated_cost_usd"] == 0.0045
     assert payload["metrics"]["reviewed_prs"] == 1
+
+
+@pytest.mark.parametrize("usage", [
+    {"input_tokens": 12, "output_tokens": 8},
+    {"prompt_tokens": 12, "completion_tokens": 8},
+    SimpleNamespace(prompt_tokens=12, completion_tokens=8),
+])
+def test_extract_usage_supports_both_api_protocols(usage):
+    assert extract_usage(SimpleNamespace(usage=usage)) == {
+        "input_tokens": 12, "output_tokens": 8, "total_tokens": 20}
+
+
+def test_chat_usage_from_polled_json_and_missing_usage():
+    assert extract_usage({"usage": {"prompt_tokens": 7, "completion_tokens": 3, "total_tokens": 10}}) == {
+        "input_tokens": 7, "output_tokens": 3, "total_tokens": 10}
+    assert extract_usage({}) == {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
